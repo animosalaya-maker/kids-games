@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<script src="../i18n.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title data-en="Call from the Police" data-tr="Polisten Arama">اتصال من الشرطي</title>
+<meta name="description" content="مكالمة فيديو تمثيليّة من شرطي كرتوني لطيف، بتشجّع الطفل على الأكل والنوم وسماع الكلام." data-en="A pretend video call from a friendly cartoon police officer that encourages good habits." data-tr="Sevimli çizgi film polisinden, çocuğu güzel alışkanlıklara teşvik eden sahte görüntülü arama.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bobo Land">
+<meta name="theme-color" content="#14204a">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{
+  --navy:#14204a; --navy-2:#1d2d66; --navy-3:#283c85;
+  --ink:#fff8ea; --muted:#b9c4f0;
+  --gold:#ffcd4d; --blue:#3f80ff; --green:#2fc46b; --red:#ef3b4f;
+  --display:"Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif;
+  --body:"Tajawal",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html{box-sizing:border-box;height:100%;background:var(--navy)}
+*,*::before,*::after{box-sizing:inherit}
+body{height:100%;margin:0;background:var(--navy);color:var(--ink);font-family:var(--body);font-size:16px;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column}
+
+/* ---------- officer animation ---------- */
+.officer{display:block;width:100%;height:100%;overflow:visible}
+.officer .m-open{display:none}
+.officer.mo .m-open{display:inline}
+.officer.mo .m-closed{display:none}
+.officer .eye{transform-box:fill-box;transform-origin:center;transition:transform .07s}
+.officer.blink .eye{transform:scaleY(.12)}
+.officer .ofc-head{transform-box:view-box;transform-origin:120px 210px;transition:transform .3s}
+.officer.mo .ofc-head{transform:rotate(-1.5deg)}
+.officer .ofc-arm{transform-box:view-box;transform-origin:58px 236px;transform:rotate(-115deg);opacity:0;transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .2s}
+.officer.salute .ofc-arm{transform:none;opacity:1}
+
+/* ---------- start screen ---------- */
+#home{overflow-y:auto;overflow-x:hidden;background:radial-gradient(120% 60% at 50% 0%,#2c47a8 0%,var(--navy) 70%);
+  padding:calc(70px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:540px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hero{display:flex;align-items:flex-end;gap:12px;background:linear-gradient(160deg,#3f80ff,#2a52c9);border-radius:26px;padding:12px 14px 0;
+  box-shadow:0 6px 0 #1a3790,0 12px 24px rgba(0,0,0,.3);overflow:hidden;min-height:170px}
+.hero .pic{width:150px;height:170px;flex:none;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.hero h1{margin:0 0 4px;font-family:var(--display);font-size:28px;line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hero p{margin:0 0 16px;color:#e6edff;font-size:15px;line-height:1.45}
+.hero .txt{flex:1;align-self:center}
+.sec{font-family:var(--display);font-weight:800;font-size:18px;margin:6px 2px -4px;color:var(--gold)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg button{height:64px;border-radius:20px;border:3px solid transparent;background:var(--navy-2);font-family:var(--display);font-weight:800;font-size:20px;
+  box-shadow:0 4px 0 #0c1534;display:flex;align-items:center;justify-content:center;gap:8px}
+.seg button[aria-pressed="true"]{background:var(--blue);border-color:#fff;box-shadow:0 4px 0 #1a3790}
+.seg button span{font-size:28px}
+.row{display:flex;gap:10px;align-items:center}
+.name{flex:1;height:54px;border-radius:18px;border:3px solid var(--navy-3);background:#0f1838;color:var(--ink);font:inherit;font-size:20px;padding:0 16px;-webkit-user-select:text;user-select:text}
+.name::placeholder{color:#7b88bd}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{flex:1;min-width:70px;height:48px;border-radius:16px;border:3px solid transparent;background:var(--navy-2);font-weight:700;font-size:17px;box-shadow:0 3px 0 #0c1534}
+.chips button[aria-pressed="true"]{background:var(--gold);color:#3b2600;border-color:#fff;box-shadow:0 3px 0 #c99418}
+.topics{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media (min-width:480px){.topics{grid-template-columns:repeat(3,1fr)}}
+.topic{min-height:92px;border:0;border-radius:20px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font-family:var(--display);font-weight:800;font-size:17px;line-height:1.2;text-align:center;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .1s}
+.topic:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.topic i{font-style:normal;font-size:34px;line-height:1}
+.topic.wide{grid-column:1/-1;flex-direction:row;gap:12px;min-height:70px;font-size:20px}
+.hint{color:var(--muted);text-align:center;font-size:14px;margin:0}
+
+/* ---------- waiting (delay) ---------- */
+#wait{background:#05070f;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#wait .clock{font-family:var(--display);font-size:64px;font-weight:800;color:#5d6aa0;direction:ltr}
+#wait p{margin:0;color:#5d6aa0;font-size:17px;max-width:300px;line-height:1.5}
+.ghost{height:50px;padding:0 26px;border-radius:25px;border:2px solid #333d66;background:transparent;color:#7e89b8;font-weight:700;font-size:17px}
+
+/* ---------- incoming call ---------- */
+#ring{background:linear-gradient(180deg,#1b2b63 0%,#0c1230 100%);align-items:center;justify-content:space-between;text-align:center;
+  padding:calc(60px + env(safe-area-inset-top,0px)) 16px calc(50px + env(safe-area-inset-bottom,0px))}
+.caller{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ava{position:relative;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#6ea2ff,#2f62d8);border:5px solid #fff;overflow:hidden}
+.ava-wrap{position:relative;padding:18px}
+.ava-wrap::before,.ava-wrap::after{content:"";position:absolute;inset:18px;border-radius:50%;border:3px solid rgba(255,255,255,.5);animation:pulse 2s ease-out infinite}
+.ava-wrap::after{animation-delay:1s}
+@keyframes pulse{from{transform:scale(1);opacity:.8}to{transform:scale(1.45);opacity:0}}
+.caller h2{margin:8px 0 0;font-family:var(--display);font-size:30px}
+.caller .sub{color:var(--muted);font-size:17px}
+.btns{display:flex;justify-content:space-around;width:100%;max-width:380px}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;font-size:16px;font-weight:700}
+.cbtn .c{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.cbtn svg{width:38px;height:38px}
+.ok .c{background:var(--green);animation:wig 1.2s ease-in-out infinite}
+.no .c{background:var(--red)}
+.no .c svg{transform:rotate(135deg)}
+@keyframes wig{0%,60%,100%{transform:none}10%,30%{transform:rotate(-12deg) scale(1.06)}20%,40%{transform:rotate(12deg) scale(1.06)}}
+
+/* ---------- in call ---------- */
+#call{background:#0b1230}
+.room{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#cfe0ff 0%,#b5ccf7 62%,#7a8fc4 62%,#6b7fb6 100%)}
+.room .win{position:absolute;top:12%;inset-inline-start:8%;width:30%;max-width:150px;aspect-ratio:1/1.1;border:8px solid #fff;border-radius:10px;
+  background:linear-gradient(180deg,#76c3ff,#bfe6ff);box-shadow:inset 0 0 0 4px #e7eefc}
+.room .win::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 47%,#fff 47%,#fff 53%,transparent 53%),linear-gradient(0deg,transparent 47%,#fff 47%,#fff 53%,transparent 53%)}
+.room .win::after{content:"";position:absolute;width:38%;height:16%;top:22%;left:14%;background:#fff;border-radius:20px;box-shadow:14px -6px 0 -2px #fff}
+.room .board{position:absolute;top:14%;inset-inline-end:8%;width:26%;max-width:130px;aspect-ratio:1.3/1;background:#c98d4f;border:6px solid #8d5a2b;border-radius:6px}
+.room .board::before{content:"";position:absolute;width:40%;height:46%;top:14%;left:10%;background:#fff6c8;transform:rotate(-6deg);box-shadow:30px 10px 0 -4px #ffd2dd}
+.vid{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(108vw,560px);height:min(76vh,680px)}
+.top{position:absolute;top:0;left:0;right:0;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 18px;display:flex;flex-direction:column;align-items:center;gap:2px;
+  background:linear-gradient(180deg,rgba(0,0,0,.55),transparent);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.top b{font-family:var(--display);font-size:22px}
+.top .tm{font-size:17px;direction:ltr;display:flex;align-items:center;gap:6px}
+.top .tm::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff4d5e;animation:blinkdot 1s steps(2) infinite}
+@keyframes blinkdot{50%{opacity:.2}}
+.bottom{position:absolute;left:0;right:0;bottom:0;padding:0 16px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:14px}
+.subs{max-width:520px;width:100%;min-height:64px;background:rgba(10,16,40,.78);border-radius:18px;padding:12px 16px;font-family:var(--display);font-weight:700;font-size:22px;line-height:1.45;text-align:center;direction:rtl}
+.subs:empty{visibility:hidden}
+.note{max-width:520px;background:rgba(255,205,77,.95);color:#3b2600;border-radius:12px;padding:6px 12px;font-size:14px;font-weight:700;text-align:center}
+.end{width:74px;height:74px;border-radius:50%;border:0;background:var(--red);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.end svg{width:36px;height:36px;transform:rotate(135deg)}
+.ended{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,8,20,.7);font-family:var(--display);font-size:28px;font-weight:800}
+</style>
+</head>
+<body>
+
+<!-- start screen (for the parent) -->
+<section class="scr" id="home">
+  <div class="wrap">
+    <div class="hero">
+      <div class="pic" id="heroPic"></div>
+      <div class="txt">
+        <h1 data-en="Call from the Police" data-tr="Polisten Arama">اتصال من الشرطي</h1>
+        <p data-en="Pick a topic, hand the phone to your child, and a friendly officer will call!" data-tr="Bir konu seç, telefonu çocuğuna ver; sevimli polis arayacak!">اختار موضوع، وأعطي التلفون لطفلك، والشرطي اللطيف رح يتّصل!</p>
+      </div>
+    </div>
+
+    <div class="seg" id="gender">
+      <button type="button" data-g="m" aria-pressed="true"><span>👮</span><b data-en="Policeman" data-tr="Polis Amca">الشرطي</b></button>
+      <button type="button" data-g="f" aria-pressed="false"><span>👮‍♀️</span><b data-en="Policewoman" data-tr="Polis Abla">الشرطيّة</b></button>
+    </div>
+
+    <div class="sec" data-en="Child's name (optional)" data-tr="Çocuğun adı (isteğe bağlı)">اسم الطفل (اختياري)</div>
+    <div class="row"><input class="name" id="name" type="text" maxlength="12" autocomplete="off" placeholder="مثلاً: سامي" data-en-ph="e.g. Sami" data-tr-ph="örn. Sami"></div>
+
+    <div class="sec" data-en="Call in" data-tr="Arama zamanı">وقت المكالمة</div>
+    <div class="chips" id="delay">
+      <button type="button" data-d="0" aria-pressed="true" data-en="Now" data-tr="Şimdi">هلّق</button>
+      <button type="button" data-d="10" aria-pressed="false" data-en="10 sec" data-tr="10 sn">بعد 10 ثواني</button>
+      <button type="button" data-d="30" aria-pressed="false" data-en="30 sec" data-tr="30 sn">بعد 30 ثانية</button>
+      <button type="button" data-d="60" aria-pressed="false" data-en="1 min" data-tr="1 dk">بعد دقيقة</button>
+    </div>
+
+    <div class="sec" data-en="Pick a topic" data-tr="Konu seç">اختار الموضوع</div>
+    <div class="topics" id="topics"></div>
+    <p class="hint" data-en="It's pretend play: no real call, nothing is sent anywhere." data-tr="Bu bir oyun: gerçek arama yok, hiçbir şey gönderilmez.">هي لعبة تمثيل: ما في اتصال حقيقي، وما في شي بينبعت لأيّ مكان.</p>
+  </div>
+</section>
+
+<!-- waiting before the call -->
+<section class="scr" id="wait" hidden>
+  <div class="clock" id="waitClock">0:30</div>
+  <p data-en="Hand the phone to your child. The call will come soon…" data-tr="Telefonu çocuğuna ver. Arama birazdan gelecek…">أعطي التلفون لطفلك… المكالمة جايّة بعد شوي.</p>
+  <button type="button" class="ghost" id="waitCancel" data-en="Cancel" data-tr="İptal">إلغاء</button>
+</section>
+
+<!-- incoming call -->
+<section class="scr" id="ring" hidden>
+  <div class="caller">
+    <div class="ava-wrap"><div class="ava" id="ringAva"></div></div>
+    <h2 id="ringTitle"></h2>
+    <div class="sub" data-en="Video call" data-tr="Görüntülü arama">📹 مكالمة فيديو</div>
+  </div>
+  <div class="btns">
+    <button type="button" class="cbtn no" id="btnDecline"><span class="c"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span data-en="Decline" data-tr="Reddet">رفض</span></button>
+    <button type="button" class="cbtn ok" id="btnAnswer"><span class="c"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span><span data-en="Answer" data-tr="Cevapla">ردّ</span></button>
+  </div>
+</section>
+
+<!-- in call -->
+<section class="scr" id="call" hidden>
+  <div class="room"><div class="win"></div><div class="board"></div></div>
+  <div class="vid" id="callPic"></div>
+  <div class="top"><b id="callName"></b><span class="tm" id="callTime">00:00</span></div>
+  <div class="bottom">
+    <div class="note" id="noVoice" hidden data-en="No Arabic voice on this device: read the words below to your child." data-tr="Bu cihazda Arapça ses yok: aşağıdaki yazıyı çocuğuna oku.">ما في صوت عربي على هالجهاز: اقرا الكلام لطفلك.</div>
+    <div class="subs" id="subs"></div>
+    <button type="button" class="end" id="btnEnd" aria-label="إنهاء" data-en-aria="End call" data-tr-aria="Aramayı bitir"><svg viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
+  </div>
+  <div class="ended" id="ended" hidden data-en="Call ended" data-tr="Arama bitti">انتهت المكالمة</div>
+</section>
+
+<script src="officer.js"></script>
+<script src="lines.js"></script>
+<script src="call.js"></script>
+<script src="../back.js"></script>
+<script>BoboBack.init({ visible: () => !document.getElementById('home').hidden });</script>
+</body>
+</html>
