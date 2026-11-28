@@ -139,7 +139,7 @@ function incoming(){
 }
 
 function home(){
-  callId++;
+  callId++; stopRec();
   clearTimers(); stopVibe();
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   wake(false);
@@ -198,6 +198,8 @@ function answer(){
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
 
   const call = PoliceLines.build(topic, gender, childName);
+  // a real recorded voice (works on every phone); the phone's own voice is only a fallback
+  if(playRecorded(id, sv, call.topic)) return;
   let i = 0;
   const next = () => {
     if(id !== callId) return;
@@ -208,6 +210,40 @@ function answer(){
     speak(line, () => { if(id !== callId) return; talking(sv, false); later(next, 450); });
   };
   later(next, 900);
+}
+
+let rec = null;
+function stopRec(){ if(rec){ try{ rec.pause(); rec.src = ''; }catch(e){} rec = null; } }
+function playRecorded(id, sv, tp){
+  if(typeof Audio !== 'function' || !PoliceLines.recorded) return false;
+  const lines = PoliceLines.recorded(tp, gender);
+  const a = new Audio('voice/' + (gender === 'f' ? 'f' : 'm') + '_' + tp + '.mp3');
+  stopRec(); rec = a;
+  let started = false, failed = false;
+  const fallback = () => {          // file missing/blocked: use the phone's voice like before
+    if(failed || id !== callId) return; failed = true; stopRec();
+    const call = PoliceLines.build(tp, gender, childName); let i = 0;
+    const next = () => { if(id !== callId) return; if(i >= call.lines.length) return finale(id, sv);
+      const line = call.lines[i++]; $('#subs').textContent = line; talking(sv, true);
+      speak(line, () => { if(id !== callId) return; talking(sv, false); later(next, 450); }); };
+    next();
+  };
+  const total = lines.reduce((n, l) => n + l.length, 0);
+  const subs = () => {               // subtitles follow the recording (by text length)
+    if(id !== callId || !rec) return;
+    const d = a.duration || 20, t = a.currentTime / d * total;
+    let acc = 0, cur = lines[lines.length - 1];
+    for(const l of lines){ acc += l.length; if(t <= acc){ cur = l; break; } }
+    if($('#subs').textContent !== cur) $('#subs').textContent = cur;
+  };
+  a.addEventListener('playing', () => { started = true; $('#noVoice').hidden = true; talking(sv, true); });
+  a.addEventListener('timeupdate', subs);
+  a.addEventListener('ended', () => { if(id !== callId) return; talking(sv, false); stopRec(); finale(id, sv); });
+  a.addEventListener('error', fallback);
+  later(() => { if(!started) fallback(); }, 6000);
+  $('#subs').textContent = lines[0];
+  later(() => { if(id !== callId || failed) return; const p = a.play(); if(p && p.catch) p.catch(fallback); }, 700);
+  return true;
 }
 
 function finale(id, sv){
@@ -221,7 +257,7 @@ function finale(id, sv){
 }
 
 function endCall(){
-  talking(null, false);
+  talking(null, false); stopRec();
   try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
   home();
 }

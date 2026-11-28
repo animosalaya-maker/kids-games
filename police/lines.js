@@ -129,5 +129,10 @@ function build(topic, g, name){
   const lines = [pick(GREET)].concat(some(t.body, t.body.length > 4 ? 3 : 2 + (Math.random() < 0.5 ? 1 : 0)), [pick(t.end), pick(BYE)]);
   return { topic, lines: lines.map(s => fill(s, g, name)) };
 }
-window.PoliceLines = { build, topics: TOPICS };
+/* the recorded call for a topic (fixed lines, same words as police/voice/<g>_<topic>.mp3) */
+function recorded(topic, g){
+  const t = T[topic];
+  return [GREET[0]].concat(t.body.slice(0, 3), [t.end[0], BYE[0]]).map(s => fill(s, g, ''));
+}
+window.PoliceLines = { build, recorded, topics: TOPICS };
 })();
