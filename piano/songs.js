@@ -21,13 +21,6 @@ const SONGS = [
       ['مِنْ:1 ثَنِيّاتِ:4 الوَداعْ:3', 'A4 Bb4 A4 G4 F4 G4 E4 D4:2'],
       ['وَجَبَ:3 الشُّكْرُ:2 عَلَيْنا:3', 'D4 F4 G4 A4 A4 G4 F4 G4:2'],
       ['ما:1 دَعا:2 لِلّهِ:3 داعْ:2', 'A4 Bb4 A4 G4 F4 E4 F4 D4:2']] },
-  { id:'colors', em:'🌈', lvl:0, tempo:112, key:'C',
-    t:['الألوان', 'Colours', 'Renkler'],
-    lines:[
-      ['أَحْمَرُ:3 مِثْلُ:2 الوَرْدَةْ:2', 'E4 E4 G4 C5 B4 A4 G4:2'],
-      ['أَصْفَرُ:3 مِثْلُ:2 الشَّمْسِ:2', 'D4 D4 F4 B4 A4 G4 F4:2'],
-      ['أَزْرَقُ:3 مِثْلُ:2 البَحْرِ:2', 'E4 E4 G4 C5 B4 A4 G4:2'],
-      ['أَخْضَرُ:3 مِثْلُ:2 العُشْبِ:2', 'F4 A4 G4 E4 D4 E4 C4:2']] },
   { id:'family', em:'🏡', lvl:0, tempo:110, key:'G',
     t:['أحب ماما وبابا', 'I Love Mama and Baba', 'Annemi Babamı Severim'],
     lines:[
@@ -154,7 +147,7 @@ function parseSong(song){
       if(!(d > 0)) throw new Error('bad duration ' + tok);
       if(head !== '-'){
         const sl = slots[si++]; if(!sl) throw new Error(song.id + ' line ' + li + ': more notes than syllables');
-        ev.push({ t, d, n:[midiOf(head)], li, wi:sl.wi, w:sl.w, vw:sl.vw });
+        ev.push({ i:ev.length, t, d, n:[midiOf(head)], li, wi:sl.wi, w:sl.w, vw:sl.vw });
       }
       t += d;
     }
