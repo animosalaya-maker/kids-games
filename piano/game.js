@@ -1,7 +1,8 @@
-/* «بيانو بوبو» — tap the falling tiles.
+/* «أطفال بوبو» — sing the nasheed by tapping the falling tiles (voice only).
    States: menu / songs / themes (menus) → count (3-2-1) → play ⇄ pause → revive → over.
-   Board: 4 lanes; one tile per melody note (long notes = hold tiles). The scroll position `s` is counted in tile rows; a tile
-   sits on the glowing line when s == tile.row. Tapping a tile plays its note; judgement by how far it is from the line.
+   Board: 4 lanes; one tile per sung syllable (the word shows on its first tile, the line shows karaoke-style at the top;
+   long syllables = hold tiles). The scroll position `s` is counted in tile rows; a tile
+   sits on the glowing line when s == tile.row. Tapping a tile makes the little voice sing it; judgement by how far it is from the line.
    3 hearts per song (a passed tile or a tap on an empty lane costs one); out of hearts → «كمّل» once (free) → the end.
    Progress bar: ⭐ at 1/3, 2/3 and the end of the song; with «بلا نهاية» the song repeats faster and every lap gives a 👑.
    «تحدّي مباشر»: 1-v-1 in a room of the shared realtime server (../rt.js), the same song with the same tiles on both phones,
@@ -48,7 +49,7 @@ const COIN_RUN = 15, COIN_DAY = 120;
 function giveCoins(n){
   const d = store.get('coinday', { d:'', n:0 }); if(d.d !== today()){ d.d = today(); d.n = 0; }
   n = Math.max(0, Math.min(n, COIN_RUN, COIN_DAY - d.n));
-  if(n > 0){ d.n += n; store.set('coinday', d); try{ if(window.World) World.addCoins(n, T('من بيانو بوبو', 'from Bobo Piano', 'Bobo Piyano\'dan')); }catch(e){} }
+  if(n > 0){ d.n += n; store.set('coinday', d); try{ if(window.World) World.addCoins(n, T('من أطفال بوبو', 'from Bobo Kids', 'Bobo Çocukları\'ndan')); }catch(e){} }
   return n;
 }
 let theme = THEMES.find(t => t.id === store.get('theme', 'candy') && themeOpen(t)) || THEMES[0];
@@ -83,7 +84,7 @@ function paintTheme(){
   PianoThemes.rr(c, 1.5, 1.5, tw - 3, th - 3, 14); c.fillStyle = g; c.fill();
   c.lineWidth = 3; c.strokeStyle = theme.tile.edge; c.stroke();
   c.fillStyle = 'rgba(255,255,255,.18)'; PianoThemes.rr(c, 7, 6, tw - 14, th * 0.22, 9); c.fill();
-  c.globalAlpha = 0.5; PianoThemes.note(c, tw / 2 - tw * 0.08, th * 0.62, Math.min(tw, th) * 0.13, '#fff'); c.globalAlpha = 1;
+  c.globalAlpha = 0.35; PianoThemes.star(c, tw - 14, th - 14, 7, '#fff'); c.globalAlpha = 1;
   const tn = $('#thName'); if(tn) tn.textContent = theme.em + ' ' + tr3(theme.name);
 }
 addEventListener('resize', resize);
@@ -105,7 +106,7 @@ let prevLane = -1, prevMidi = 0;
 function addLap(k){
   const ev = G.b.mel.ev, hold = G.b.hold, base = G.row0 + k * G.lapLen, hard = G.song.lvl === 2, R = G.rng;
   for(let i = 0; i < ev.length; i++){
-    const e = ev[i], isHold = e.d >= hold, len = isHold ? e.d : 1, notes = hard ? e.n.slice(0, 2) : [e.n[0]];
+    const e = ev[i], isHold = e.d >= hold, len = isHold ? e.d : 1, notes = e.n;
     let lane;
     const m = notes[0];
     if(prevLane < 0) lane = Math.floor(R() * 4);
@@ -114,12 +115,12 @@ function addLap(k){
       for(let l = 0; l < 4; l++){ if(l === prevLane) continue; if(up && l < prevLane && prevLane < 3) continue; if(down && l > prevLane && prevLane > 0) continue; opts.push(l); }
       lane = opts.length ? opts[Math.floor(R() * opts.length)] : (prevLane + 1 + Math.floor(R() * 3)) % 4;
     }
-    G.tiles.push(mkTile(base + e.t, len, isHold, lane, m, k, k === 0 && i === 0));
+    const tl = mkTile(base + e.t, len, isHold, lane, m, k, k === 0 && i === 0); tl.e = e; G.tiles.push(tl);
     if(notes.length > 1){ let l2 = (lane + 1 + Math.floor(R() * 3)) % 4; if(l2 === prevLane) l2 = (l2 + 1) % 4; if(l2 === lane) l2 = (l2 + 1) % 4; G.tiles.push(mkTile(base + e.t, len, isHold, l2, notes[1], k, false)); }
     prevLane = lane; prevMidi = m;
   }
 }
-function mkTile(row, len, hold, lane, midi, lap, first){ return { row, len, hold, lane, midi, lap, first, st:0, j:0, at:0, fill:0, voice:null, pid:null, bot:0 }; }
+function mkTile(row, len, hold, lane, midi, lap, first){ return { row, len, hold, lane, midi, lap, first, st:0, j:0, at:0, fill:0, voice:null, pid:null, bot:0, e:null, fs:0, fsW:0 }; }
 
 /* ---------- pools: sparkles and floating words (made once) ---------- */
 const SP = []; for(let i = 0; i < 160; i++) SP.push({ on:false, x:0, y:0, vx:0, vy:0, life:0, max:1, col:'#fff', s:3 });
@@ -175,7 +176,8 @@ function startSong(i, o){
   G.accI = 0; G.accLap = 0; G.lastBeatRow = 0; G.holds.clear(); G.finished = false; G.awarded = false; G.result = null; G.endT = 0;
   for(const p of SP) p.on = false; for(const p of TX) p.on = false;
   G.bot = G.vs === 'bot' ? mkBot() : null;
-  hudReset(); show(null); $('#hud').hidden = false; $('#opp').hidden = !G.vs; $('#btnMute').hidden = true;
+  hudReset(); lyr.li = -1; lyr.id = ''; $('#lyLine').textContent = ''; $('#lyT').textContent = window.I18N && I18N.lang !== 'ar' ? song.em + ' ' + tr3(song.t) : '';
+  show(null); $('#hud').hidden = false; $('#opp').hidden = !G.vs; $('#btnMute').hidden = true;
   if(G.vs){ oppReset(); G.moving = false; G.s = G.row0 - 2.6; countdown(3, () => { G.moving = true; G.t0 = performance.now(); G.s0 = G.s; }); G.state = 'count'; }
   else { G.state = 'play'; G.moving = false; G.s = G.row0 - 0.6; }
   hudUpdate();
@@ -228,7 +230,7 @@ function hitTile(q, pid){
   q.st = q.hold ? 3 : 1; q.j = j; q.at = G.t;
   G.score += j; G.combo++; if(G.combo > G.maxCombo) G.maxCombo = G.combo;
   if(j === 3) G.perfect++; else if(j === 2) G.great++; else G.ok++;
-  const v = A.note(q.midi, 0.7 + j * 0.09, q.hold);
+  const e = q.e, v = A.sing(q.midi, 0.75 + j * 0.08, { hold:q.hold, dur:clamp((e ? e.d : 1) / G.v / G.ts * 0.92, 0.16, 0.8), vowel:e ? e.vw : 'aa', third:q.hold ? PianoSongs.thirdAbove(G.song, q.midi) : 0 });
   if(q.hold){ q.voice = v; q.pid = pid; q.fill = clamp(d, 0, q.len); G.holds.set(pid, q); }
   const x = (q.lane + 0.5) * laneW, y = Math.min(hitY, hitY + d * rowH) - rowH * 0.5;
   sparkle(x, y, theme.tile.glow, j === 3 ? 14 : 8);
@@ -254,7 +256,7 @@ function bad(){
   G.combo = 0;
   if(G.t - G.lastBad < 0.5) return;     // two mistakes at the same moment cost one heart
   G.lastBad = G.t;
-  A.boop();
+  A.oops();
   G.hearts--;
   if(G.hearts <= 0){ G.hearts = 0; outOfHearts(); }
 }
@@ -276,7 +278,6 @@ function revive(){
   for(let i = G.ti; i < G.tiles.length; i++){ const q = G.tiles[i]; if(q.st === 0){ next = q; break; } }
   for(let i = G.ti; i < G.tiles.length; i++){ const q = G.tiles[i]; if(q.st === 2) q.st = 5; }
   if(next) G.s = Math.min(G.s, next.row - 2.2);
-  G.accI = -1;  // find the accompaniment again
   show(null); G.state = 'count';
   countdown(3, () => {});
 }
@@ -337,8 +338,6 @@ function update(dt){
   if(firstOpen > G.ti) G.ti = firstOpen;
   // bot opponent
   if(G.bot) botStep();
-  // the soft accompaniment
-  if(G.moving && !A.muted) accomp();
   // beat pulse for the backgrounds
   const br = Math.floor(s / G.beatRows);
   if(br !== G.lastBeatRow){ G.lastBeatRow = br; G.pulse = 1; }
@@ -348,24 +347,6 @@ function update(dt){
     if(!open){ G.endT += dt; if(G.endT > 0.4) finish(); }
   }
 }
-function accomp(){
-  const ev = G.b.acc; if(!ev.length || !A.ctx) return;
-  const look = G.v * 0.3;
-  if(G.accI < 0){ // find where we are
-    const into = G.s - G.row0, lap = G.endless ? Math.max(0, Math.floor(into / G.lapLen)) : 0, tin = into - lap * G.lapLen;
-    G.accLap = lap; G.accI = 0; while(G.accI < ev.length && ev[G.accI].t < tin) G.accI++;
-  }
-  for(let guard = 0; guard < 8; guard++){
-    if(G.accI >= ev.length){ if(!G.endless) return; G.accLap++; G.accI = 0; }
-    const e = ev[G.accI], row = G.row0 + G.accLap * G.lapLen + e.t;
-    if(row > G.s + look) return;
-    G.accI++;
-    if(row < G.s - 0.3) continue;
-    const vv = G.v;
-    A.acc(e.n, A.now() + Math.max(0, (row - G.s) / vv / G.ts), e.v * 0.8, e.d / vv / G.ts);
-  }
-}
-
 /* ---------- drawing ---------- */
 let last = performance.now();
 function frame(now){
@@ -377,7 +358,7 @@ function frame(now){
   if(G.state === 'play') update(dt);
   else if(G.state === 'menu' && Math.floor(G.menuT * 2) !== G.lastBeatRow){ G.lastBeatRow = Math.floor(G.menuT * 2); G.pulse = 1; }
   mpFrame(dt);
-  if(G.state === 'play' || G.state === 'over' || G.state === 'count' || G.state === 'pause' || G.state === 'revive') hudUpdate();
+  if(G.state === 'play' || G.state === 'over' || G.state === 'count' || G.state === 'pause' || G.state === 'revive'){ hudUpdate(); lyricUpdate(); }
   draw(dt);
 }
 function draw(dt){
@@ -426,6 +407,29 @@ function draw(dt){
 }
 const FONTS = [], START_TXT = '▶ ' + T('ابدأ', 'Start', 'Başla');
 function fontOf(px){ const k = Math.max(8, Math.min(120, Math.round(px))); return FONTS[k] || (FONTS[k] = '800 ' + k + 'px "Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif'); }
+/* the word on its first tile (a small dot on the tiles that carry on the same word) */
+function tileWord(c, q, x, y, tw){
+  const w = q.e && q.e.w;
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+  if(!w){ c.globalAlpha *= 0.55; c.beginPath(); c.arc(x, y, 4, 0, 6.2832); c.fill(); c.globalAlpha = q.st === 4 ? 0.45 : 1; return; }
+  if(q.fsW !== tw){ const base = Math.min(tw * 0.3, 30); c.font = fontOf(base); const mw = c.measureText(w).width; q.fs = Math.max(12, base * Math.min(1, (tw - 12) / mw)); q.fsW = tw; }
+  c.font = fontOf(q.fs); c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.35)'; c.strokeText(w, x, y); c.fillText(w, x, y);
+}
+/* karaoke line at the top: the current line of the nasheed, the word being sung lit up (DOM, written only on change) */
+const lyr = { li:-1, wi:-1, id:'' };
+function lyricUpdate(){
+  if(!G.b) return;
+  let q = null;
+  for(let i = G.ti; i < G.tiles.length; i++){ const t = G.tiles[i]; if(t.st === 0 || t.st === 3){ q = t; break; } }
+  if(!q || !q.e) return;
+  const li = q.e.li, wi = q.e.wi, el = $('#lyLine');
+  if(lyr.id !== G.song.id || lyr.li !== li){
+    lyr.id = G.song.id; lyr.li = li; lyr.wi = -1;
+    el.textContent = '';
+    G.b.mel.lines[li].forEach((w, k) => { const sp = document.createElement('span'); sp.textContent = w; el.appendChild(sp); if(k < G.b.mel.lines[li].length - 1) el.appendChild(document.createTextNode(' ')); });
+  }
+  if(lyr.wi !== wi){ const sp = el.querySelectorAll('span'); if(sp[lyr.wi]) sp[lyr.wi].classList.remove('on'); if(sp[wi]) sp[wi].classList.add('on'); lyr.wi = wi; }
+}
 function drawHero(c, t){
   const im = heroImg[theme.hero]; if(!im || !im.complete || !im.naturalWidth) return;
   const h = H * 0.17, w = h * im.naturalWidth / im.naturalHeight, x = W - w * 0.62, y = H - h * 0.98;
@@ -455,6 +459,7 @@ function drawTiles(c){
     }
     if(!q.hold){
       c.drawImage(tileC, x, top + 2, tw, rowH - 4);
+      if(G.moving || !q.first) tileWord(c, q, x + tw / 2, top + rowH * 0.5, tw);
       if(q.first && !G.moving){
         c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
         c.font = fontOf(Math.min(tw * 0.22, 26) * (1 + Math.sin(G.t * 6) * 0.06));
@@ -478,6 +483,7 @@ function drawTiles(c){
     const hx = x + tw / 2, hy = bottom - rowH * 0.42, r = Math.min(tw, rowH) * 0.2;
     c.fillStyle = edge; c.beginPath(); c.arc(hx, hy, r + 3, 0, 6.2832); c.fill();
     c.fillStyle = q.st === 3 ? theme.tile.fill : theme.tile.a; c.beginPath(); c.arc(hx, hy, r, 0, 6.2832); c.fill();
+    if(!done) tileWord(c, q, hx, top + rowH * 0.5, tw);
     c.globalAlpha = 1;
   }
 }
@@ -525,7 +531,8 @@ function openSongs(){
     bt.innerHTML = `<span class="em">${s.em}</span><span class="tx"><b></b><small></small><span class="lv lv${s.lvl}">${LVL[s.lvl]}</span></span>` +
       (open ? `<span class="sc"><span class="st">${stars}</span><small>${b.s ? N(b.s) : ''}</small></span>` : `<span class="sc">🔒 ⭐${N(needFor(i))}</span>`);
     bt.querySelector('b').textContent = tr3(s.t);
-    bt.querySelector('small').textContent = s.by ? '🎼 ' + tr3(s.by) : (s.mine ? '💜 ' + T('لحن بوبو', 'A Bobo tune', 'Bobo ezgisi') : '🎈 ' + T('لحن شعبي للأطفال', "Traditional children's tune", 'Geleneksel çocuk ezgisi'));
+    bt.querySelector('small').textContent = s.trad ? '🌙 ' + T('نشيد تراثي', 'Traditional nasheed', 'Geleneksel neşide') : '💜 ' + T('نشيد بوبو', 'A Bobo nasheed', 'Bobo neşidesi');
+    if(window.I18N && I18N.lang !== 'ar'){ const ar = document.createElement('small'); ar.className = 'ar'; ar.dir = 'rtl'; ar.textContent = s.t[0]; bt.querySelector('.tx').insertBefore(ar, bt.querySelector('.lv')); }
     bt.onclick = () => {
       A.resume(); A.sfx('click');
       if(!open){ toast('🔒 ' + T('اجمع ', 'Collect ', '') + N(needFor(i)) + ' ⭐ ' + T('لتفتحها', 'to open it', 'yıldız topla, açılsın')); return; }
@@ -587,7 +594,7 @@ function showResult(){
   $('#rScore').textContent = N(r.score); $('#rBest').textContent = N(r.best); $('#rPerfect').textContent = N(r.perfect); $('#rCombo').textContent = N(r.combo); $('#rCoins').textContent = '+' + N(r.coins);
   const nx = G.idx + 1, canNext = nx < SONGS.length && songOpen(nx);
   const bn = $('#btnNext');
-  bn.textContent = canNext ? T('الأغنية الجاية ▶', 'Next song ▶', 'Sonraki şarkı ▶') : T('مرة كمان 🔁', 'Again 🔁', 'Tekrar 🔁');
+  bn.textContent = canNext ? T('النشيد الجاي ▶', 'Next nasheed ▶', 'Sonraki neşide ▶') : T('مرة كمان 🔁', 'Again 🔁', 'Tekrar 🔁');
   bn.onclick = () => { A.sfx('click'); startSong(canNext ? nx : G.idx); };
 }
 let toastT = 0;
@@ -597,7 +604,7 @@ function setMute(m){ A.mute(m); store.set('muted', m); $('#muteX').hidden = !m; 
 $('#btnSongs').onclick = () => { A.resume(); A.sfx('click'); openSongs(); };
 $('#btnThemes').onclick = () => { A.resume(); A.sfx('click'); openThemes(); };
 $('#btnVs').onclick = () => { A.resume(); A.sfx('click'); mpMenu(); };
-$('#btnEndless').onclick = () => { A.sfx('click'); store.set('endless', !store.get('endless', false)); $('#btnEndless').classList.toggle('on', !!store.get('endless', false)); toast(store.get('endless', false) ? T('♾️ بلا نهاية: الأغنية بتتكرر وبتسرع، وكل دورة 👑', '♾️ Endless: the song repeats faster — a 👑 every lap', '♾️ Sonsuz: şarkı hızlanarak tekrarlar — her turda 👑') : T('♾️ بلا نهاية: مطفي', '♾️ Endless: off', '♾️ Sonsuz: kapalı')); };
+$('#btnEndless').onclick = () => { A.sfx('click'); store.set('endless', !store.get('endless', false)); $('#btnEndless').classList.toggle('on', !!store.get('endless', false)); toast(store.get('endless', false) ? T('♾️ بلا نهاية: النشيد بيتكرر وبيسرع، وكل دورة 👑', '♾️ Endless: the nasheed repeats faster — a 👑 every lap', '♾️ Sonsuz: neşide hızlanarak tekrarlar — her turda 👑') : T('♾️ بلا نهاية: مطفي', '♾️ Endless: off', '♾️ Sonsuz: kapalı')); };
 $('#btnPause').onclick = e => { e.stopPropagation(); A.sfx('click'); pause(); };
 $('#btnResume').onclick = () => { A.sfx('click'); resume(); };
 $('#btnRestart').onclick = () => { A.sfx('click'); startSong(G.idx); };
@@ -687,7 +694,7 @@ class LocalTransport{
   close(){ clearInterval(this.iv); if(this.bc){ if(this.meta) this.bc.postMessage({ k:'bye', from:this.id }); this.bc.close(); this.bc = null; } }
 }
 const MP = { t:null, id:null, code:null, list:[], players:[], meta:null, isHost:false, hostId:null, synced:false, screen:'off', tok:0, sendT:0,
-  inviteFor:null, typed:'', song:'bobo', opp:null, oppFin:null, myFin:null, finT:0, finSent:0, waitT:0, result:null, botSong:'bobo', hostGone:0 };
+  inviteFor:null, typed:'', song:'bismillah', opp:null, oppFin:null, myFin:null, finT:0, finSent:0, waitT:0, result:null, botSong:'bismillah', hostGone:0 };
 window.__boboRoom = () => (MP.t && MP.meta && MP.code) ? MP.code : null;
 const mpActive = () => !!(MP.t && MP.meta);
 const mpNewId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -732,7 +739,7 @@ async function mpOpen(code, how){
   if(others.length >= MP_MAX){ mpClose(); return 'full'; }
   MP.meta = { fc:window.BoboRT ? BoboRT.fc() : undefined, pl:myHero, o:others.reduce((m, p) => Math.max(m, p.o || 0), 0) + 1, ph:'play' };
   MP.hostId = how === 'create' ? MP.id : others.slice().sort(mpSort)[0].id;
-  if(how === 'create'){ MP.song = songOk(MP.song) ? MP.song : 'bobo'; MP.meta.sg = MP.song; }
+  if(how === 'create'){ MP.song = songOk(MP.song) ? MP.song : 'bismillah'; MP.meta.sg = MP.song; }
   t.track(MP.meta);
   mpPresence(MP.list);
   frRoom(code);
@@ -814,15 +821,15 @@ function chipsWire(root, onPick){
 }
 function mpMenu(){
   MP.tok++; mpClose(); mpShow('menu');
-  if(!songOk(MP.botSong)) MP.botSong = 'bobo';
+  if(!songOk(MP.botSong)) MP.botSong = 'bismillah';
   mpCard().innerHTML = `<h2>⚔️ ${T('تحدّي مباشر', 'Live Challenge', 'Canlı Düello')}</h2>
-    <p>${T('نفس الأغنية ونفس البلاطات، ومين بيجمع نقاط أكتر بيفوز!', 'Same song, same tiles — whoever scores more wins!', 'Aynı şarkı, aynı karolar — kim daha çok puan alırsa kazanır!')}</p>
+    <p>${T('نفس النشيد ونفس البلاطات، ومين بيجمع نقاط أكتر بيفوز!', 'Same nasheed, same tiles — whoever scores more wins!', 'Aynı neşide, aynı karolar — kim daha çok puan alırsa kazanır!')}</p>
     <div class="heroes" id="heroes">${HEROES.map(h => `<button data-id="${h.id}" class="${h.id === myHero ? 'on' : ''}" aria-label="${h.name}"><span class="face" style="${faceCss(h.id, 44)}"></span></button>`).join('')}</div>
     <div class="row"><button class="big-btn sm" id="bCreate">🏠 ${T('اعمل غرفة', 'Create room', 'Oda kur')}</button>
     <button class="big-btn sm mint" id="bJoin">🔢 ${T('فوت على غرفة', 'Join room', 'Odaya katıl')}</button></div>
     <p style="margin-top:6px">🟣 ${T('ما في حدا؟ تحدّى بوبو!', 'Nobody around? Challenge Bobo!', 'Kimse yok mu? Bobo\'ya meydan oku!')}</p>
     <div class="chips" id="botChips">${chipsHtml(MP.botSong)}</div>
-    <button class="big-btn sm" id="bBot">🎹 ${T('تحدّى بوبو', 'Challenge Bobo', 'Bobo ile düello')}</button>
+    <button class="big-btn sm" id="bBot">🟣 ${T('تحدّى بوبو', 'Challenge Bobo', 'Bobo ile düello')}</button>
     <button class="ghost-btn" id="bBack">↩️ ${T('رجوع', 'Back', 'Geri')}</button>`;
   mpCard().querySelectorAll('#heroes button').forEach(b => b.onclick = () => { A.sfx('click'); myHero = b.dataset.id; store.set('hero', myHero); mpCard().querySelectorAll('#heroes button').forEach(x => x.classList.toggle('on', x === b)); });
   chipsWire($('#botChips'), id => { MP.botSong = id; $('#botChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x.dataset.id === id)); });
@@ -861,10 +868,10 @@ function mpLobbyDraw(){
   mpCard().innerHTML = `<h2>🏠 ${T('غرفة رقم', 'Room number', 'Oda numarası')} <bdi dir="ltr">${code}</bdi></h2>
     <p>${T('قول لصاحبك هالرقم ليفوت', 'Tell your friend this number to join', 'Arkadaşına bu numarayı söyle')}</p>
     <div class="slots">${slot(pl[0])}<span class="vsx">VS</span>${slot(pl[1])}</div>
-    ${MP.isHost ? `<p>🎵 ${T('اختار الأغنية:', 'Pick the song:', 'Şarkıyı seç:')}</p><div class="chips" id="lobbyChips">${chipsHtml(MP.song)}</div>
+    ${MP.isHost ? `<p>🌙 ${T('اختار النشيد:', 'Pick the nasheed:', 'Neşideyi seç:')}</p><div class="chips" id="lobbyChips">${chipsHtml(MP.song)}</div>
       <p class="mp-msg">${n < 2 ? T('استنّى صاحبك يفوت…', 'Wait for your friend to join…', 'Arkadaşının gelmesini bekle…') : T('جاهزين؟ يلّا!', 'Ready? Go!', 'Hazır mısınız? Haydi!')}</p>
       <div class="row"><button class="big-btn sm" id="bStart"${n < 2 ? ' disabled' : ''}>▶️ ${T('ابدأ', 'Start', 'Başla')}</button><button class="ghost-btn" id="bLeave">🚪 ${T('اطلع', 'Leave', 'Çık')}</button></div>`
-    : `<p>🎵 <b>${s.em} ${esc(tr3(s.t))}</b> <span class="lv lv${s.lvl}" style="border-radius:999px;padding:1px 10px;font-size:13px">${LVL[s.lvl]}</span></p>
+    : `<p>🌙 <b>${s.em} ${esc(tr3(s.t))}</b> <span class="lv lv${s.lvl}" style="border-radius:999px;padding:1px 10px;font-size:13px">${LVL[s.lvl]}</span></p>
       <p class="mp-msg">${T('استنّى صاحب الغرفة يبدأ…', 'Wait for the room owner to start…', 'Oda sahibinin başlatmasını bekle…')}</p>
       <div class="row"><button class="ghost-btn" id="bLeave">🚪 ${T('اطلع', 'Leave', 'Çık')}</button></div>`}`;
   if(MP.isHost){
@@ -1049,7 +1056,7 @@ window.__piano = {
   /* online */
   get mp(){ return { code:MP.code, active:mpActive(), isHost:MP.isHost, screen:MP.screen, id:MP.id, hostId:MP.hostId, song:MP.song, players:MP.players.map(p => ({ id:p.id, pl:p.pl, fc:p.fc, name:nameOf(p) })), opp:MP.opp, oppFin:MP.oppFin, myFin:MP.myFin, result:MP.result }; },
   mpMenu, mpCreate:c => mpCreate(c), mpJoin:c => mpJoin(c), mpStart, pickSong:id => { MP.song = id; mpTrack(); mpLobbyDraw(); },
-  bot:id => botStart(id || 'bobo'), get botInfo(){ return G.bot && { score:G.bot.score, done:G.bot.done, hearts:G.bot.hearts }; },
+  bot:id => botStart(id || 'bismillah'), get botInfo(){ return G.bot && { score:G.bot.score, done:G.bot.done, hearts:G.bot.hearts }; },
   oppText(){ return { name:$('#oppName').textContent, score:$('#oppScore').textContent }; }
 };
 /* links: ?host=1[&room=1234][&invite=<friendCode>] makes a room, ?join=1234 joins one (tries for 20 s) */

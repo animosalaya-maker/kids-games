@@ -1,4 +1,4 @@
-/* «بيانو بوبو» themes («سمات»): original backgrounds drawn on the canvas.
+/* «أطفال بوبو» themes («سمات»): original backgrounds drawn on the canvas.
    paint(c, w, h)      → the still picture, drawn once into an off-screen canvas (on resize / theme change)
    init(w, h)          → the moving things (made once, re-used every frame)
    anim(c, w, h, t, pulse, P) → draws the moving things; pulse = 1 on the beat, falling to 0 (no allocations in here)
@@ -15,7 +15,8 @@ function sky(c, w, h, stops){ const g = c.createLinearGradient(0, 0, 0, h); stop
 function cloud(c, x, y, s, col){ c.fillStyle = col; c.beginPath(); c.arc(x, y, s, 0, TAU); c.arc(x + s * 0.9, y - s * 0.35, s * 0.8, 0, TAU); c.arc(x + s * 1.8, y, s * 0.85, 0, TAU); c.arc(x + s * 0.9, y + s * 0.2, s * 0.9, 0, TAU); c.fill(); }
 function hills(c, w, h, y0, amp, n, col, ph){ c.fillStyle = col; c.beginPath(); c.moveTo(0, h); for(let i = 0; i <= 40; i++){ const x = i / 40 * w; c.lineTo(x, y0 - Math.sin(i / 40 * Math.PI * n + (ph || 0)) * amp); } c.lineTo(w, h); c.closePath(); c.fill(); }
 function star5(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); } c.closePath(); c.fill(); }
-function note(c, x, y, s, col){ c.fillStyle = col; c.strokeStyle = col; c.lineWidth = s * 0.22; c.beginPath(); c.ellipse(x, y, s * 0.55, s * 0.4, -0.4, 0, TAU); c.fill(); c.beginPath(); c.moveTo(x + s * 0.48, y - s * 0.1); c.lineTo(x + s * 0.48, y - s * 1.6); c.quadraticCurveTo(x + s * 1.1, y - s * 1.2, x + s * 1.0, y - s * 0.8); c.stroke(); }
+/* a little heart (rises from the friends in the forest) */
+function heart(c, x, y, s, col){ c.fillStyle = col; c.beginPath(); c.moveTo(x, y + s * 0.9); c.bezierCurveTo(x - s * 1.4, y - s * 0.1, x - s * 0.6, y - s * 1.1, x, y - s * 0.35); c.bezierCurveTo(x + s * 0.6, y - s * 1.1, x + s * 1.4, y - s * 0.1, x, y + s * 0.9); c.fill(); }
 /* a tiny seeded random so a theme looks the same every time */
 function rng(seed){ let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function parts(n, w, h, seed, extra){ const R = rng(seed), out = []; for(let i = 0; i < n; i++){ const p = { x:R() * w, y:R() * h, s:0.5 + R(), v:0.5 + R(), ph:R() * TAU, k:Math.floor(R() * 6) }; if(extra) extra(p, R); out.push(p); } return out; }
@@ -183,7 +184,7 @@ const THEMES = [
         circ(c, xx, yy - r * 0.2, r * 1.05, cols[p.k]);
       }
     } },
-  { id:'forest', name:['غابة الأصحاب المغنّيين', 'Singing Forest', 'Şarkı Söyleyen Orman'], em:'🦫', hero:'mushakis', need:8,
+  { id:'forest', name:['غابة الأصحاب', 'Friendly Forest', 'Dost Orman'], em:'🦫', hero:'mushakis', need:8,
     tile:{ a:'#1f5a32', b:'#0f3a1e', edge:'#d8ffb0', hold:'#184a28', fill:'#9fff7a', glow:'#8fff6a' }, lane:'rgba(255,255,255,.1)', div:'rgba(230,255,200,.4)', line:'#b8ff5a',
     paint(c, w, h){
       sky(c, w, h, ['#bff0a0', '#7fd68a', '#3f9a5a']);
@@ -205,9 +206,9 @@ const THEMES = [
       capy(c, w * 0.36, h * 0.93, s * 0.7, pulse * 0.7, 0);
       for(let i = 0; i < P.length; i++){
         const p = P[i];
-        if(i < 8){ // music notes rising from the singers
+        if(i < 8){ // little hearts rising from the friends
           const k = (t * 0.35 * p.v + p.ph) % 1, from = i % 2 ? w * 0.27 : w * 0.56;
-          c.globalAlpha = 1 - k; note(c, from + Math.sin(k * 8 + p.ph) * 18, h * (0.78 - k * 0.35), w * 0.022, i % 3 ? '#fff' : '#ffe14d'); c.globalAlpha = 1;
+          c.globalAlpha = 1 - k; heart(c, from + Math.sin(k * 8 + p.ph) * 18, h * (0.78 - k * 0.35), w * 0.02, i % 3 ? '#ff7a9a' : '#ffe14d'); c.globalAlpha = 1;
         } else { // fireflies
           const a = 0.3 + 0.7 * Math.abs(Math.sin(t * 2 * p.v + p.ph));
           c.globalAlpha = a; circ(c, p.x + Math.sin(t * 0.7 + p.ph) * 20, (p.y * 0.6) + Math.cos(t * 0.9 + p.ph) * 14, 2.5, '#fff79a'); c.globalAlpha = 1;
@@ -233,7 +234,7 @@ const THEMES = [
     },
     init(w, h){ return parts(14, w, h, 17); },
     anim(c, w, h, t, pulse, P){
-      // neon signs pulsing on the beat
+      // neon signs pulsing
       const a = 0.55 + pulse * 0.45;
       c.lineWidth = 6; c.globalAlpha = a * 0.35;
       c.strokeStyle = '#ff4fd0'; rr(c, w * 0.08, h * 0.42, w * 0.22, h * 0.07, 12); c.stroke();
@@ -241,7 +242,7 @@ const THEMES = [
       c.lineWidth = 2.5; c.globalAlpha = a;
       c.strokeStyle = '#ff9fe8'; rr(c, w * 0.08, h * 0.42, w * 0.22, h * 0.07, 12); c.stroke();
       c.strokeStyle = '#bffcff'; c.beginPath(); c.arc(w * 0.68, h * 0.5, w * 0.06, 0, TAU); c.stroke();
-      note(c, w * 0.17, h * 0.47, w * 0.02, '#ffd0f4'); note(c, w * 0.23, h * 0.47, w * 0.02, '#ffd0f4');
+      star5(c, w * 0.15, h * 0.455, w * 0.02, '#ffd0f4'); star5(c, w * 0.23, h * 0.455, w * 0.02, '#ffd0f4');
       c.globalAlpha = 1;
       // car lights along the road
       for(let i = 0; i < P.length; i++){
@@ -304,5 +305,5 @@ const THEMES = [
       for(let i = 0; i < 3; i++){ const x = ((t * 30 + i * 140) % (w + 80)) - 40, y = h * (0.15 + i * 0.07) + Math.sin(t * 3 + i) * 5; c.strokeStyle = '#4a3a5a'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 8, y - 4 * (0.5 + Math.sin(t * 8 + i) * 0.5)); c.quadraticCurveTo(x - 4, y, x, y); c.quadraticCurveTo(x + 4, y, x + 8, y - 4 * (0.5 + Math.sin(t * 8 + i) * 0.5)); c.stroke(); }
     } }
 ];
-window.PianoThemes = { list:THEMES, rr, circ, note };
+window.PianoThemes = { list:THEMES, rr, circ, star:star5 };
 })();

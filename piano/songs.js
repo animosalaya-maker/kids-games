@@ -1,119 +1,134 @@
-/* «بيانو بوبو» songs: public-domain classics, traditional children's tunes and a few original Bobo tunes.
-   Melody format (one token per note, separated by spaces; '|' is only for reading):
-     C4  = one tick        E5:3 = three ticks        F#4 / Bb3 = sharps / flats        - or -:2 = a rest
-     C4+E4 = a chord (on «صعب» songs each note becomes its own tile; on the others only the top note is a tile)
-   One tick = one tile row; `tempo` = ticks per minute (= rows per minute at the base speed).
-   Notes of `hold` ticks or more become long «hold» tiles; shorter ones are a single tile followed by an empty gap.
-   Accompaniment: `ch` lists one chord per `cb` ticks (e.g. 'C G Am F'); without it the chords are picked from the melody
-   (`key` = tonic + 'm' for minor). lvl: 0 سهل / 1 عادي / 2 صعب. by = composer (classical pieces only). */
+/* «أطفال بوبو» nasheeds: two traditional public-domain nasheeds (traditional words and tune) and original Bobo nasheeds.
+   Every nasheed is a list of lines [words, tune]:
+     words: «word:n» = the word is sung over n notes (the word shows on its first tile, the karaoke line shows the whole line)
+     tune:  C4 = one tick, E5:3 = three ticks, F#4 / Bb3 = sharps / flats, - or -:2 = a breath (no tile)
+   One tick = one tile row; `tempo` = ticks per minute. Notes of `hold` ticks or more become long «hold» tiles.
+   rep:2 = the lines are sung twice. lvl: 0 سهل / 1 عادي / 2 صعب. trad = traditional nasheed; key = for the second voice (a third above) on long notes. */
 (function(){
 'use strict';
 const SONGS = [
-  { id:'bobo', em:'💜', lvl:0, tempo:112, key:'C', cb:4, mine:1,
-    t:['أغنية بوبو', "Bobo's Song", "Bobo'nun Şarkısı"],
-    mel:'C4 E4 G4 E4 F4:2 A4:2 | G4 E4 C4 E4 D4:4 | C4 E4 G4 C5 B4:2 G4:2 | A4 F4 D4 B3 C4:4 |' +
-        'E4 G4 A4 G4 E4 G4 C5:2 | B4 A4 G4 E4 D4:4 | C4 E4 G4 C5 B4:2 G4:2 | A4 B4 C5 D5 C5:4' },
-  { id:'twinkle', em:'⭐', lvl:0, tempo:110, key:'C', cb:2,
-    t:['لمعي يا نجمة', 'Twinkle Little Star', 'Parla Küçük Yıldız'],
-    mel:'C4 C4 G4 G4 A4 A4 G4:2 | F4 F4 E4 E4 D4 D4 C4:2 | G4 G4 F4 F4 E4 E4 D4:2 | G4 G4 F4 F4 E4 E4 D4:2 |' +
-        'C4 C4 G4 G4 A4 A4 G4:2 | F4 F4 E4 E4 D4 D4 C4:2',
-    ch:'C C F C F C G C C F C G C F C G C C F C F C G C' },
-  { id:'mary', em:'🐑', lvl:0, tempo:120, key:'C', cb:4,
-    t:['ماري وخروفها الصغير', "Mary's Little Lamb", "Mary'nin Kuzusu"],
-    mel:'E4 D4 C4 D4 | E4 E4 E4:2 | D4 D4 D4:2 | E4 G4 G4:2 | E4 D4 C4 D4 | E4 E4 E4 E4 | D4 D4 E4 D4 | C4:4',
-    ch:'C C G C C C G C' },
-  { id:'frere', em:'🔔', lvl:0, tempo:150, key:'C', cb:8, hold:3,
-    t:['الأخ جاك', 'Brother John', 'Jak Kardeş'],
-    mel:'C4:2 D4:2 E4:2 C4:2 | C4:2 D4:2 E4:2 C4:2 | E4:2 F4:2 G4:4 | E4:2 F4:2 G4:4 |' +
-        'G4 A4 G4 F4 E4:2 C4:2 | G4 A4 G4 F4 E4:2 C4:2 | C4:2 G3:2 C4:4 | C4:2 G3:2 C4:4',
-    ch:'C C C C C C C C' },
-  { id:'row', em:'🚣', lvl:0, tempo:138, key:'C', cb:6, hold:3,
-    t:['جدّف جدّف بالقارب', 'Row Your Boat', 'Kayığını Kürekle'],
-    mel:'C4:3 C4:3 | C4:2 D4 E4:3 | E4:2 D4 E4:2 F4 | G4:6 | C5 C5 C5 G4 G4 G4 | E4 E4 E4 C4 C4 C4 | G4:2 F4 E4:2 D4 | C4:6',
-    ch:'C C C C C C G C' },
-  { id:'london', em:'🌉', lvl:0, tempo:150, key:'C', cb:8, hold:3,
-    t:['جسر لندن', 'London Bridge', 'Londra Köprüsü'],
-    mel:'G4:3 A4 G4:2 F4:2 | E4:2 F4:2 G4:4 | D4:2 E4:2 F4:4 | E4:2 F4:2 G4:4 |' +
-        'G4:3 A4 G4:2 F4:2 | E4:2 F4:2 G4:4 | D4:4 G4:4 | E4:2 C4:6',
-    ch:'C C G C C C G C' },
-  { id:'farm', em:'🐄', lvl:0, tempo:132, key:'G', cb:2,
-    t:['مزرعة العم ماكدونالد', "Old MacDonald's Farm", "MacDonald Amca'nın Çiftliği"],
-    mel:'G4 G4 G4 D4 | E4 E4 D4:2 | B4 B4 A4 A4 | G4:4 | G4 G4 G4 D4 | E4 E4 D4:2 | B4 B4 A4 A4 | G4:4 |' +
-        'G4 G4 G4:2 | G4 G4 G4:2 | G4 G4 G4 G4 | G4 G4 G4:2 | G4 G4 G4 D4 | E4 E4 D4:2 | B4 B4 A4 A4 | G4:4',
-    ch:'G G C G G D G G G G C G G D G G G G G G G G G G G G C G G D G G' },
-  { id:'bday', em:'🎂', lvl:0, tempo:140, key:'C', cb:6, hold:3,
-    t:['سنة حلوة يا جميل', 'Happy Birthday', 'İyi ki Doğdun'],
-    mel:'G4 G4 A4:2 G4:2 C5:2 B4:4 | G4 G4 A4:2 G4:2 D5:2 C5:4 | G4 G4 G5:2 E5:2 C5:2 B4:2 A4:2 | F5 F5 E5:2 C5:2 D5:2 C5:4',
-    ch:'C G G C C F G C' },
-  { id:'lullaby', em:'🌙', lvl:0, tempo:120, key:'C', cb:4, hold:3, by:['برامز', 'Brahms', 'Brahms'],
-    t:['تهويدة النوم', 'Lullaby', 'Ninni'],
-    mel:'E4 E4 G4:4 | E4 E4 G4:4 | E4 G4 C5:2 B4:2 A4:2 G4:2 | D4 E4 F4:2 D4:2 | D4 E4 F4:4 | D4 F4 B4:2 A4:2 G4:2 B4:2 C5:4 |' +
-        'C4 C4 C5:4 A4 F4 G4:4 | E4 C4 F4:2 G4:2 A4:2 G4:4 | C4 C4 C5:4 A4 F4 G4:4 | E4 C4 F4 E4 D4 C4:4' },
-  { id:'icecream', em:'🍦', lvl:1, tempo:184, key:'C', cb:8, hold:4, mine:1,
-    t:['سيارة البوظة', 'Ice-Cream Truck', 'Dondurma Arabası'],
-    mel:'G4 C5 E5 C5 D5:2 B4:2 | A4 C5 F5 C5 E5:4 | F5 E5 D5 C5 B4 C5 D5 G4 | C5 E5 G5 E5 C5:4 |' +
-        'A4 B4 C5 A4 G4:2 E4:2 | F4 A4 C5 F5 E5:4 | D5 C5 B4 A4 G4 A4 B4 D5 | C5:2 G4:2 C5:4',
-    ch:'C F G C F F G C' },
-  { id:'jingle', em:'🛷', lvl:1, tempo:200, key:'C', cb:8, hold:3,
-    t:['أجراس العيد', 'Jingle Bells', 'Çan Sesleri'],
-    mel:'E4:2 E4:2 E4:4 | E4:2 E4:2 E4:4 | E4:2 G4:2 C4:3 D4 | E4:8 | F4:2 F4:2 F4:3 F4 | F4:2 E4:2 E4:2 E4 E4 | E4:2 D4:2 D4:2 E4:2 | D4:4 G4:4 |' +
-        'E4:2 E4:2 E4:4 | E4:2 E4:2 E4:4 | E4:2 G4:2 C4:3 D4 | E4:8 | F4:2 F4:2 F4:3 F4 | F4:2 E4:2 E4:2 E4 E4 | G4:2 G4:2 F4:2 D4:2 | C4:8',
-    ch:'C C C C F C G G C C C C F C G C' },
-  { id:'ode', em:'🎶', lvl:1, tempo:200, key:'C', cb:8, hold:3, by:['بيتهوفن', 'Beethoven', 'Beethoven'],
-    t:['نشيد الفرح', 'Ode to Joy', 'Neşeye Övgü'],
-    mel:'E4:2 E4:2 F4:2 G4:2 | G4:2 F4:2 E4:2 D4:2 | C4:2 C4:2 D4:2 E4:2 | E4:3 D4 D4:4 |' +
-        'E4:2 E4:2 F4:2 G4:2 | G4:2 F4:2 E4:2 D4:2 | C4:2 C4:2 D4:2 E4:2 | D4:3 C4 C4:4 |' +
-        'D4:2 D4:2 E4:2 C4:2 | D4:2 E4 F4 E4:2 C4:2 | D4:2 E4 F4 E4:2 D4:2 | C4:2 D4:2 G3:4 |' +
-        'E4:2 E4:2 F4:2 G4:2 | G4:2 F4:2 E4:2 D4:2 | C4:2 C4:2 D4:2 E4:2 | D4:3 C4 C4:4',
-    ch:'C C C G C C G C G C G C C C G C' },
-  { id:'capy', em:'🦫', lvl:1, tempo:200, key:'G', cb:8, hold:4, mine:1,
-    t:['رقصة الكابيبارا', 'Capybara Dance', 'Kapibara Dansı'],
-    mel:'G4 B4 D5 B4 G4:2 D4:2 | E4 G4 B4 G4 E4:2 B3:2 | C4 E4 G4 E4 A4:2 F#4:2 | G4:2 B4:2 D5:4 |' +
-        'D5 C5 B4 A4 B4:2 G4:2 | C5 B4 A4 G4 A4:2 D4:2 | E4 F#4 G4 A4 B4 C5 D5 E5 | D5:2 B4:2 G4:4 |' +
-        'G4 B4 D5 B4 G4:2 D4:2 | E4 G4 B4 G4 E4:2 B3:2 | C4 E4 G4 E4 A4:2 F#4:2 | G4:2 B4:2 D5:4',
-    ch:'G Em C D G C D G G Em C D' },
-  { id:'minuet', em:'💃', lvl:1, tempo:200, key:'G', cb:6, hold:4, by:['بيتسولد', 'Petzold', 'Petzold'],
-    t:['مينويت', 'Minuet in G', 'Sol Majör Minuet'],
-    mel:'D5:2 G4 A4 B4 C5 | D5:2 G4:2 G4:2 | E5:2 C5 D5 E5 F#5 | G5:2 G4:2 G4:2 | C5:2 D5 C5 B4 A4 | B4:2 C5 B4 A4 G4 | F#4:2 G4 A4 B4 G4 | A4:6 |' +
-        'D5:2 G4 A4 B4 C5 | D5:2 G4:2 G4:2 | E5:2 C5 D5 E5 F#5 | G5:2 G4:2 G4:2 | C5:2 D5 C5 B4 A4 | B4:2 C5 B4 A4 G4 | A4:2 B4 A4 G4 F#4 | G4:6',
-    ch:'G G C G C G D D G G C G C G D G' },
-  { id:'canon', em:'🎻', lvl:1, tempo:190, key:'D', cb:4, hold:3, by:['باخيلبل', 'Pachelbel', 'Pachelbel'],
-    t:['كانون', 'Canon in D', 'Re Majör Kanon'],
-    mel:'F#5:4 E5:4 D5:4 C#5:4 B4:4 A4:4 B4:4 C#5:4 | D5:4 C#5:4 B4:4 A4:4 G4:4 F#4:4 G4:4 E4:4 |' +
-        'D4 F#4 A4 G4 F#4 D4 F#4 E4 | D4 B3 D4 A4 G4 B4 A4 G4 | F#4 D4 E4 C#5 D5 F#5 A5 A4 | B4 G4 A4 F#4 D4 D5 D5:2',
-    ch:'D A Bm F#m G D G A D A Bm F#m G D G A D A Bm F#m G D G A' },
-  { id:'elise', em:'🌸', lvl:1, tempo:210, key:'Am', cb:6, hold:3, by:['بيتهوفن', 'Beethoven', 'Beethoven'],
-    t:['لأجل إليزا', 'Für Elise', 'Für Elise'],
-    mel:'E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3 C4 E4 A4 B4:3 E4 G#4 B4 C5:3 E4 |' +
-        'E5 D#5 E5 D#5 E5 B4 D5 C5 A4:3 C4 E4 A4 B4:3 E4 C5 B4 A4:6',
-    ch:'- - Am E Am - - - Am E Am' },
-  { id:'cancan', em:'🎪', lvl:2, tempo:240, key:'C', cb:8, hold:3, by:['أوفنباخ', 'Offenbach', 'Offenbach'],
-    t:['رقصة الكان كان', 'Can-Can', 'Kankan'],
-    mel:'C4:2 D4 F4 E4 D4 G4:2 | G4:2 G4 A4 E4 F4 D4:2 | D4:2 D4 F4 E4 D4 C4 C5 | B4 A4 G4 F4 E4 D4 C4 D4 |' +
-        'C4:2 D4 F4 E4 D4 G4:2 | G4:2 G4 A4 E4 F4 D4:2 | D4:2 D4 F4 E4 D4 C4 G4 | D4 E4 C4:2 C4+C5:4',
-    ch:'C G G C C G G C' },
-  { id:'mountain', em:'⛰️', lvl:2, tempo:228, key:'Am', cb:8, hold:3, by:['غريغ', 'Grieg', 'Grieg'],
-    t:['في قصر ملك الجبل', 'Hall of the Mountain King', 'Dağ Kralının Salonunda'],
-    mel:'A3 B3 C4 D4 E4 C4 E4:2 | D#4 B3 D#4:2 D4 A#3 D4:2 | A3 B3 C4 D4 E4 C4 E4 A4 | G4 E4 C4 E4 G4:4 |' +
-        'E4 F#4 G#4 A4 B4 G#4 B4:2 | C5 G#4 C5:2 B4 G#4 B4:2 | E4 F#4 G#4 A4 B4 G#4 B4:2 | C5 G#4 C5:2 B4:4 |' +
-        'A3 B3 C4 D4 E4 C4 E4:2 | D#4 B3 D#4:2 D4 A#3 D4:2 | A3 B3 C4 D4 E4 C4 E4 A4 | G4 E4 C4 E4 A3+A4:4',
-    ch:'Am B7 Am Am E E E E Am B7 Am Am' },
-  { id:'tell', em:'🐎', lvl:2, tempo:270, key:'C', cb:8, hold:4, by:['روسيني', 'Rossini', 'Rossini'],
-    t:['سباق الأحصنة', 'William Tell Gallop', 'Wilhelm Tell Dörtnala'],
-    mel:'G4 G4 G4:2 G4 G4 G4:2 | G4 G4 C5:2 D5:2 E5:2 | G4 G4 G4:2 G4 G4 G4:2 | G4 G4 D5:2 B4:2 G4:2 |' +
-        'G4 G4 G4:2 G4 G4 G4:2 | G4 G4 C5:2 D5:2 E5:2 | C5 C5 C5:2 C5 C5 C5:2 | C5 C5 F5:2 G5:2 A5:2 |' +
-        'G5 G5 F5 F5 E5 E5 D5 D5 | C5:2 E5:2 D5:2 B4:2 | C5:2 G4:2 E4:2 G4:2 | C4+C5:4 -:4',
-    ch:'C C C G C C F F C G C C' },
-  { id:'stars', em:'🚀', lvl:2, tempo:256, key:'Am', cb:8, hold:4, mine:1,
-    t:['نجوم الفضاء', 'Space Stars', 'Uzay Yıldızları'],
-    mel:'A4 C5 E5 C5 A4 C5 E5 A5 | G4 B4 D5 B4 G4 B4 D5 G5 | F4 A4 C5 A4 F4 A4 C5 F5 | E4 G#4 B4 D5 E5:4 |' +
-        'A4 C5 E5 C5 A5 G5 E5 C5 | D5 F5 A5 F5 D5 C5 B4 A4 | B4 D5 F5 D5 E5 D5 C5 B4 | A4:4 E5:2 A4+A5:2',
-    ch:'Am G F E Am Dm E Am' },
-  { id:'turkish', em:'🥁', lvl:2, tempo:280, key:'Am', cb:8, hold:4, by:['موتسارت', 'Mozart', 'Mozart'],
-    t:['المارش التركي', 'Turkish March', 'Türk Marşı'],
-    mel:'B4 A4 G#4 A4 C5:4 | D5 C5 B4 C5 E5:4 | F5 E5 D#5 E5 B5 A5 G#5 A5 | B5 A5 G#5 A5 C6:4 | A5:2 C6:2 B5:2 A5:2 | G5:2 A5:2 B5:2 A5:2 | G5:2 A5:2 B5:2 A5:2 | G5:2 F#5:2 E5:4 |' +
-        'B4 A4 G#4 A4 C5:4 | D5 C5 B4 C5 E5:4 | F5 E5 D#5 E5 B5 A5 G#5 A5 | B5 A5 G#5 A5 C6:4 | A5:2 C6:2 B5:2 A5:2 | G5:2 A5:2 B5:2 A5:2 | G5:2 A5:2 B5:2 G#5:2 | A4+A5:8',
-    ch:'Am C E Am Am C E Em Am C E Am Am C E Am' }
+  { id:'bismillah', em:'🌅', lvl:0, tempo:108, key:'C',
+    t:['بسم الله نبدأ', 'We Start with Bismillah', 'Besmeleyle Başlarız'],
+    lines:[
+      ['بِسْمِ:2 اللهِ:2 نَبْدَأُ:3', 'C4 E4 G4 G4 A4 G4 E4:2'],
+      ['كُلَّ:2 صَباحٍ:3 حُلْوِ:2', 'D4 F4 A4 A4 G4 F4 D4:2'],
+      ['نَشْكُرُ:3 رَبّي:2 دائِماً:3', 'E4 G4 C5 C5 B4 A4 G4 E4:2'],
+      ['رَبّي:2 كَريمٌ:3 يَرْحَمُ:3', 'F4 A4 G4 E4 D4 E4 D4 C4:2']] },
+  { id:'tala', em:'🌕', lvl:0, tempo:104, key:'Dm', trad:1,
+    t:['طلع البدر علينا', "Tala'a al-Badru", "Tala'al Bedru"],
+    lines:[
+      ['طَلَعَ:3 البَدْرُ:2 عَلَيْنا:3', 'D4 F4 G4 A4 A4 G4 F4 G4:2'],
+      ['مِنْ:1 ثَنِيّاتِ:4 الوَداعْ:3', 'A4 Bb4 A4 G4 F4 G4 E4 D4:2'],
+      ['وَجَبَ:3 الشُّكْرُ:2 عَلَيْنا:3', 'D4 F4 G4 A4 A4 G4 F4 G4:2'],
+      ['ما:1 دَعا:2 لِلّهِ:3 داعْ:2', 'A4 Bb4 A4 G4 F4 E4 F4 D4:2']] },
+  { id:'colors', em:'🌈', lvl:0, tempo:112, key:'C',
+    t:['الألوان', 'Colours', 'Renkler'],
+    lines:[
+      ['أَحْمَرُ:3 مِثْلُ:2 الوَرْدَةْ:2', 'E4 E4 G4 C5 B4 A4 G4:2'],
+      ['أَصْفَرُ:3 مِثْلُ:2 الشَّمْسِ:2', 'D4 D4 F4 B4 A4 G4 F4:2'],
+      ['أَزْرَقُ:3 مِثْلُ:2 البَحْرِ:2', 'E4 E4 G4 C5 B4 A4 G4:2'],
+      ['أَخْضَرُ:3 مِثْلُ:2 العُشْبِ:2', 'F4 A4 G4 E4 D4 E4 C4:2']] },
+  { id:'family', em:'🏡', lvl:0, tempo:110, key:'G',
+    t:['أحب ماما وبابا', 'I Love Mama and Baba', 'Annemi Babamı Severim'],
+    lines:[
+      ['ماما:2 ماما:2 أُحِبُّكِ:4', 'G4 E4 G4 E4 A4 G4 F#4 G4:2'],
+      ['بابا:2 بابا:2 أُحِبُّكَ:4', 'B4 G4 B4 G4 C5 B4 A4 B4:2'],
+      ['أَنْتُما:3 قَلْبي:2 وَعَيْني:3', 'D5 D5 B4 G4 A4 B4 A4 G4:2'],
+      ['يا:1 رَبِّ:2 احْفَظْ:2 أَهْلي:2', 'C5 B4 A4 G4 A4 F#4 G4:2']] },
+  { id:'arkan', em:'🕋', lvl:0, tempo:116, key:'G',
+    t:['أركان الإسلام خمسة', 'The Five Pillars', "İslam'ın Beş Şartı"],
+    lines:[
+      ['أَرْكانُ:3 الإسْلامِ:3 خَمْسَةْ:2', 'G4 G4 A4 B4 B4 A4 G4 D4:2'],
+      ['هَيّا:2 نَعُدُّ:3 مَعاً:3', 'E4 G4 A4 B4 C5 B4 A4 G4:2'],
+      ['شَهادَةٌ:4 صَلاةٌ:3', 'B4 B4 C5 D5 C5 B4 A4:2'],
+      ['زَكاةٌ:3 صَوْمٌ:2 حَجٌّ:2', 'A4 A4 B4 C5 B4 A4 G4:2']] },
+  { id:'salah', em:'🤲', lvl:0, tempo:108, key:'C',
+    t:['الصلاة نور', 'Prayer Is Light', 'Namaz Nurdur'],
+    lines:[
+      ['الصَّلاةُ:4 نورٌ:2', 'E4 E4 G4 A4 G4 E4:2'],
+      ['خَمْسُ:2 مَرّاتٍ:3 كُلَّ:2 يَوْمْ:1', 'F4 F4 A4 G4 F4 E4 D4 C4:2'],
+      ['أَتَوَضَّأُ:5 وَأُصَلّي:4', 'G4 G4 A4 B4 C5 C5 B4 A4 G4:2'],
+      ['وَأَقولُ:4 اللهُ:2 أَكْبَرْ:2', 'A4 G4 F4 E4 D4 E4 F4 C4:2']] },
+  { id:'clean', em:'🧼', lvl:0, tempo:114, key:'C',
+    t:['النظافة من الإيمان', 'Cleanliness Is Faith', 'Temizlik İmandandır'],
+    lines:[
+      ['النَّظافَةْ:4 مِنَ:2 الإيمانْ:2', 'C4 D4 E4 G4 A4 G4 E4 D4:2'],
+      ['أَغْسِلُ:3 يَدَيَّ:3 بِالصّابونْ:3', 'E4 F4 G4 A4 G4 F4 E4 D4 C4:2'],
+      ['أُرَتِّبُ:4 غُرْفَتي:3', 'G4 G4 A4 B4 C5 B4 A4:2'],
+      ['وَأَكونُ:4 نَظيفاً:3', 'A4 G4 F4 E4 D4 E4 C4:2']] },
+  { id:'letters', em:'🔤', lvl:1, tempo:140, key:'C',
+    t:['حروف الهجاء', 'The Arabic Letters', 'Arap Harfleri'],
+    lines:[
+      ['أَلِفْ:2 باءْ:1 تاءْ:1 ثاءْ:1 جيمْ:1 حاءْ:1 خاءْ:1', 'C4 E4 D4 F4 E4 G4 F4 E4:2'],
+      ['دالْ:1 ذالْ:1 راءْ:1 زايْ:1 سينْ:1 شينْ:1', 'G4 F4 E4 F4 G4 A4:2'],
+      ['صادْ:1 ضادْ:1 طاءْ:1 ظاءْ:1 عَيْنْ:1 غَيْنْ:1', 'A4 G4 F4 G4 A4 B4:2'],
+      ['فاءْ:1 قافْ:1 كافْ:1 لامْ:1 ميمْ:1 نونْ:1', 'C5 B4 A4 G4 A4 B4:2'],
+      ['هاءْ:1 واوْ:1 ياءْ:1 هَيّا:2 نَقْرَأْ:2', 'C5 B4 A4 G4 F4 E4 C4:2']] },
+  { id:'teeth', em:'🪥', lvl:1, tempo:150, key:'C',
+    t:['نظّف أسنانك', 'Brush Your Teeth', 'Dişlerini Fırçala'],
+    lines:[
+      ['فُرْشاتي:3 وَمَعْجوني:4', 'C5 C5 A4 G4 A4 B4 C5:2'],
+      ['أَسْناني:3 تَلْمَعُ:3 لَمْعا:2', 'D5 C5 B4 A4 G4 A4 B4 G4:2'],
+      ['فَوْقُ:2 تَحْتُ:2 يَميناً:3 يَساراً:3', 'E4 G4 E4 G4 A4 B4 C5 B4 A4 G4:2'],
+      ['قَبْلَ:2 النَّوْمِ:2 وَبَعْدَ:3 الأَكْلْ:2', 'F4 A4 C5 A4 G4 E4 D4 E4 C4:3']] },
+  { id:'taiba', em:'🌴', lvl:1, tempo:144, key:'Am', trad:1,
+    t:['يا طيبة', 'Ya Taiba', 'Ya Taybe'],
+    lines:[
+      ['يا:1 طَيْبَة:2 يا:1 طَيْبَة:2', 'E4 A4 G4:2 E4 A4 G4:2'],
+      ['يا:1 دَوا:2 العَيّانا:4', 'A4 B4 C5 B4 A4 G4 A4:2'],
+      ['اشْتَقْنا:3 لَكْ:1 وِالهَوى:3 نادانا:3', 'E4 G4 A4 B4 C5 B4 A4 G4 F4 E4:2'],
+      ['يا:1 طَيْبَة:2 يا:1 طَيْبَة:2', 'E4 A4 G4:2 E4 A4 G4:2'],
+      ['يا:1 دَوا:2 العَيّانا:4', 'A4 B4 C5 B4 G#4 B4 A4:3']] },
+  { id:'days', rep:2, em:'📅', lvl:1, tempo:150, key:'C',
+    t:['الأيام السبعة', 'The Seven Days', 'Haftanın Yedi Günü'],
+    lines:[
+      ['سَبْتٌ:2 أَحَدٌ:3 إثْنَيْنْ:2', 'C4 E4 G4 F4 E4 F4 G4:2'],
+      ['ثُلاثاءْ:3 أَرْبِعاءْ:3', 'A4 G4 F4 G4 E4 D4:2'],
+      ['خَميسٌ:3 جُمُعَةْ:3', 'E4 G4 C5 B4 A4 G4:2'],
+      ['سَبْعَةُ:3 أَيّامٍ:3 حُلْوَةْ:2', 'F4 A4 G4 E4 G4 F4 D4 C4:3']] },
+  { id:'birds', rep:2, em:'🐦', lvl:1, tempo:152, key:'G',
+    t:['عصافير صغيرة', 'Little Birds', 'Küçük Kuşlar'],
+    lines:[
+      ['عُصْفوري:3 الصَّغيرْ:3', 'G4 A4 B4 D5 B4 G4:2'],
+      ['يُغَرِّدُ:4 في:1 الصَّباحْ:3', 'A4 B4 C5 B4 A4 G4 A4 B4:2'],
+      ['يَطيرُ:3 فَوْقَ:2 الشَّجَرْ:3', 'D5 D5 C5 B4 C5 B4 A4 G4:2'],
+      ['سُبْحانَ:3 مَنْ:1 خَلَقَهْ:3', 'E5 D5 C5 B4 A4 F#4 G4:3']] },
+  { id:'eid', rep:2, em:'🎈', lvl:1, tempo:156, key:'C',
+    t:['عيد سعيد', 'Happy Eid', 'Mutlu Bayramlar'],
+    lines:[
+      ['عيدٌ:2 سَعيدٌ:3 عيدٌ:2 سَعيدْ:2', 'C5 G4 C5 D5 E5 C5 G4 E5 D5:2'],
+      ['فَرْحَةُ:3 الأَطْفالِ:3', 'F4 A4 C5 B4 A4 G4:2'],
+      ['ثَوْبٌ:2 جَديدْ:2 وَهَدايا:4', 'E4 G4 C5 C5 B4 A4 G4 E4:2'],
+      ['نَزورُ:3 الأَهْلَ:2 جَميعاً:3', 'D4 F4 A4 C5 B4 G4 E4 C4:3']] },
+  { id:'ramadan', rep:2, em:'🌙', lvl:1, tempo:148, key:'Am',
+    t:['أهلاً رمضان', 'Welcome Ramadan', 'Hoş Geldin Ramazan'],
+    lines:[
+      ['أَهْلاً:2 أَهْلاً:2 رَمَضانْ:3', 'A4 C5 A4 C5 D5 C5 B4:2'],
+      ['شَهْرُ:2 الخَيْرِ:2 والإيمانْ:3', 'B4 C5 D5 E5 D5 C5 A4:2'],
+      ['نَصومُ:3 وَنَدْعو:3 الرَّحْمانْ:2', 'E4 A4 B4 C5 B4 A4 G4 A4:2'],
+      ['وَنُفْطِرُ:4 بِالتَّمْرِ:3 مَعاً:2', 'C5 B4 A4 G4 A4 B4 C5 B4 A4:3']] },
+  { id:'prophets', em:'📖', lvl:2, tempo:228, key:'D', hold:3,
+    t:['أسماء الأنبياء', 'Names of the Prophets', 'Peygamberlerin İsimleri'],
+    lines:[
+      ['آدَمُ:3 نوحٌ:2 إبْراهيمْ:3', 'D4:2 F#4 A4:2 G4 F#4:2 E4 F#4 D4:4'],
+      ['إسْماعيلُ:4 إسْحاقُ:3 يَعْقوبْ:2', 'A4 A4 B4 A4:2 G4 F#4 G4:2 E4 F#4:4'],
+      ['يوسُفُ:3 موسى:2 عيسى:2', 'D5 C#5 B4:2 A4 B4 A4 F#4:4'],
+      ['وَمُحَمَّدٌ:5 خاتَمُهُمْ:4', 'A4 B4 C#5 D5:2 B4 A4 F#4 E4 D4:4'],
+      ['صَلّى:2 اللهُ:2 عَلَيْهِ:3 وَسَلَّمْ:3', 'F#4 A4 A4 B4 A4 G4 F#4 E4 E4 D4:4']] },
+  { id:'subhan', rep:2, em:'✨', lvl:2, tempo:220, key:'Am',
+    t:['سبحان الله', 'Subhan Allah', 'Sübhanallah'],
+    lines:[
+      ['سُبْحانَ:3 اللهِ:2 والحَمْدُ:3 لِلّهِ:3', 'A4 C5 E5 E5 D5 C5 D5 E5 D5 C5 B4:2'],
+      ['وَلا:2 إلهَ:3 إلّا:2 اللهُ:2', 'C5 D5 E5 F5 E5 D5 C5 B4 A4:2'],
+      ['واللهُ:3 أَكْبَرْ:2 واللهُ:3 أَكْبَرْ:2', 'E5 E5 D5 C5 B4 C5 C5 B4 A4 G#4:2'],
+      ['سُبْحانَ:3 اللهِ:2 والحَمْدُ:3 لِلّهِ:3', 'A4 C5 E5 E5 D5 C5 B4 A4 G#4 B4 A4:4']] },
+  { id:'moon', rep:2, em:'🌟', lvl:2, tempo:236, key:'C',
+    t:['القمر والنجوم', 'The Moon and the Stars', 'Ay ve Yıldızlar'],
+    lines:[
+      ['يا:1 قَمَرَ:3 اللَّيْلِ:2 المُنيرْ:3', 'G4 C5 D5 E5 G5 E5 D5 C5 D5:2'],
+      ['حَوْلَكَ:3 نَجْماتٌ:3 تُنيرْ:2', 'E5 F5 E5 D5 C5 D5 E5 C5:2'],
+      ['سُبْحانَ:3 رَبّي:2 الخالِقِ:3', 'A4 C5 E5 D5 C5 A4 G4 A4:2'],
+      ['نَنامُ:3 في:1 أَمانٍ:3 كَبيرْ:3', 'F4 A4 C5 C5 B4 A4 G4 E4 D4 C4:4']] }
 ];
 
 /* ---------- parsing ---------- */
@@ -122,68 +137,43 @@ function midiOf(n){
   const m = /^([A-G])(#|b)?(-?\d)$/.exec(n); if(!m) throw new Error('bad note ' + n);
   return 12 * (+m[3] + 1) + PC[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
 }
-/* → { ev:[{ t, d, n:[midi…] }], len } (times in ticks) */
-function parse(str){
-  const ev = []; let t = 0;
-  for(const tok of String(str).split(/[\s|]+/)){
-    if(!tok) continue;
-    const [head, dd] = tok.split(':'), d = dd ? +dd : 1;
-    if(!(d > 0)) throw new Error('bad duration ' + tok);
-    if(head !== '-') ev.push({ t, d, n:head.split('+').map(midiOf).sort((a, b) => b - a) });
-    t += d;
-  }
-  return { ev, len:t };
-}
-const ROOTS = { C:0, 'C#':1, Db:1, D:2, 'D#':3, Eb:3, E:4, F:5, 'F#':6, Gb:6, G:7, 'G#':8, Ab:8, A:9, 'A#':10, Bb:10, B:11 };
-/* chord name → pitch classes (root first): C, Am, F#m, B7 */
-function chordPcs(name){
-  const m = /^([A-G][#b]?)(m)?(7)?$/.exec(name); if(!m) return null;
-  const r = ROOTS[m[1]], third = m[2] ? 3 : 4, out = [r, (r + third) % 12, (r + 7) % 12];
-  if(m[3]) out.push((r + 10) % 12);
-  return out;
-}
-/* chords picked from the melody: for every `cb` ticks, the diatonic triad that covers the most melody time */
-function autoChords(song, mel){
-  const minor = /m$/.test(song.key), tonic = ROOTS[song.key.replace(/m$/, '')];
-  const deg = minor ? [[0, 'm', 0.3], [7, '', 0.2], [5, 'm', 0.12], [8, '', 0.08], [3, '', 0.05]] : [[0, '', 0.3], [7, '', 0.2], [5, '', 0.15], [9, 'm', 0.05], [2, 'm', 0.02]];
-  const names = Object.keys(ROOTS).filter(k => k.length === 1 || k[1] === '#');
-  const nameOf = pc => names.find(k => ROOTS[k] === pc);
-  const cands = deg.map(([o, q, bias]) => { const nm = nameOf((tonic + o) % 12) + q; return { nm, pcs:chordPcs(nm), bias }; });
-  const out = [], cb = song.cb || 4;
-  for(let s = 0; s < mel.len; s += cb){
-    let best = cands[0], bs = -1;
-    for(const c of cands){
-      let sc = c.bias;
-      for(const e of mel.ev){
-        const a = Math.max(s, e.t), b = Math.min(s + cb, e.t + e.d); if(b <= a) continue;
-        if(c.pcs.includes(e.n[0] % 12)) sc += (b - a) * (e.t === s ? 1.5 : 1);
+/* the vowel the little voice sings for a word: «oo» for ُ / و, «ee» for ِ / ي, else «aa» */
+function vowelOf(w){ const s = w.replace(/[^َُِويا]/g, ''); const c = s[1] || s[0] || ''; return /[ُو]/.test(c) ? 'oo' : /[ِي]/.test(c) ? 'ee' : 'aa'; }
+/* → { ev:[{ t, d, n:[midi], li, wi, w (the word on its first note, else ''), vw }], len, lines:[[word…]…] } (times in ticks) */
+function parseSong(song){
+  const ev = [], lines = []; let t = 0;
+  const all = []; for(let r = 0; r < (song.rep || 1); r++) all.push(...song.lines);
+  all.forEach(([words, tune], li) => {
+    const ws = words.trim().split(/\s+/).map(x => { const [w, n] = x.split(':'); return { w, n:+n || 1 }; });
+    lines.push(ws.map(x => x.w));
+    const slots = []; ws.forEach((x, wi) => { for(let k = 0; k < x.n; k++) slots.push({ wi, w:k === 0 ? x.w : '', vw:vowelOf(x.w) }); });
+    let si = 0;
+    for(const tok of tune.split(/\s+/)){
+      if(!tok) continue;
+      const [head, dd] = tok.split(':'), d = dd ? +dd : 1;
+      if(!(d > 0)) throw new Error('bad duration ' + tok);
+      if(head !== '-'){
+        const sl = slots[si++]; if(!sl) throw new Error(song.id + ' line ' + li + ': more notes than syllables');
+        ev.push({ t, d, n:[midiOf(head)], li, wi:sl.wi, w:sl.w, vw:sl.vw });
       }
-      if(sc > bs){ bs = sc; best = c; }
+      t += d;
     }
-    out.push(best.nm);
-  }
-  return out;
+    if(si !== slots.length) throw new Error(song.id + ' line ' + li + ': ' + slots.length + ' syllables, ' + si + ' notes');
+    t += 1;   // a short breath between lines
+  });
+  return { ev, len:t, lines };
 }
-/* accompaniment events (ticks): bass on the chord's first tick, a soft chord in the middle of it */
-function accomp(song, mel){
-  const list = song.ch ? song.ch.split(/\s+/).filter(Boolean) : autoChords(song, mel);
-  const cb = song.cb || 4, ev = [];
-  let prev = null;
-  for(let i = 0; i * cb < mel.len; i++){
-    let nm = list[i % list.length]; if(nm === '-') nm = prev; if(!nm) continue; prev = nm;
-    const pcs = chordPcs(nm); if(!pcs) continue;
-    const bass = 40 + ((pcs[0] - 4 + 12) % 12);                    // E2..D#3
-    ev.push({ t:i * cb, n:[bass], v:0.55, d:Math.min(cb, 4) });
-    const mid = pcs.slice(0, 3).map(pc => 55 + ((pc - 7 + 12) % 12)); // G3..F#4
-    if(cb >= 2) ev.push({ t:i * cb + cb / 2, n:mid, v:0.28, d:Math.max(1, cb / 2) });
-    else ev.push({ t:i * cb, n:mid, v:0.22, d:1 });
-  }
-  return ev;
+const ROOTS = { C:0, 'C#':1, D:2, 'D#':3, E:4, F:5, 'F#':6, G:7, 'G#':8, A:9, 'A#':10, Bb:10, B:11 };
+/* a third above inside the nasheed's scale (for the little choir on long notes) */
+function thirdAbove(song, m){
+  const minor = /m$/.test(song.key), tonic = ROOTS[song.key.replace(/m$/, '')];
+  const scale = (minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]).map(x => (x + tonic) % 12);
+  for(const up of [3, 4]) if(scale.includes((m + up) % 12)) return m + up;
+  return m + 4;
 }
 function build(song){
   if(song._b) return song._b;
-  const mel = parse(song.mel);
-  return (song._b = { mel, acc:accomp(song, mel), hold:song.hold || 2 });
+  return (song._b = { mel:parseSong(song), hold:song.hold || 2 });
 }
-window.PianoSongs = { list:SONGS, parse, build, midiOf, chordPcs, autoChords };
+window.PianoSongs = { list:SONGS, build, midiOf, thirdAbove, vowelOf };
 })();
