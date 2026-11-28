@@ -230,7 +230,12 @@ function hitTile(q, pid){
   q.st = q.hold ? 3 : 1; q.j = j; q.at = G.t;
   G.score += j; G.combo++; if(G.combo > G.maxCombo) G.maxCombo = G.combo;
   if(j === 3) G.perfect++; else if(j === 2) G.great++; else G.ok++;
-  const e = q.e, v = A.sing(q.midi, 0.75 + j * 0.08, { hold:q.hold, dur:clamp((e ? e.d : 1) / G.v / G.ts * 0.92, 0.16, 0.8), vowel:e ? e.vw : 'aa', third:q.hold ? PianoSongs.thirdAbove(G.song, q.midi) : 0 });
+  // the word is spoken on its first tile (Arabic speech); the sung hum stays very quiet under it, or alone without a voice
+  const e = q.e;
+  let spoke = false;
+  if(e && e.w){ let n = 0, d = 0; for(let i = e.i; i < G.b.mel.ev.length && (i === e.i || !G.b.mel.ev[i].w) && G.b.mel.ev[i].li === e.li; i++){ n++; d += G.b.mel.ev[i].d; } spoke = A.say(e.w, n, d / G.v / G.ts); }
+  else spoke = A.canSpeak;
+  const v = A.sing(q.midi, (0.75 + j * 0.08) * (spoke ? 0.15 : 1), { hold:q.hold, dur:clamp((e ? e.d : 1) / G.v / G.ts * 0.92, 0.16, 0.8), vowel:e ? e.vw : 'aa', third:q.hold ? PianoSongs.thirdAbove(G.song, q.midi) : 0 });
   if(q.hold){ q.voice = v; q.pid = pid; q.fill = clamp(d, 0, q.len); G.holds.set(pid, q); }
   const x = (q.lane + 0.5) * laneW, y = Math.min(hitY, hitY + d * rowH) - rowH * 0.5;
   sparkle(x, y, theme.tile.glow, j === 3 ? 14 : 8);
