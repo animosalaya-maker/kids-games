@@ -5,8 +5,8 @@
 <script src="../i18n.js"></script>
 <script src="../rt.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title data-en="Bobo Piano" data-tr="Bobo Piyano">بيانو بوبو</title>
-<meta name="description" content="اضغط البلاطات وهي نازلة واعزف أحلى الأغاني على بيانو بوبو، اجمع النجوم والتيجان وتحدّى أصحابك!" data-en="Tap the falling tiles to play lovely songs on Bobo Piano, collect stars and crowns and challenge your friends!" data-tr="Düşen karolara dokun, Bobo Piyano'da güzel şarkılar çal, yıldız ve taç topla, arkadaşlarına meydan oku!">
+<title data-en="Bobo Kids" data-tr="Bobo Çocukları">أطفال بوبو</title>
+<meta name="description" content="اضغط البلاطات وهي نازلة وغنّي أحلى الأناشيد مع أطفال بوبو، اجمع النجوم والتيجان وتحدّى أصحابك!" data-en="Tap the falling tiles and sing lovely nasheeds with Bobo Kids, collect stars and crowns and challenge your friends!" data-tr="Düşen karolara dokun, Bobo Çocukları ile güzel neşideler söyle, yıldız ve taç topla, arkadaşlarına meydan oku!">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
-/* Bobo Piano («بيانو بوبو»): portrait «tap the falling tiles» music game. 4 lanes, hold tiles, 3 hearts, stars and crowns,
-   21 songs (public-domain classics, traditional tunes, original Bobo tunes), 8 themes, a live 1-v-1 challenge and «تحدّى بوبو». */
+/* Bobo Kids («أطفال بوبو»): portrait «tap the falling tiles» nasheed game, voice only. 4 lanes, hold tiles, 3 hearts, stars
+   and crowns, 17 nasheeds with words (2 traditional, the rest original), karaoke line, 8 themes, a live 1-v-1 challenge and «تحدّى بوبو». */
 :root{
   --night:#1c0f3d; --ink:#fff7ec; --muted:#d8ccff; --gold:#ffcd4d; --gold-d:#c48f12; --pink:#ff7fb6; --mint:#5ef0b4; --sky:#6fd3ff;
   --sa-t:env(safe-area-inset-top,0px); --sa-r:env(safe-area-inset-right,0px); --sa-b:env(safe-area-inset-bottom,0px); --sa-l:env(safe-area-inset-left,0px);
@@ -64,6 +64,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #opp .ob{width:64px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
 #opp .ob i{display:block;height:100%;background:var(--mint);transform-origin:0 50%;transform:scaleX(0)}
 #opp .oc{font-weight:800;color:var(--gold);font-size:14px}
+#lyric{margin:6px auto 0;max-width:min(94%,520px);text-align:center}
+#lyT{display:block;font-weight:800;font-size:13px;color:#fff;opacity:.85;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#lyT:empty{display:none}
+#lyLine{display:inline-block;padding:4px 14px;border-radius:16px;background:rgba(20,10,50,.55);font-family:var(--display);font-weight:800;font-size:22px;line-height:1.5;color:rgba(255,255,255,.8)}
+#lyLine:empty{display:none}
+#lyLine span{transition:color .15s}
+#lyLine span.on{color:var(--gold);text-shadow:0 0 10px rgba(255,205,77,.6)}
+.song .tx small.ar{font-family:var(--display);font-size:15px;color:#fff;opacity:.9}
 #count{position:fixed;inset:0;z-index:14;display:grid;place-items:center;pointer-events:none;font-family:var(--display);font-weight:800;font-size:120px;color:#fff;text-shadow:0 6px 0 #5a2a9e,0 0 40px rgba(0,0,0,.4)}
 #count.go{animation:cPop .4s}
 
@@ -123,7 +131,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ring{--p:1;width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*360deg),rgba(255,255,255,.2) 0);font-size:18px;color:#4a2800}
 .ring b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffcd4d}
 
-/* ---- song list / themes ---- */
+/* ---- nasheed list / themes ---- */
 .list{padding:0;flex-direction:column;background:rgba(16,6,40,.8)}
 .lhead{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;padding:calc(68px + var(--sa-t)) 16px 12px;
   background:linear-gradient(180deg,rgba(28,15,61,.98) 80%,rgba(28,15,61,0))}
@@ -198,6 +206,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button id="btnPause" aria-label="استراحة" data-en-aria="Pause" data-tr-aria="Duraklat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="2" fill="#fff"/><rect x="14" y="4" width="5" height="16" rx="2" fill="#fff"/></svg></button>
   </div>
   <div id="scoreBox"><div id="score">0</div><span id="combo"></span></div>
+  <div id="lyric"><small id="lyT"></small><div id="lyLine" dir="rtl" lang="ar"></div></div>
   <div id="opp" hidden><span class="face" id="oppFace"></span><span class="nm" id="oppName"></span><b id="oppScore">0</b><span class="oc" id="oppCombo"></span><span class="ob"><i id="oppBar"></i></span></div>
 </div>
 <div id="count" hidden></div>
@@ -205,10 +214,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <div class="overlay" id="menu">
   <div class="card">
-    <h1><span data-en="Bobo Piano" data-tr="Bobo Piyano">بيانو بوبو</span> <span class="ic">🎹</span></h1>
-    <p data-en="Tap the tiles as they fall and play lovely songs!" data-tr="Karolar düşerken dokun, güzel şarkılar çal!">اضغط البلاطات وهي نازلة واعزف أحلى الأغاني!</p>
+    <h1><span data-en="Bobo Kids" data-tr="Bobo Çocukları">أطفال بوبو</span> <span class="ic">🌙</span></h1>
+    <p data-en="Tap the tiles as they fall and sing lovely nasheeds!" data-tr="Karolar düşerken dokun, güzel neşideler söyle!">اضغط البلاطات وهي نازلة وغنّي أحلى الأناشيد!</p>
     <div class="modes">
-      <button class="mode songs wide" id="btnSongs"><span class="em">🎵</span><b data-en="Songs" data-tr="Şarkılar">الأغاني</b></button>
+      <button class="mode songs wide" id="btnSongs"><span class="em">⭐</span><b data-en="Nasheeds" data-tr="Neşideler">الأناشيد</b></button>
       <button class="mode vs" id="btnVs"><span class="em">⚔️</span><b data-en="Live Challenge" data-tr="Canlı Düello">تحدّي مباشر</b><small data-en="vs a friend or Bobo" data-tr="arkadaşına ya da Bobo'ya karşı">ضد صاحبك أو بوبو</small></button>
       <button class="mode th" id="btnThemes"><span class="em">🎨</span><b data-en="Themes" data-tr="Temalar">السمات</b><small id="thName"></small></button>
     </div>
@@ -217,7 +226,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </div>
 
 <div class="overlay list" id="songs" hidden>
-  <div class="lhead"><h2 data-en="Songs" data-tr="Şarkılar">الأغاني</h2><span class="pill" id="songStars">⭐ 0</span>
+  <div class="lhead"><h2 data-en="Nasheeds" data-tr="Neşideler">الأناشيد</h2><span class="pill" id="songStars">⭐ 0</span>
     <button class="toggle" id="btnEndless">♾️ <span data-en="Endless" data-tr="Sonsuz">بلا نهاية</span></button></div>
   <div class="songs" id="songList"></div>
 </div>
@@ -234,7 +243,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="big-btn" id="btnResume"><span data-en="Resume" data-tr="Devam">كمّل</span> ▶</button>
     <div class="row">
       <button class="ghost-btn" id="btnRestart" data-en="Start over" data-tr="Baştan başla">من الأول</button>
-      <button class="ghost-btn" id="btnPauseSongs" data-en="Songs" data-tr="Şarkılar">الأغاني</button>
+      <button class="ghost-btn" id="btnPauseSongs" data-en="Nasheeds" data-tr="Neşideler">الأناشيد</button>
       <button class="ghost-btn" id="btnPauseMute"></button>
     </div>
     <button class="exit-btn" id="btnExit" data-en="Exit" data-tr="Çıkış">خروج</button>
@@ -268,7 +277,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <button class="big-btn" id="btnNext"></button>
     <div class="row">
       <button class="ghost-btn" id="btnAgain"><span data-en="Again" data-tr="Tekrar">مرة كمان</span> 🔁</button>
-      <button class="ghost-btn" id="btnResSongs" data-en="Songs" data-tr="Şarkılar">الأغاني</button>
+      <button class="ghost-btn" id="btnResSongs" data-en="Nasheeds" data-tr="Neşideler">الأناشيد</button>
     </div>
   </div>
 </div>
