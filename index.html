@@ -198,6 +198,11 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
     <button class="pill-btn" id="albumBtn"><span class="ic">🏅</span><b data-en="Stickers" data-tr="Çıkartmalar">الملصقات</b><small id="albumS">0 من 16</small></button>
   </div>
 
+  <section class="sec" id="allSec">
+    <div class="sec-h"><h2 data-en="All games" data-tr="Tüm oyunlar">كل الألعاب</h2><span id="allCount"></span></div>
+    <div class="tiles" id="allTiles"></div>
+  </section>
+
   <section class="sec" id="infoSec">
     <div class="sec-h"><h2 data-en="Questions" data-tr="Sorular">أسئلة</h2><span data-en="❓ common questions" data-tr="❓ sık sorulanlar">❓ الأسئلة اللي بتنسأل كتير</span></div>
     <a class="feat faq" id="faqTile" href="info/"><span class="em">❓</span><span><b data-en="Questions" data-tr="Sorular">أسئلة</b><small data-en="Prophets' stories, Islam, brain teasers and safety tips" data-tr="Peygamber kıssaları, dini sorular, bilmeceler ve uyarılar">قصص الأنبياء، أسئلة دينية، أسئلة محيّرة وتحذيرات</small></span></a>
@@ -699,6 +704,24 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadSW && !reloaded){ reloaded = true; location.reload(); } });
 }
 })();
+/* owner: show every game as small squares near the top, so people see how many games there are */
+(function(){
+  const $id = id => document.getElementById(id); const box = $id('allTiles'); if(!box) return;
+  const lg = (window.I18N && I18N.lang) || 'ar';
+  const txt = el => el ? (lg !== 'ar' && el.getAttribute('data-' + lg)) || el.textContent : '';
+  const feats = [...document.querySelectorAll('a.feat')].filter(a => a.id !== 'faqTile' && a.id !== 'shopTile');
+  for(const f of feats){
+    const em = f.querySelector('.em'), b = f.querySelector('b');
+    const a = document.createElement('a'); a.className = 'tile'; a.href = f.getAttribute('href');
+    const bg = getComputedStyle(f).backgroundImage; a.style.background = (bg && bg !== 'none') ? bg : '#5b4bd6';
+    const e = document.createElement('span'); e.className = 'em'; e.textContent = em ? em.textContent : '🎮';
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = txt(b).replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿]️?\s*$/u, '');
+    a.append(e, n); box.appendChild(a);
+  }
+  const total = feats.length + document.querySelectorAll('.tiles:not(#allTiles) .tile').length;
+  $id('allCount').textContent = '🎮 ' + total + ' ' + L('لعبة', 'games', 'oyun');
+})();
+
 </script>
 </body>
 </html>
