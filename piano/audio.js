@@ -2,6 +2,7 @@
    a soft glottal-like source (two slightly detuned saw waves, gentle vibrato) through three band-pass formants that make
    an «aa» / «oo» / «ee» vowel, a slow attack and a small room. Long notes can add a second voice a third above.
    PianoAudio.sing(midi, vel, { hold, dur, vowel, third }) → voice (voice.release() ends a held note);
+   .say(word, syllables, seconds) = the word spoken by the browser's Arabic voice (see below);
    .oops() = a soft «oh-oh» hum for a miss; .sfx(kind) = little sung «yay» / hums; .mute(); .suspend() / .resume(). */
 (function(){
 'use strict';
@@ -68,8 +69,44 @@ function voice(midi, vel, o){
   voices.push(v); if(voices.length > MAX_VOICES) voices.shift().release();
   return v;
 }
+/* ---------- words: the browser's own Arabic speech (Web Speech API, free, on the phone) ----------
+   The first tile of a word says the word in a high child-like voice. Android loads its voices late, so the list is read
+   again on «voiceschanged» and warmed up on the first tap. Without an Arabic voice the game keeps the hum only. */
+const SS = typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+let arVoice = null, warmed = false;
+function pickVoice(){
+  try{
+    const vs = (SS && SS.getVoices()) || [], ar = vs.filter(v => /^ar/i.test(v.lang || ''));
+    arVoice = ar.find(v => /SA/i.test(v.lang)) || ar.find(v => /female|zeina|hoda|laila|salma/i.test(v.name || '')) || ar[0] || null;
+  }catch(e){ arVoice = null; }
+  return arVoice;
+}
+if(SS){ pickVoice(); try{ SS.addEventListener ? SS.addEventListener('voiceschanged', pickVoice) : (SS.onvoiceschanged = pickVoice); }catch(e){} }
+function warm(){
+  if(!SS || warmed) return; warmed = true;
+  pickVoice();
+  try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; u.lang = 'ar-SA'; SS.speak(u); }catch(e){}
+}
+/* say one word; syl = how many notes it is sung over, secs = how long those notes last (the speed follows the tempo) */
+function say(word, syl, secs){
+  if(!SS || muted) return false;
+  if(!arVoice) pickVoice();
+  if(!arVoice) return false;
+  try{
+    if(SS.pending) SS.cancel();        // never let words pile up behind the music of the tiles
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = arVoice.lang || 'ar-SA';
+    try{ u.voice = arVoice; }catch(e){}
+    u.pitch = 1.5; u.volume = 1;
+    u.rate = Math.max(0.8, Math.min(2, (syl || 1) / (4.2 * Math.max(0.22, (secs || 0.5) - 0.08))));
+    SS.speak(u);
+    return true;
+  }catch(e){ return false; }
+}
+function hush(){ try{ if(SS) SS.cancel(); }catch(e){} }
 const PianoAudio = {
-  init,
+  init, warm, say, hush,
+  get canSpeak(){ return !!(SS && (arVoice || pickVoice())); },
   get ctx(){ return ac; },
   now(){ return ac ? ac.currentTime : 0; },
   /* a tile's note; o.third = a second voice (midi) for long notes */
@@ -96,11 +133,11 @@ const PianoAudio = {
     else if(kind === 'win'){ voice(72, 0.6, { vowel:'aa', dur:0.6, when:t, vol:0.4, glide:7 }); voice(76, 0.45, { vowel:'aa', dur:0.6, when:t + 0.03, vol:0.35, glide:7 }); }   // a little choir «yaaay!»
     else if(kind === 'end') voice(67, 0.45, { vowel:'mm', dur:0.5, when:t, vol:0.35, glide:-3 });                     // a soft «hmm»
   },
-  stopAll(){ voices.forEach(v => v.release()); voices = []; },
-  mute(m){ muted = !!m; if(master) master.gain.value = muted ? 0 : 0.9; },
+  stopAll(){ voices.forEach(v => v.release()); voices = []; hush(); },
+  mute(m){ muted = !!m; if(master) master.gain.value = muted ? 0 : 0.9; if(muted) hush(); },
   get muted(){ return muted; },
-  suspend(){ if(ac && ac.state === 'running'){ try{ ac.suspend(); }catch(e){} } },
-  resume(){ init(); if(ac && ac.state !== 'running'){ try{ ac.resume(); }catch(e){} } }
+  suspend(){ hush(); if(ac && ac.state === 'running'){ try{ ac.suspend(); }catch(e){} } },
+  resume(){ init(); warm(); if(ac && ac.state !== 'running'){ try{ ac.resume(); }catch(e){} } }
 };
 window.PianoAudio = PianoAudio;
 })();
