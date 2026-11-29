@@ -33,7 +33,22 @@ function init(){
 }
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 /* one sung note. o: { when, hold, dur, vowel, glide (semitones up/down over the note), vol } */
+/* owner: NO music at all. Nothing pitched is played any more (no hum, no tune); only the spoken words (below) and
+   a tiny un-pitched tap (filtered noise) so a kid feels the touch. voice() keeps its old shape for the game code. */
+function tap(vol, ms){
+  if(!ac) return;
+  try{
+    const t = ac.currentTime, n = Math.floor(ac.sampleRate * (ms || 40) / 1000), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = 0.7; g.gain.value = vol || 0.25;
+    src.connect(bp); bp.connect(g); g.connect(dry); src.start(t);
+  }catch(e){}
+}
 function voice(midi, vel, o){
+  const silent = { t0:0, done:true, release(){} };
+  return silent;
+  // eslint-disable-next-line no-unreachable
   if(!ac) return null;
   o = o || {};
   const t0 = Math.max(o.when || 0, ac.currentTime), f = hz(midi), dur = o.dur || 0.35;
@@ -113,6 +128,7 @@ const PianoAudio = {
   sing(midi, vel, o){
     init(); if(!ac) return null;
     o = o || {};
+    tap(0.22, 35);
     const v = voice(midi, vel == null ? 0.9 : vel, { hold:o.hold, dur:o.dur, vowel:o.vowel });
     if(o.third && v){
       const v2 = voice(o.third, (vel || 0.9) * 0.55, { hold:o.hold, dur:o.dur, vowel:o.vowel, when:ac.currentTime + 0.03 });
@@ -121,9 +137,11 @@ const PianoAudio = {
     return v;
   },
   /* a missed tile: a soft «oh-oh» */
-  oops(){ init(); if(!ac) return; const t = ac.currentTime; voice(64, 0.5, { vowel:'oo', dur:0.13, when:t, vol:0.35 }); voice(60, 0.5, { vowel:'oo', dur:0.2, when:t + 0.17, vol:0.35, glide:-1 }); },
+  oops(){ init(); if(!ac) return; tap(0.3, 70); return; const t = ac.currentTime; voice(64, 0.5, { vowel:'oo', dur:0.13, when:t, vol:0.35 }); voice(60, 0.5, { vowel:'oo', dur:0.2, when:t + 0.17, vol:0.35, glide:-1 }); },
   sfx(kind){
     if(!init()) return;
+    if(kind === 'click') tap(0.15, 25);
+    return;
     const t = ac.currentTime;
     if(kind === 'click') voice(79, 0.35, { vowel:'mm', dur:0.06, when:t, vol:0.3 });
     else if(kind === 'star') voice(76, 0.6, { vowel:'aa', dur:0.32, when:t, vol:0.4, glide:5 });                        // «yaay»
