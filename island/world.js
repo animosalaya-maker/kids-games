@@ -508,7 +508,7 @@ export function buildIsland(THREE, K, scene, deps){
     Z.add(G.box, BX, 2.8, BZ - 2.5, 3.6, .9, 1.4, 0, 0, 0, 0xffffff); Z.add(G.box, BX, 3.4, BZ - 3.6, 5.2, 3, .4, 0, 0, 0, 0x5b8cff);
     Z.plat(BX, BZ, 2.5, 3.5, 0, 'flat', BH);
     Z.plat(BX - 1, BZ + 5, 1.3, 1.5, 0, 'ramp', 0, BH);
-    const BOOK = [0xe8402f, 0x3fc47a, 0xffcd4d, 0x5b8cff, 0xff8fb8];
+    const BOOK = [0xe8402f, 0x5b8cff, 0xe8402f, 0x5b8cff, 0xe8402f];   // two colours only (owner rule: no multi-colour steps)
     for(let k = 0; k < 5; k++){ const h = (k + 1) / 5 * BH, zz = BZ + 6.5 - (k + .5) * .6; Z.add(G.box, BX - 1, h / 2, zz, 2.6, h, .62, 0, 0, 0, BOOK[k]); }
     climbTops.push({ x:Z.wx(BX, BZ), z:Z.wz(BX, BZ), h:BH, zone:6 });
     const BLK = [0xe8402f, 0x5b8cff, 0xffcd4d];

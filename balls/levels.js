@@ -26,7 +26,7 @@ const SHAPES = {
   cat:{ e:'🐱', rows:['#A.....B#', '##A...B##', '#########', '##$###$##', '####+####', 'D#######C', '.D#####C.'] },
   letterS:{ e:'🐍', rows:['..B####..', '..#......', '..#......', '..D###A..', '......#..', '......#..', '..####C..'] },
   ghost:{ e:'👻', rows:['..B###A..', '.B#####A.', '.#$###$#.', '.#######.', '.#######.', '.D#C.D#C.'] },
-  rainbow:{ e:'🌈', rows:['..B###A..', '.B#####A.', 'B##...##A', '##.....##', '##.....##', '##..+..##'] },
+  bridge:{ e:'🌉', rows:['..B###A..', '.B#####A.', 'B##...##A', '##.....##', '##.....##', '##..+..##'] },
   pyramid:{ e:'🔺', rows:['....#....', '...B#A...', '...###...', '..B###A..', '..#####..', '.B#####A.', '.#######.', 'B#######A'] },
   hourglass:{ e:'⏳', rows:['#########', 'D#######C', '.D#####C.', '..D###C..', '...B#A...', '..B###A..', '.B#####A.', '#########'] },
   plus:{ e:'➕', rows:['...###...', '...###...', '#########', '####+####', '#########', '...###...', '...###...'] },
@@ -51,10 +51,10 @@ Object.keys(SHAPES).forEach(k => {
 const ORDER = [
   'line', 'steps', 'heart', 'smile', 'letterB', 'diamond', 'star', 'letterO', 'house', 'bobo',
   'tree', 'checker', 'fish', 'letterA', 'moon', 'crown', 'frame', 'rocket', 'mushroom', 'cat',
-  'letterS', 'ghost', 'zigzag', 'rainbow', 'pyramid', 'hourglass', 'plus', 'icecream', 'letterH', 'butterfly',
+  'letterS', 'ghost', 'zigzag', 'bridge', 'pyramid', 'hourglass', 'plus', 'icecream', 'letterH', 'butterfly',
   'arrow', 'flower', 'wall', 'letterT', 'stripes', 'waves', 'heart', 'bobo', 'star', 'smile',
   'diamond', 'cat', 'house', 'letterB', 'crown', 'butterfly', 'rocket', 'checker', 'ghost', 'tree',
-  'mushroom', 'icecream', 'letterO', 'moon', 'pyramid', 'hourglass', 'flower', 'fish', 'rainbow', 'frame',
+  'mushroom', 'icecream', 'letterO', 'moon', 'pyramid', 'hourglass', 'flower', 'fish', 'bridge', 'frame',
   'zigzag', 'plus', 'letterO', 'bobo'
 ];
 function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

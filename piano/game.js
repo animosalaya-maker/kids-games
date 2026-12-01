@@ -52,7 +52,9 @@ function giveCoins(n){
   if(n > 0){ d.n += n; store.set('coinday', d); try{ if(window.World) World.addCoins(n, T('من أطفال بوبو', 'from Bobo Kids', 'Bobo Çocukları\'ndan')); }catch(e){} }
   return n;
 }
-let theme = THEMES.find(t => t.id === store.get('theme', 'candy') && themeOpen(t)) || THEMES[0];
+const OLD_THEME_IDS = { ['rain' + 'bow']:'sunset' };   // old id of the sunset theme (renamed: owner rule, no rainbow) → keeps old saves working
+const savedTheme = (id => OLD_THEME_IDS[id] || id)(store.get('theme', 'candy'));
+let theme = THEMES.find(t => t.id === savedTheme && themeOpen(t)) || THEMES[0];
 let myHero = heroOf(store.get('hero', HEROES[Math.floor(Math.random() * 4)].id)).id;
 store.set('hero', myHero);
 

@@ -767,7 +767,7 @@ function npcLines(id){
       L('زر [B] = {لفّة}، وB بالهوا = {خبطة عالأرض} بتفتح الصناديق!', '[B] = {spin attack}, and B in the air = {ground pound} that opens crates!', '[B] = {dönme saldırısı}, havada B = sandıkları açan {yere vuruş}!'),
       L('بغرفة الولاد في {مدفع لعبة}. اركبه وضرب {3 أجراس} بالطابات!', 'In the kids\' room there\'s a {toy cannon}. Ride it and ring the {3 bells} with soft balls!', 'Çocuk odasında bir {oyuncak top} var. Bin ve yumuşak toplarla {3 zili} çal!')], end:() => acceptQ('hog') };
     if(s === 1 && q.need()) return { pages:[L('سمعت {الأجراس} لهون! دينغ دونغ! خود {نجمة} ⭐', 'I heard the {bells} all the way here! Ding dong! Take a {star} ⭐', '{Zilleri} buradan duydum! Ding dong! Al bir {yıldız} ⭐')], end:() => finishQ('hog') };
-    if(s === 1) return { pages:[L('[الأجراس]: ' + q.prog() + '. المدفع بـ{غرفة الولاد}، فوت من {البوابة الملوّنة}!', '[Bells]: ' + q.prog() + '. The cannon is in the {kids\' room}, take the {rainbow portal}!', '[Ziller]: ' + q.prog() + '. Top {çocuk odasında}, {gökkuşağı kapısından} geç!')] };
+    if(s === 1) return { pages:[L('[الأجراس]: ' + q.prog() + '. المدفع بـ{غرفة الولاد}، فوت من {البوابة الذهبية}!', '[Bells]: ' + q.prog() + '. The cannon is in the {kids\' room}, take the {golden portal}!', '[Ziller]: ' + q.prog() + '. Top {çocuk odasında}, {altın kapıdan} geç!')] };
     return { pages:[L('جرّب تعمل {نطة دبل} من عالكنباية لفوق! 🛋️', 'Try a {double jump} from the sofa cushions! 🛋️', 'Kanepe minderlerinden {çift zıplama} dene! 🛋️')] };
   }
   if(id === 'filo'){

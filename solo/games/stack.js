@@ -8,7 +8,7 @@ Solo.register({
     const S = () => Math.min(api.W, api.H);
     const BH = () => S() * 0.075;
     const GROUND = () => api.H * 0.84;
-    const COLS = ['#ff5a5f', '#ff9f1c', '#ffd34d', '#7ed957', '#2ec4b6', '#4fb6ff', '#7c5cff', '#ff7ac6'];
+    const COLS = ['#ffc83a', '#4fb6ff'];   // two colours only (owner rule: a tower of many hues reads as a rainbow)
 
     let t = 0, over = false, overT = 0, combo = 0, cam = 0, camT = 0, flash = 0, introT = 2.5;
     let mood = 'happy', moodT = 0;

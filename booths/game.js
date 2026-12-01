@@ -51,7 +51,7 @@ const SIGNS = [
   { e:'🎨', t:() => L('بسطتي أحلى بسطة', 'The prettiest booth', 'En güzel tezgah') }
 ];
 const COLORS = ['#ff6f9a', '#ffb43d', '#5ed6a0', '#6cc4ff', '#b07cff', '#ff7a4a', '#ffe14a', '#3fc4c4'];
-const DECOS = ['🎈', '🌸', '⭐', '🍭', '🐻', '🦄', '🌈', '🍉', '🐱', '🚀'];
+const DECOS = ['🎈', '🌸', '⭐', '🍭', '🐻', '🦄', '🌼', '🍉', '🐱', '🚀'];
 const GIFTS = [
   { k:'heart', e:'❤️', n:() => L('قلب', 'heart', 'kalp') },
   { k:'star', e:'🌟', n:() => L('نجمة', 'star', 'yıldız') },

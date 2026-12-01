@@ -202,7 +202,7 @@ export const ZSTN = {
   coins: { zone:'sky', e:'🪙', col:'#ffd23f', x:-7, z:-14, y:36, race:true, kind:'score', hi:true, name:L('سباق العملات', 'Coin Rush', 'Altın Koşusu'), stars:n => n >= 33 ? 3 : n >= 26 ? 2 : 1 }
 };
 export const ZSTN_IDS = Object.keys(ZSTN);
-/* castle hub: 5 rainbow portals on an arc south of the moat */
+/* castle hub: 5 golden portals on an arc south of the moat */
 export const HUB = { r:62, list:[['volcano', -.5], ['pirate', -.25], ['snow', 0], ['sky', .25], ['candy', .5]] };
 
 /* which zone a world point belongs to */
@@ -295,12 +295,12 @@ export function zkit(THREE, K, Z, gLocal){
   return { THREE, K, Merge, G, CG, Z, group, solids, movers, addC, addB, mover, M, glow, finish, groundMesh, gridGround, sign, pad, inst, rnd, matV, matGlow, culled, canvasTex, glowTex, FONT, ox, oz };
 }
 
-/* a rainbow portal: an arch with a swirling disc. Returns { x, z (world), update(t) } */
+/* a golden portal (one colour, owner rule: no multi-colour rings): an arch with a swirling gold/white disc. Returns { x, z (world), update(t) } */
 let swirlTex = null;
 export function portal(THREE, K, parent, x, y, z, ry, col, label, ox = 0, oz = 0){
   const { Merge, canvasTex, glowTex } = K;
   if(!swirlTex) swirlTex = canvasTex(256, 256, (c, w) => {
-    const o = w / 2, cols = ['#ff6f8e', '#ffb070', '#ffe27a', '#7fe8a8', '#7fc8ff', '#b48cff'];
+    const o = w / 2, cols = ['#ffd23f', '#fff3c4'];
     for(let r = o; r > 0; r -= 4){ const k = Math.floor(r / 14) % cols.length; c.fillStyle = cols[k]; c.beginPath(); c.arc(o, o, r, 0, 7); c.fill(); }
     c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 7;
     for(let k = 0; k < 6; k++){ c.beginPath(); for(let t = 0; t < 1; t += .02){ const a = k / 6 * Math.PI * 2 + t * 4, r = t * o; c.lineTo(o + Math.cos(a) * r, o + Math.sin(a) * r); } c.stroke(); }

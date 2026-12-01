@@ -128,7 +128,7 @@ const candy = {
     floor:{ y:-1, color:0xffffff, draw:drawCream, rep:70 }, splash:[0xffd6ea, 0xffffff, 0xff5d8f] },
   death:'poof', killY:-.6, camOrbit:{ x:0, z:0, lead:.85 }, view:{ x:0, y:28, z:0, r:34, ly:12 },
   build(B){
-    const N = 34, cols = [[0xc98a4b, 0xf3d7a8], [0xff6fae, 0xffc2dd], [0x7fe0c4, 0xd7fff1], [0xffd23f, 0xfff2b0], [0xb28dff, 0xe6d9ff]];
+    const N = 34, cols = [[0xff6fae, 0xffc2dd], [0xffd23f, 0xfff2b0]];   // two colours only (owner rule: no multi-colour stairs)
     const p1 = pos2(1);
     B.start(0, 1, 12.5, 7, 7, { round:true, yaw:Math.atan2(p1[0], p1[2] - 12.5), col:0xff9ec7, cap:0xfff1dc });
     const top = 1 + N * RISE + .85;

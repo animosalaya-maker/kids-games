@@ -387,7 +387,7 @@ export function makeWorld(THREE, GEO, TX, MD, L){
     { const cx = -18, cz = 18; A.S('plastic', cx - 2.2, .6, cz - 1.2, cx + 2.2, 2.2, cz + 1.2, 0x3a8fd8, 2, { r:.4 }); A.S('plastic', cx - 1.2, 2.2, cz - 1, cx + 1, 3.2, cz + 1, 0x8fd3ff, 1, { r:.3 });
       for(const [x, z] of [[-1.4, -1.25], [1.4, -1.25], [-1.4, 1.25], [1.4, 1.25]]) A.B.add('plastic', CYL, cx + x, .6, cz + z, .6, .4, .6, 0, 0x22252c, 1, PI / 2); }
     A.B.add('plastic', CONE, 8, 1.6, -11, 1.2, 1.6, 1.2, 0, 0xff8fb1, 1, PI); A.B.add('plastic', CYL, 8, 2.6, -11, .2, .9, .2, 0, 0xffd23f, 1); A.col(7, 0, -12, 9, 2.2, -10);
-    { const xs = 22, zs = 3; A.S('woodLight', xs - 3, 0, zs - 1.2, xs + 3, .6, zs + 1.2, 0xffffff, 2); const kc = [0xe8304f, 0xffb43d, 0xffe14d, 0x5ed67a, 0x4fb3ff, 0xa77bff];
+    { const xs = 22, zs = 3; A.S('woodLight', xs - 3, 0, zs - 1.2, xs + 3, .6, zs + 1.2, 0xffffff, 2); const kc = [0xffd23f, 0x4fb3ff, 0xffd23f, 0x4fb3ff, 0xffd23f, 0x4fb3ff];
       kc.forEach((c, i) => A.V('plastic', xs - 2.7 + i * .92, .6, zs - 1 + i * .08, xs - 1.95 + i * .92, .9, zs + 1 - i * .08, c, 1, .1)); A.col(xs - 3, .6, zs - 1, xs + 3, .9, zs + 1); }
     [[-14, -2, 1], [-15.2, -1.2, 5], [-14.6, -1.6, 9, 1.2], [6, 20, 2], [26, 12, 11], [26.2, 13.3, 14, 0]].forEach(([x, z, i, y = 0]) => toyBlock(A, x, y, z, 1.2, i));
     /* --- toy box --- */
@@ -612,8 +612,8 @@ export function makeWorld(THREE, GEO, TX, MD, L){
     A.pads.push({ x:-28, y:terr(-28, -26), z:-26, to:[-28, 9.6, HZ + 1.2] });
     A.B.add('roof|w', BOXG, -10, 70, HZ - 14, 130, 3, 34, 0, 0xd4554a, 8, .55); A.B.add('roof|w', BOXG, -10, 70, HZ + 8, 130, 3, 34, 0, 0xd4554a, 8, -.55);
     A.S('plastic|w', -22, 0, HZ, -16, 4, HZ + 4, 0x7ec850, 3, { r:1.2 }); A.S('plastic|w', 16, 0, HZ, 22, 4, HZ + 4, 0x7ec850, 3, { r:1.2 });
-    // toy portal to the kids' room (rainbow ring)
-    { const g = new THREE.Group(); const rc = [0xff5a5a, 0xffb43d, 0xffe14d, 0x5ed67a, 0x4fb3ff, 0xa77bff];
+    // toy portal to the kids' room (a golden ring: one colour, owner rule)
+    { const g = new THREE.Group(); const rc = [0xffc83a, 0xffe27a, 0xffc83a, 0xffe27a, 0xffc83a, 0xffe27a];
       rc.forEach((c, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(3.6 - i * .28, .16, 8, 36), new THREE.MeshLambertMaterial({ color:c, emissive:c, emissiveIntensity:.35 })); g.add(m); });
       const core = new THREE.Mesh(new THREE.CircleGeometry(2.1, 30), new THREE.MeshBasicMaterial({ color:0xe8f6ff, transparent:true, opacity:.75 })); g.add(core);
       g.position.set(30, terr(30, -30) + 4, -30); A.group.add(g); A.tick.push(t => { core.material.opacity = .55 + Math.sin(t * 3) * .2; g.rotation.z = Math.sin(t) * .05; });

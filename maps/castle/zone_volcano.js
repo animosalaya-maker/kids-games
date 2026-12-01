@@ -64,7 +64,7 @@ export function build(api, Z){
   const blobM = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshPhongMaterial({ color:0xffa040, emissive:0x8a3000, shininess:110, specular:0xffe0b0 }), blobs.length); group.add(blobM);
 
   /* ---------- the obby ---------- */
-  const PCOL = [0xff5d73, 0xffc83a, 0x4fa3ff, 0x5fe3b1, 0xb48cff, 0xff9a3c];
+  const PCOL = [0xffc83a, 0x4fa3ff];   // two colours only (owner rule: no multi-colour platform stairs)
   const moving = [], spinners = [], checkpoints = [];
   const platParts = (m, x, y, z, R, col, top = 0xfff7e8) => { m.add(CG.cyl, x, y - .35, z, R, .7, R, 0, 0, 0, col); m.add(CG.cyl, x, y - .01, z, R - .12, .04, R - .12, 0, 0, 0, top); for(let q = 0; q < 8; q++){ const a = q / 8 * 6.283; m.add(CG.sm, x + Math.sin(a) * (R - .05), y - .35, z + Math.cos(a) * (R - .05), .14, .14, .14, 0, 0, 0, top); } };
   const platGeo = (R, col, top = 0xfff7e8) => { const m = new Merge(); m.add(CG.cyl, 0, -.35, 0, R, .7, R, 0, 0, 0, col); m.add(CG.cyl, 0, -.01, 0, R - .12, .04, R - .12, 0, 0, 0, top); for(let q = 0; q < 8; q++){ const a = q / 8 * 6.283; m.add(CG.sm, Math.sin(a) * (R - .05), -.35, Math.cos(a) * (R - .05), .14, .14, .14, 0, 0, 0, top); } return m.geometry(); };

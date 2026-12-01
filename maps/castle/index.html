@@ -548,9 +548,9 @@ for(const id of STN_IDS){ const s = STN[id]; s.zone = 'castle'; s.y = groundAt(s
 for(const id of ZSTN_IDS){ const d = ZSTN[id], Z = ZONES[d.zone]; STN[id] = { e:d.e, col:d.col, x:d.x + Z.cx, z:d.z + Z.cz, y:d.y, zone:d.zone, name:d.name }; }
 const ALL_IDS = STN_IDS.concat(ZSTN_IDS);
 const doneCount = () => ALL_IDS.filter(k => SAVE.st[k] && SAVE.st[k].done).length;
-/* the portal hub: 5 rainbow arches south of the castle, one per zone */
+/* the portal hub: 5 golden arches south of the castle, one per zone (all gold: no multi-colour arc) */
 const hubPortals = HUB.list.map(([id, a]) => { const Z = ZONES[id], x = Math.sin(a) * HUB.r, z = Math.cos(a) * HUB.r;
-  const p = makePortal(THREE, K, castleG, x, groundAt(x, z), z, a, Z.col, Z.name); p.to = id; p.a = a; return p; });
+  const p = makePortal(THREE, K, castleG, x, groundAt(x, z), z, a, '#ffcd4d', Z.name); p.to = id; p.a = a; return p; });
 W.sign(L('بوابات المغامرات', 'Adventure portals', 'Macera kapıları'), '#b48cff', 0, 9.6, HUB.r - 7, 5.6);
 W.sign(L('انزلق من هون', 'Zipline', 'Zipline'), '#ffb070', SPOTS.zipTop.x, SPOTS.zipTop.y + 4.6, SPOTS.zipTop.z + 1.2, 3.4);
 const zipPad = W.startPad('zip', SPOTS.zipTop.x, SPOTS.zipTop.z + .2, '#ffb070'); zipPad.position.y = KEEP.top + .5;
@@ -1016,7 +1016,7 @@ const DECO_NAME = {
   flag:L('علم ذهبي فوق البرج 🚩', 'A golden flag on the tower 🚩', 'Kulede altın bayrak 🚩'), fireworks:L('ألعاب نارية فوق القلعة 🎆', 'Fireworks over the castle 🎆', 'Kalenin üstünde havai fişek 🎆'),
   statue:L('تمثال ذهبي لشخصيتك 🗿', 'A golden statue of your hero 🗿', 'Kahramanının altın heykeli 🗿'), balloons:L('قوس بالونات بالسوق 🎈', 'A balloon arch in the market 🎈', 'Pazarda balon kemeri 🎈'),
   crown:L('تاج كبير عالبوابة + تاج إلك 👑', 'A giant crown on the gate + a crown for you 👑', 'Kapıda dev taç + sana bir taç 👑'), cape:L('عباية الأبطال 🦸', 'A hero cape 🦸', 'Kahraman pelerini 🦸'),
-  allz:L('خلّصت كل العوالم الجديدة! 🌈 +25', 'You finished all the new worlds! 🌈 +25', 'Bütün yeni dünyaları bitirdin! 🌈 +25')
+  allz:L('خلّصت كل العوالم الجديدة! 🏆 +25', 'You finished all the new worlds! 🏆 +25', 'Bütün yeni dünyaları bitirdin! 🏆 +25')
 };
 function finishStation(id, val){
   const raceRid = run && run.rid;
@@ -1127,7 +1127,7 @@ function updateActBtn(){
 const LINE = {
   hello:L('أهلا وسهلا بقلعة الألعاب! 🏰 أنا العمة ليلى', 'Welcome to the Toy Castle! 🏰 I\'m Aunt Laila', 'Oyuncak Kalesi\'ne hoş geldin! 🏰 Ben Leyla Teyze'),
   hello2:L('في ' + N(TOYS.length) + ' لعبة ذهبية مخبّاية بالقلعة والعوالم، دوّر عليهن 🧸', 'There are ' + N(TOYS.length) + ' golden toys hidden in the castle and the worlds — find them 🧸', 'Kalede ve dünyalarda ' + N(TOYS.length) + ' altın oyuncak saklı, onları bul 🧸'),
-  hello4:L('البوابات الملوّنة ورا الجسر بتاخدك لعوالم جديدة! 🌈', 'The rainbow portals past the bridge take you to new worlds! 🌈', 'Köprünün ötesindeki gökkuşağı kapıları seni yeni dünyalara götürür! 🌈'),
+  hello4:L('البوابات الذهبية ورا الجسر بتاخدك لعوالم جديدة! ✨', 'The golden portals past the bridge take you to new worlds! ✨', 'Köprünün ötesindeki altın kapılar seni yeni dünyalara götürür! ✨'),
   hint_sled:L('اركب الزلاجة وانزل عالجبل! يمين وشمال لتلقط ندف التلج ❄️', 'Ride the sled down the mountain! Steer to catch the snowflakes ❄️', 'Kızakla dağdan in! Kar tanelerini yakalamak için sağa sola dön ❄️'),
   hint_candy:L('لاقي 4 مفاتيح بالمتاهة لتفتح غرفة العرش 🗝️', 'Find 4 keys in the maze to open the throne room 🗝️', 'Taht odasını açmak için labirentte 4 anahtar bul 🗝️'),
   hint_obby:L('اطلع عالبركان من حجر لحجر! الجيلي البرتقالي بيرجعك للعلم 🌋', 'Climb the volcano block by block! The orange jelly sends you back to the flag 🌋', 'Yanardağa bloktan bloğa tırman! Turuncu jöle seni bayrağa geri gönderir 🌋'),
@@ -1210,7 +1210,7 @@ function drawMini(){
   const o = MS / 2, MX = x => o + (x - miniCx) * miniK, MZ = z => o + (z - miniCz) * miniK;
   mx.clearRect(0, 0, MS, MS); mx.save(); mx.beginPath(); mx.arc(o, o, o, 0, 7); mx.clip(); mx.drawImage(miniImg, 0, 0);
   const portals = ZN === 'castle' ? hubPortals : Zc ? Zc.portals : [];
-  for(const p of portals){ const col = ZONES[p.to].col; mx.fillStyle = col; mx.strokeStyle = '#fff7e8'; mx.lineWidth = 2.5; mx.beginPath(); mx.arc(MX(p.x), MZ(p.z), 5.5, 0, 7); mx.fill(); mx.stroke(); }
+  for(const p of portals){ const col = '#ffcd4d'; /* all portals gold: no multi-colour arc of dots */ mx.fillStyle = col; mx.strokeStyle = '#fff7e8'; mx.lineWidth = 2.5; mx.beginPath(); mx.arc(MX(p.x), MZ(p.z), 5.5, 0, 7); mx.fill(); mx.stroke(); }
   for(const id of ALL_IDS){ const s = STN[id]; if(s.zone !== ZN) continue; const done = SAVE.st[id].done, sx = MX(s.x), sz = MZ(s.z); mx.fillStyle = s.col; mx.strokeStyle = '#fff7e8'; mx.lineWidth = 3; mx.beginPath(); mx.arc(sx, sz, 7, 0, 7); mx.fill(); mx.stroke();
     if(done){ mx.strokeStyle = '#1c1838'; mx.lineWidth = 2.5; mx.beginPath(); mx.moveTo(sx - 3.5, sz); mx.lineTo(sx - 1, sz + 3); mx.lineTo(sx + 4, sz - 3); mx.stroke(); } }
   if(Zc && Zc.miniDots){ mx.save(); mx.translate(o, o); Zc.miniDots(mx, miniK); mx.restore(); }

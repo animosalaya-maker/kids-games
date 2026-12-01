@@ -1,5 +1,5 @@
 /* «مدينة الملاهي بالغيم» Sky Fun Park: cloud islands high over a little island, reached by a giant beanstalk, a hot-air
-   balloon or a rainbow spring. Rainbow bridges, a Ferris wheel, a zipline tour between clouds and the 60-second coin rush. Local coords. */
+   balloon or a magic spring. Golden cloud bridges, a Ferris wheel, a zipline tour between clouds and the 60-second coin rush. Local coords. */
 import { SKY, skyBridge, stalkLeaves, wheelSeat, zipAt, ZSTN, zkit, portal, ZONES } from './zones.js';
 
 const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
@@ -9,7 +9,7 @@ export function build(api, Z){
   function ground(x, z){ const r = Math.hypot(x, z); if(r < 42) return 0; if(r < 50) return -1.6 * smooth((r - 42) / 8); return -1.6 - 2.4 * smooth((r - 50) / 16); }
   const k = zkit(THREE, K, Z, ground), { M, CG, G, Merge, addC, addB, rnd, group } = k;
   const C = { grass:0x8ad86a, grass2:0x6cc45a, white:0xffffff, cloud2:0xe8e0ff, lilac:0xc8b4ff, pink:0xff8fb8, gold:0xffc83a, red:0xff5d73, blue:0x7fc8ff, green:0x5fe3b1, stalk:0x4fb04a, stalk2:0x3f9a3f, wood:0xb87a48, woodD:0x8a5532 };
-  const RAIN = [0xff6f8e, 0xffb070, 0xffe27a, 0x7fe8a8, 0x7fc8ff, 0xb48cff];
+  const TWO = [0xffd23f, 0x7fc8ff, 0xffd23f, 0x7fc8ff, 0xffd23f, 0x7fc8ff];   // owner rule: two colours only (gold + sky blue), never a multi-colour sequence
   const P = api.P, CL = SKY.clouds;
 
   /* ---------- the little island ---------- */
@@ -28,11 +28,11 @@ export function build(api, Z){
     for(let q = 0; q < 5; q++){ const a = rnd() * 6.283, r = rnd() * c.r * .6; m.add(CG.sph, c.x + Math.sin(a) * r, c.y - .25, c.z + Math.cos(a) * r, 1.4 + rnd(), .4, 1.4 + rnd(), 0, 0, 0, C.white); }
     addC(c.x, c.z, c.r, c.y - 2.4, c.y);
   }
-  /* rainbow bridges */
+  /* golden cloud bridges (one colour) */
   for(const [a, b] of SKY.bridges){
     const br = skyBridge(a, b), ry = Math.atan2(br.ux, br.uz);
-    br.pts.forEach((p, i) => { const m = M(p.x, p.z); RAIN.forEach((col, q) => { const l = -1.25 + (q + .5) * 2.5 / 6; m.add(G.box, p.x + br.uz * l, p.y - .15, p.z - br.ux * l, 2.5 / 6 + .01, .3, 1.25, 0, ry, 0, col); });
-      if(i % 3 === 0) for(const sd of [-1, 1]){ const x = p.x + br.uz * sd * 1.35, z = p.z - br.ux * sd * 1.35; m.add(CG.cyl8, x, p.y + .4, z, .06, .8, .06, 0, 0, 0, C.white); m.add(CG.sph, x, p.y + .85, z, .16, .16, .16, 0, 0, 0, RAIN[(i / 3) % 6 | 0]); }
+    br.pts.forEach((p, i) => { const m = M(p.x, p.z); m.add(G.box, p.x, p.y - .15, p.z, 2.5, .3, 1.25, 0, ry, 0, 0xffd23f); for(const sd of [-1, 1]) m.add(G.box, p.x + br.uz * sd * 1.2, p.y - .1, p.z - br.ux * sd * 1.2, .12, .32, 1.27, 0, ry, 0, C.white);
+      if(i % 3 === 0) for(const sd of [-1, 1]){ const x = p.x + br.uz * sd * 1.35, z = p.z - br.ux * sd * 1.35; m.add(CG.cyl8, x, p.y + .4, z, .06, .8, .06, 0, 0, 0, C.white); m.add(CG.sph, x, p.y + .85, z, .16, .16, .16, 0, 0, 0, C.gold); }
       addC(p.x, p.z, 1.3, p.y - .5, p.y); });
   }
 
@@ -62,11 +62,11 @@ export function build(api, Z){
     const wm = new Merge();
     for(const sz of [-.6, .6]){ wm.add(new THREE.TorusGeometry(WH.R, .16, 8, 60), 0, 0, sz, 1, 1, 1, 0, 0, 0, C.pink); }
     for(let q = 0; q < 16; q++){ const a = q / 16 * 6.283; wm.add(CG.cyl8, Math.sin(a) * WH.R / 2, -Math.cos(a) * WH.R / 2, 0, .07, WH.R, .07, 0, 0, a, 0xfff7e8); }
-    for(let q = 0; q < 24; q++){ const a = q / 24 * 6.283; wm.add(CG.sph, Math.sin(a) * WH.R, -Math.cos(a) * WH.R, .75, .16, .16, .16, 0, 0, 0, RAIN[q % 6]); }
+    for(let q = 0; q < 24; q++){ const a = q / 24 * 6.283; wm.add(CG.sph, Math.sin(a) * WH.R, -Math.cos(a) * WH.R, .75, .16, .16, .16, 0, 0, 0, TWO[q % 6]); }
     const wmesh = new THREE.Mesh(wm.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true })); g.add(wmesh);
     const cabGeo = (() => { const m = new Merge(); m.add(G.box, 0, -.9, 0, 1.6, .2, 1.4, 0, 0, 0, 0xffffff); for(const sx of [-1, 1]) m.add(G.box, sx * .78, -.4, 0, .08, 1, 1.4, 0, 0, 0, 0xffffff); m.add(G.box, 0, -.45, -.66, 1.6, .9, .08, 0, 0, 0, 0xffffff);
       m.add(CG.hemi, 0, .5, 0, 1, .55, .85, 0, 0, 0, 0xffffff); m.add(CG.cyl8, 0, .7, 0, .06, .6, .06, 0, 0, 0, 0x888899); return m.geometry(); })();
-    const cabs = []; for(let q = 0; q < 8; q++){ const c = new THREE.Mesh(cabGeo, new THREE.MeshLambertMaterial({ color:RAIN[q % 6] })); group.add(c); cabs.push(c); }
+    const cabs = []; for(let q = 0; q < 8; q++){ const c = new THREE.Mesh(cabGeo, new THREE.MeshLambertMaterial({ color:TWO[q % 6] })); group.add(c); cabs.push(c); }
     return { g, cabs, cabGeo };
   })();
   const myCab = new THREE.Mesh(wheel.cabGeo, new THREE.MeshLambertMaterial({ color:0xffe27a })); myCab.visible = false; group.add(myCab);
@@ -77,24 +77,24 @@ export function build(api, Z){
     const pts = []; for(let i = 0; i <= 200; i++){ const p = zipAt(i / 200); pts.push(new THREE.Vector3(p[0], p[1] + 2.05, p[2])); }
     group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 300, .05, 5), new THREE.MeshLambertMaterial({ color:0x4a3a2a })));
   })();
-  /* ---------- the hot-air balloon and the rainbow spring ---------- */
+  /* ---------- the hot-air balloon and the magic spring ---------- */
   const balloon = (() => { const g = new THREE.Group(), m = new Merge();
     for(let q = 0; q < 12; q++) m.add(new THREE.SphereGeometry(3.2, 6, 14, q / 12 * 6.283, 6.283 / 12), 0, 6.5, 0, 1, 1.15, 1, 0, 0, 0, q % 2 ? 0xff6f8e : 0xffe27a);
     m.add(G.box, 0, .5, 0, 1.8, 1, 1.8, 0, 0, 0, C.wood); for(const [x, z] of [[-.8, -.8], [.8, -.8], [-.8, .8], [.8, .8]]) m.add(CG.cyl8, x, 2.2, z, .03, 2.6, .03, 0, 0, 0, 0x5a4a3a);
     const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true })); mesh.castShadow = true; g.add(mesh); g.position.set(SKY.balloon.x, 0, SKY.balloon.z); group.add(g); return g; })();
   const bpad = { x:SKY.balloon.x, z:SKY.balloon.z + 2.6 };
   const BTOP = { x:8, z:-12, y:CL.M.y };
-  (() => { const s = SKY.spring, m = M(s.x, s.z); m.add(CG.cyl, s.x, .25, s.z, 1.8, .5, 1.8, 0, 0, 0, 0x7fc8ff); for(let q = 0; q < 6; q++) m.add(CG.cyl, s.x, .55 + q * .02, s.z, 1.6 - q * .25, .05, 1.6 - q * .25, 0, 0, 0, RAIN[q]);
+  (() => { const s = SKY.spring, m = M(s.x, s.z); m.add(CG.cyl, s.x, .25, s.z, 1.8, .5, 1.8, 0, 0, 0, 0x7fc8ff); for(let q = 0; q < 6; q++) m.add(CG.cyl, s.x, .55 + q * .02, s.z, 1.6 - q * .25, .05, 1.6 - q * .25, 0, 0, 0, TWO[q]);
     addC(s.x, s.z, 1.6, 0, .55, { bounce:1, bv:44, lx:(BTOP.x - 4 - s.x) / 2.05, lz:(BTOP.z - s.z) / 2.05, air:2.3, bc:'#b48cff' });
     k.sign(L('النابض السحري', 'Magic spring', 'Sihirli yay'), '#b48cff', s.x, 3.4, s.z, 3.4); })();
   // decor on the island: a carousel, flowers, a candy-floss cart, floating balloons around
   const carousel = (() => { const x = -22, z = -10, g = new THREE.Group(), m = new Merge();
     m.add(CG.cyl, 0, .2, 0, 4.4, .4, 4.4, 0, 0, 0, 0xfff7e8); m.add(CG.cyl, 0, 2.3, 0, .3, 4.2, .3, 0, 0, 0, C.gold); m.add(CG.cone, 0, 5.1, 0, 4.8, 1.6, 4.8, 0, 0, 0, C.pink); m.add(CG.sph, 0, 6.1, 0, .4, .4, .4, 0, 0, 0, C.gold);
-    for(let q = 0; q < 6; q++){ const a = q / 6 * 6.283, px = Math.sin(a) * 3.2, pz = Math.cos(a) * 3.2; m.add(CG.cyl8, px, 2.4, pz, .06, 4, .06, 0, 0, 0, C.gold); m.add(CG.sph, px, 1.4, pz, .45, .45, .75, 0, a + Math.PI / 2, 0, RAIN[q]); m.add(CG.sph, px + Math.cos(a) * .55, 1.9, pz - Math.sin(a) * .55, .26, .3, .3, 0, 0, 0, RAIN[q]); }
+    for(let q = 0; q < 6; q++){ const a = q / 6 * 6.283, px = Math.sin(a) * 3.2, pz = Math.cos(a) * 3.2; m.add(CG.cyl8, px, 2.4, pz, .06, 4, .06, 0, 0, 0, C.gold); m.add(CG.sph, px, 1.4, pz, .45, .45, .75, 0, a + Math.PI / 2, 0, TWO[q]); m.add(CG.sph, px + Math.cos(a) * .55, 1.9, pz - Math.sin(a) * .55, .26, .3, .3, 0, 0, 0, TWO[q]); }
     const mesh = new THREE.Mesh(m.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true })); mesh.castShadow = true; g.add(mesh); g.position.set(x, 0, z); group.add(g); addC(x, z, 4.4, 0, 5); return g; })();
   for(let i = 0; i < 80; i++){ const a = rnd() * 6.283, r = 6 + rnd() * 34, x = Math.sin(a) * r, z = Math.cos(a) * r;
     if(Math.hypot(x + 22, z + 10) < 6 || Math.hypot(x - 14, z - 10) < 5 || Math.hypot(x - SKY.spring.x, z - SKY.spring.z) < 3 || Math.hypot(x, z) < 5 || (Math.abs(x) < 4 && z > 26)) continue;
-    const m = M(x, z, true); for(let q = 0; q < 4; q++){ const b = q / 4 * 6.283; m.add(CG.sm, x + Math.sin(b) * .12, .45, z + Math.cos(b) * .12, .1, .06, .1, 0, 0, 0, RAIN[i % 6]); } m.add(CG.cyl8, x, .2, z, .03, .4, .03, 0, 0, 0, 0x3f9a48); }
+    const m = M(x, z, true); for(let q = 0; q < 4; q++){ const b = q / 4 * 6.283; m.add(CG.sm, x + Math.sin(b) * .12, .45, z + Math.cos(b) * .12, .1, .06, .1, 0, 0, 0, TWO[i % 6]); } m.add(CG.cyl8, x, .2, z, .03, .4, .03, 0, 0, 0, 0x3f9a48); }
   const floaters = []; for(let i = 0; i < 5; i++){ const g = balloon.clone(); g.scale.setScalar(.7); group.add(g); floaters.push({ g, a:i / 5 * 6.283, r:70 + i * 9, y:24 + i * 7 }); }
 
   /* ---------- pads, signs, portal ---------- */
