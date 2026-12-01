@@ -147,7 +147,7 @@ function quiz(c){
 // ===== Question Tower game: answer questions from every section, each right answer adds a floor =====
 const GAME = { id:'tower', em:'🏗️', game:true, t:['برج الأسئلة','Question Tower','Soru Kulesi'],
   s:['جاوب صح وطلّع بوبو لفوق! عندك 3 قلوب','Answer right to climb higher! You have 3 hearts','Doğru cevapla, yukarı tırman! 3 canın var'] };
-const COLORS = ['#ff5f6d','#ffc93c','#4cd97b','#3fa9ff','#a66bff','#ff8a3d'];
+const COLORS = ['#ffc93c','#3fa9ff'];   // two colours only (owner rule: no multi-colour stacks)
 let AC = null;
 function beep(ok){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain();
   o.type = ok ? 'triangle' : 'sawtooth'; const t = AC.currentTime; o.frequency.setValueAtTime(ok ? 520 : 200, t); o.frequency.linearRampToValueAtTime(ok ? 880 : 120, t + .18);

@@ -30,8 +30,9 @@ const RECALL_AFTER = 4;                  // seconds of flight before ⤵️ show
 const COIN_CAP_RUN = 30, COIN_CAP_DAY = 150;
 const MAX_TMP = 140;                     // split-ball extras alive at once
 
-/* colour scale by block number: mint → sky → violet → pink → peach → gold */
-const PAL = ['#7ef7c8', '#6fe8f0', '#6fd0ff', '#7fb2ff', '#958dff', '#b384ff', '#d17dfa', '#f07ad8', '#ff7fb6', '#ff8c94', '#ff9f7a', '#ffb470', '#ffcb6a', '#ffe070'];
+/* colour scale by block number: light sky blue → blue (small numbers), light gold → orange-gold (big numbers).
+   Owner rule: only two colour families — never a full-spectrum scale (bands of it read as a rainbow). */
+const PAL = ['#bfe6ff', '#a6dcff', '#8dd1ff', '#74c5ff', '#5cb8ff', '#46a9f5', '#3a98e8', '#ffe9a0', '#ffe07a', '#ffd65e', '#ffc947', '#ffbb3a', '#ffab32', '#ff9a2e'];
 /* levels: colour relative to the level's biggest number; endless: to the current turn (so the board warms up as it grows) */
 const bucket = hp => clamp(Math.round(Math.pow(clamp(hp / G.scaleMax, 0, 1), 0.8) * (PAL.length - 1)), 0, PAL.length - 1);
 

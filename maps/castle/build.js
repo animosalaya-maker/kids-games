@@ -186,7 +186,7 @@ export function buildCastle(THREE, K, scene, L){
   /* ---------- the climb: toy blocks and drums spiralling around the keep, 3 checkpoints ---------- */
   const spiral = [], checkpoints = [];
   (() => {
-    const R = KEEP.r + 2.7, N = 26, step = .42, rise = (KEEP.top - .4) / N, cols = [C.red, C.blue, C.gold, C.green, C.purple, C.orange, C.pink, C.teal];
+    const R = KEEP.r + 2.7, N = 26, step = .42, rise = (KEEP.top - .4) / N, cols = [C.gold, C.blue];   // two colours only (owner rule: no multi-colour stairs)
     for(let i = 0; i < N; i++){
       const a = .45 + i * step, x = KEEP.x + Math.sin(a) * R, z = KEEP.z + Math.cos(a) * R, y = .8 + i * rise, col = cols[i % cols.length];
       const cp = i === 8 || i === 17;

@@ -70,9 +70,9 @@ export function makeModels(THREE, K){
     balloon:() => new THREE.Mesh(balloonGeo, lam()),
     shield
   };
-  /* item box: a see-through rainbow cube with a «?» — instanced */
+  /* item box: a see-through golden cube with a «?» — instanced (one colour: owner rule, no multi-colour) */
   const boxTex = K.canvasTex(128, 128, (x, w) => {
-    const g = x.createLinearGradient(0, 0, w, w); ['#ff6b8b', '#ffc23d', '#5ed6a0', '#6cc4ff', '#c77dff'].forEach((c, i) => g.addColorStop(i / 4, c));
+    const g = x.createLinearGradient(0, 0, w, w); g.addColorStop(0, '#ffe27a'); g.addColorStop(1, '#ffb52e');
     x.fillStyle = g; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, w - 10);
     x.fillStyle = '#fff'; x.font = '900 84px system-ui,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 6; x.fillText('?', w / 2, w / 2 + 6);
   });

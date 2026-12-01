@@ -94,7 +94,7 @@ export function build(api, Z){
   })();
   const chairMat = new THREE.MeshLambertMaterial({ vertexColors:true });
   const NCH = 12, chairs = new THREE.InstancedMesh(chair, chairMat, NCH); group.add(chairs);
-  const chairCols = [0xe8505b, 0x4f7fe8, 0xffc83a, 0x3fbf7f, 0x9b6bff, 0xff9a3c];
+  const chairCols = [0xe8505b, 0x4f7fe8];   // two colours only (owner rule)
   for(let i = 0; i < NCH; i++) chairs.setColorAt(i, new THREE.Color(chairCols[i % chairCols.length]));
   const cableAt = (t, side) => { const p = chairAt(t); return [side, p[1] + 2.3 + .6 * Math.sin(t * Math.PI) * 0, p[2]]; };
   (() => {

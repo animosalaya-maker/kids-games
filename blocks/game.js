@@ -42,10 +42,10 @@ const bname = id => BL[id] ? L(...BL[id].n) : '';
    Village names (fixed word lists: no typing)
    ====================================================================== */
 const NOUNS = [['الشمس', 'Sun', 'Güneş', '☀️'], ['القمر', 'Moon', 'Ay', '🌙'], ['النجوم', 'Star', 'Yıldız', '⭐'], ['الورد', 'Rose', 'Gül', '🌹'], ['التفاح', 'Apple', 'Elma', '🍎'],
-  ['الغيوم', 'Cloud', 'Bulut', '☁️'], ['النهر', 'River', 'Nehir', '🏞️'], ['الفراشات', 'Butterfly', 'Kelebek', '🦋'], ['العسل', 'Honey', 'Bal', '🍯'], ['قوس قزح', 'Rainbow', 'Gökkuşağı', '🌈'],
+  ['الغيوم', 'Cloud', 'Bulut', '☁️'], ['النهر', 'River', 'Nehir', '🏞️'], ['الفراشات', 'Butterfly', 'Kelebek', '🦋'], ['العسل', 'Honey', 'Bal', '🍯'], ['الزيتون', 'Olive', 'Zeytin', '🫒'],
   ['الكرز', 'Cherry', 'Kiraz', '🍒'], ['الصنوبر', 'Pine', 'Çam', '🌲']];
 const ADJS = [['السعيدة', 'Happy', 'Mutlu'], ['الحلوة', 'Sweet', 'Tatlı'], ['الذهبية', 'Golden', 'Altın'], ['الخضرا', 'Green', 'Yeşil'], ['الكبيرة', 'Big', 'Büyük'],
-  ['الصغيرة', 'Little', 'Küçük'], ['اللامعة', 'Shiny', 'Parlak'], ['الهادية', 'Calm', 'Sakin'], ['السحرية', 'Magic', 'Sihirli'], ['الملوّنة', 'Colourful', 'Renkli']];
+  ['الصغيرة', 'Little', 'Küçük'], ['اللامعة', 'Shiny', 'Parlak'], ['الهادية', 'Calm', 'Sakin'], ['السحرية', 'Magic', 'Sihirli'], ['الجميلة', 'Pretty', 'Güzel']];
 const okNi = i => (i | 0) >= 0 && (i | 0) < NOUNS.length ? i | 0 : 0;
 const okAi = i => (i | 0) >= 0 && (i | 0) < ADJS.length ? i | 0 : 0;
 function villageName(a, n){ const A = ADJS[okAi(a)], Nn = NOUNS[okNi(n)]; return L('قرية ' + Nn[0] + ' ' + A[0], A[1] + ' ' + Nn[1] + ' Village', A[2] + ' ' + Nn[2] + ' Köyü'); }

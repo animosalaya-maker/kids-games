@@ -578,10 +578,10 @@ const CAVE = PL.cave;
 
 /* Floating sky steps */
 const skyTop = (() => {
-  const [cx, cz] = PL.sky, g = H(cx, cz), cols = [0xff8fb8, 0xffd23f, 0x7fd0ff, 0xb28dff, 0x8ce99a];
+  const [cx, cz] = PL.sky, g = H(cx, cz), cols = [0xffd23f, 0x7fd0ff];   // two colours only (owner rule: no multi-colour stairs)
   for(let i = 0; i < 10; i++){
     const a = i * .72, x = cx + Math.cos(a) * 4.4, z = cz + Math.sin(a) * 4.4, y = g + 1.3 * (i + 1);
-    scyl(x, y - .5, z, 1.35, .5, cols[i % 5], { geo:G.cyl8 });
+    scyl(x, y - .5, z, 1.35, .5, cols[i % 2], { geo:G.cyl8 });
     W.add(G.cone, x, y - 1.05, z, 1.2, 1.1, 1.2, Math.PI, 0, 0, 0xb78a5a);
   }
   const top = g + 1.3 * 11;

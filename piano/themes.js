@@ -8,7 +8,7 @@
 'use strict';
 const TAU = Math.PI * 2;
 const CANDY = ['#ff5fa8', '#ffd84d', '#5fd0ff', '#8be36a', '#c07bff', '#ff9a4d'], FISH = ['#ffb030', '#ff6f9f', '#6fe0a0', '#ffe14d', '#b88bff', '#5fc8ff'],
-  CREAM = ['#ff9fca', '#fff7d6', '#8fd8a8', '#c8a0ff', '#ffd27a', '#8fc8ff'], BALLOON = ['#ff5a7a', '#ffb33a', '#4fb8ff', '#6fd86a', '#b88bff', '#ff7ad0'];
+  CREAM = ['#ff9fca', '#fff7d6', '#8fd8a8', '#c8a0ff', '#ffd27a', '#8fc8ff'], BALLOON = ['#ff5a7a', '#ffb33a', '#4fb8ff', '#6fd86a', '#b88bff', '#ff7ad0'], SUNSET2 = ['#ff8a4a', '#ff6f9f'];
 function rr(c, x, y, w, h, r){ r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function circ(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); }
 function sky(c, w, h, stops){ const g = c.createLinearGradient(0, 0, 0, h); stops.forEach((s, i) => g.addColorStop(i / (stops.length - 1), s)); c.fillStyle = g; c.fillRect(0, 0, w, h); }
@@ -283,23 +283,22 @@ const THEMES = [
       }
       c.globalAlpha = 1;
     } },
-  { id:'rainbow', name:['قوس قزح', 'Rainbow Sky', 'Gökkuşağı'], em:'🌈', hero:'me', need:30,
-    tile:{ a:'#5a2aa0', b:'#36156e', edge:'#fff2a8', hold:'#4a2288', fill:'#ffe14d', glow:'#ffd24d' }, lane:'rgba(255,255,255,.14)', div:'rgba(255,255,255,.55)', line:'#ff7a3a',
+  // was 'rainbow' (old saves are mapped to 'sunset' in game.js). Owner rule: no rainbow anywhere — two colours only (orange + pink).
+  { id:'sunset', name:['سما المغرب', 'Sunset Sky', 'Gün Batımı'], em:'🌅', hero:'me', need:30,
+    tile:{ a:'#ff7a5a', b:'#d8486a', edge:'#fff2d8', hold:'#c8445e', fill:'#ffd27a', glow:'#ffc27a' }, lane:'rgba(255,255,255,.14)', div:'rgba(255,255,255,.55)', line:'#ff7a3a',
     paint(c, w, h){
-      sky(c, w, h, ['#7fc8ff', '#ffc2e0', '#ffe2a8']);
-      const cols = ['#ff5a5a', '#ff9f3a', '#ffe14d', '#6fd86a', '#4fb8ff', '#9a6aff'];
-      c.lineWidth = w * 0.04;
-      for(let i = 0; i < cols.length; i++){ c.strokeStyle = cols[i]; c.beginPath(); c.arc(w * 0.5, h * 0.72, w * (0.62 - i * 0.04), Math.PI, 0); c.stroke(); }
+      sky(c, w, h, ['#ff9a6a', '#ffb0c4', '#ffd8c0']);
+      circ(c, w * 0.5, h * 0.68, w * 0.2, 'rgba(255,240,210,.35)'); circ(c, w * 0.5, h * 0.68, w * 0.14, '#ffe6b8');
       cloud(c, -w * 0.05, h * 0.7, w * 0.09, '#fff'); cloud(c, w * 0.85, h * 0.7, w * 0.09, '#fff');
       hills(c, w, h, h * 0.86, h * 0.03, 3, '#8fe08a');
     },
     init(w, h){ return parts(12, w, h, 51); },
     anim(c, w, h, t, pulse, P){
-      const cols = BALLOON;
+      const cols = SUNSET2;
       for(let i = 0; i < P.length; i++){
         const p = P[i], y = h - ((t * 26 * p.v + p.y) % (h + 120)) + 60, x = p.x + Math.sin(t * 0.9 + p.ph) * 18, r = w * 0.035 * (0.8 + p.s * 0.3) * (1 + pulse * 0.06);
         c.strokeStyle = 'rgba(80,80,80,.45)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + r); c.quadraticCurveTo(x + 6, y + r * 2, x, y + r * 3); c.stroke();
-        c.fillStyle = cols[p.k]; c.beginPath(); c.ellipse(x, y, r * 0.85, r, 0, 0, TAU); c.fill();
+        c.fillStyle = cols[p.k % cols.length]; c.beginPath(); c.ellipse(x, y, r * 0.85, r, 0, 0, TAU); c.fill();
         c.fillStyle = 'rgba(255,255,255,.5)'; c.beginPath(); c.ellipse(x - r * 0.3, y - r * 0.35, r * 0.2, r * 0.3, -0.4, 0, TAU); c.fill();
       }
       for(let i = 0; i < 3; i++){ const x = ((t * 30 + i * 140) % (w + 80)) - 40, y = h * (0.15 + i * 0.07) + Math.sin(t * 3 + i) * 5; c.strokeStyle = '#4a3a5a'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - 8, y - 4 * (0.5 + Math.sin(t * 8 + i) * 0.5)); c.quadraticCurveTo(x - 4, y, x, y); c.quadraticCurveTo(x + 4, y, x + 8, y - 4 * (0.5 + Math.sin(t * 8 + i) * 0.5)); c.stroke(); }

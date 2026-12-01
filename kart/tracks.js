@@ -265,7 +265,7 @@ export function buildTrack(THREE, K, def){
   for(const [u0, u1] of def.tunnels){
     const i0 = Math.round(u0 * N), i1 = Math.round(u1 * N);
     if(TH.tunnel === 'donut'){
-      const M = new Merge(), cols = [0xff8fc8, 0x8fd8ff, 0xfff08a, 0xb8f28a, 0xc8a0ff];
+      const M = new Merge(), cols = [0xff8fc8, 0xfff0f6];   // pink + white icing only (no multi-colour arches)
       for(let i = i0, k = 0; i <= i1; i += 3, k++){
         const s = S[i % N], ry = Math.atan2(s.tx, s.tz);
         M.add(new THREE.TorusGeometry(hw + 3, 1.3, 8, 22, Math.PI), s.x, s.y - .2, s.z, 1, 1.05, 1.4, 0, ry, 0, 0xd99a5c);
