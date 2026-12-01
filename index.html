@@ -123,6 +123,7 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
 .feat.booths{background:linear-gradient(135deg,#ff8a4a,#6a3fb8);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #4a2a80}
 .feat.piano{background:linear-gradient(135deg,#ff6fae,#7b5cff);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #4a2a8a}
 .feat.police{background:linear-gradient(135deg,#3f80ff,#1f3fae);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #14246b}
+.feat.obby{background:linear-gradient(135deg,#4fb3f6,#2a78c2);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #1d4f86}
 .feat.granny{background:linear-gradient(135deg,#d9488f,#ff9e7a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #a3306a}
 .feat.granny:active{box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 2px 0 #a3306a}
 .feat .badge{position:absolute;top:10px;inset-inline-end:12px;background:#ff3b4e;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
@@ -207,6 +208,21 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
     <div class="sec-h"><h2 data-en="Questions" data-tr="Sorular">أسئلة</h2><span data-en="❓ common questions" data-tr="❓ sık sorulanlar">❓ الأسئلة اللي بتنسأل كتير</span></div>
     <a class="feat faq" id="faqTile" href="info/"><span class="em">❓</span><span><b data-en="Questions" data-tr="Sorular">أسئلة</b><small data-en="Prophets' stories, Islam, brain teasers and safety tips" data-tr="Peygamber kıssaları, dini sorular, bilmeceler ve uyarılar">قصص الأنبياء، أسئلة دينية، أسئلة محيّرة وتحذيرات</small></span></a>
     <a class="feat shop" id="shopTile" href="shop/"><span class="badge" data-en="🏰 Toy Castle" data-tr="🏰 Oyuncak Kalesi">🏰 قلعة الألعاب</span><span class="em">🛍️</span><span><b data-en="Bobo Shop 💰" data-tr="Bobo Mağazası 💰">متجر بوبو 💰</b><small data-en="Toy Castle and special maps — try 5 minutes free!" data-tr="Oyuncak Kalesi ve özel haritalar — 5 dakika ücretsiz dene!">قلعة الألعاب وخرايط مميّزة… جرّب 5 دقايق ببلاش!</small></span></a>
+  </section>
+
+  <section class="sec" id="obbySec">
+    <div class="sec-h"><h2 data-en="Bobo Obby 🧗" data-tr="Bobo Obby 🧗">أوبي بوبو 🧗</h2><span data-en="🏃 jump, climb, reach the flag" data-tr="🏃 zıpla, tırman, bayrağa ulaş">🏃 نطّ وتسلّق ووصل للعلم</span></div>
+    <a class="feat obby" id="obbyTile" href="obby/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🧗</span><span><b data-en="Bobo Obby" data-tr="Bobo Obby">أوبي بوبو</b><small data-en="8 jump courses in the sky. Play with everyone!" data-tr="Gökyüzünde 8 zıplama parkuru. Herkesle oyna!">8 مسارات نطّ بالسما… العب مع الكل!</small></span></a>
+    <div class="tiles" id="obbyTiles">
+      <a class="tile" href="obby/?c=clouds" style="--bg:linear-gradient(135deg,#4fb3f6,#2a78c2)"><span class="em">☁️</span><span class="nm" data-en="Cloud Stairs" data-tr="Bulut Merdiveni">درج الغيوم</span></a>
+      <a class="tile" href="obby/?c=sea" style="--bg:linear-gradient(135deg,#13a89e,#0b6f69)"><span class="em">🌊</span><span class="nm" data-en="Sea Tiles" data-tr="Deniz Taşları">بلاطات البحر</span></a>
+      <a class="tile" href="obby/?c=lava" style="--bg:linear-gradient(135deg,#ff7a1a,#c44a00)"><span class="em">🌋</span><span class="nm" data-en="Lava Floor" data-tr="Lav Zemini">أرض الحمم</span></a>
+      <a class="tile" href="obby/?c=spin" style="--bg:linear-gradient(135deg,#7d4ff0,#4d26b0)"><span class="em">🌀</span><span class="nm" data-en="Spinning Bars" data-tr="Dönen Çubuklar">العصي الدوّارة</span></a>
+      <a class="tile" href="obby/?c=fall" style="--bg:linear-gradient(135deg,#ff5c9d,#c22a6a)"><span class="em">💨</span><span class="nm" data-en="Vanishing Blocks" data-tr="Kaybolan Bloklar">البلاطات الهاربة</span></a>
+      <a class="tile" href="obby/?c=move" style="--bg:linear-gradient(135deg,#2fae5a,#1a7a3c)"><span class="em">🛸</span><span class="nm" data-en="Moving Platforms" data-tr="Hareketli Platformlar">المنصّات الطايرة</span></a>
+      <a class="tile" href="obby/?c=tower" style="--bg:linear-gradient(135deg,#e8a400,#a87400)"><span class="em">🗼</span><span class="nm" data-en="Sky Tower" data-tr="Gökyüzü Kulesi">برج السما</span></a>
+      <a class="tile" href="obby/?c=bounce" style="--bg:linear-gradient(135deg,#3f5cf0,#2236b0)"><span class="em">🦘</span><span class="nm" data-en="Jump Pads" data-tr="Zıplama Pedleri">النطّاطات</span></a>
+    </div>
   </section>
 
   <section class="sec">
