@@ -65,6 +65,7 @@ const GAMES = {
   hara:   { path:'hara/', emoji:'🛝', color:'#8a63e8', dark:'#4b37b8', name:['حديقة الحارة 🛝', 'Neighbourhood Park 🛝', 'Mahalle Parkı 🛝'], game:['حديقة الحارة', 'Neighbourhood Park', 'Mahalle Parkı'] },
   booths: { path:'booths/', emoji:'🏪', color:'#ff8a4a', dark:'#b8481a', name:['بسطات بوبو 🏪', 'Bobo Booths 🏪', 'Bobo Tezgahları 🏪'], game:['بسطات بوبو', 'Bobo Booths', 'Bobo Tezgahları'] },
   blocks: { path:'blocks/', emoji:'🧱', color:'#5cbc43', dark:'#3a8a2a', name:['مكعّبات بوبو 🧱', 'Bobo Blocks 🧱', 'Bobo Blokları 🧱'], game:['عالم مكعّبات بوبو', 'Bobo Blocks', 'Bobo Blokları'] },
+  obby:   { path:'obby/', emoji:'🧗', color:'#4fb3f6', dark:'#2f7fc0', name:['أوبي بوبو 🧗', 'Bobo Obby 🧗', 'Bobo Obby 🧗'], game:['أوبي بوبو', 'Bobo Obby', 'Bobo Obby'] },
   piano:  { path:'piano/', emoji:'🌙', color:'#ff6fae', dark:'#b8407f', name:['تحدّي الأناشيد 🌙', 'Nasheed Challenge 🌙', 'Neşide Düellosu 🌙'], game:['أطفال بوبو', 'Bobo Kids', 'Bobo Çocukları'] }
 };
 const gameOf = g => GAMES[g] ? g : '3d';
