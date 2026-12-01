@@ -1,0 +1,14 @@
+name: relay-tr
+on: {push: {branches: [relay-tr]}}
+permissions: {contents: write}
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          if [ -f urls.txt ] && ! git log -1 --pretty=%s | grep -q relayed; then
+            mkdir -p a; while read n u; do curl -sSL --retry 3 -o a/$n.mp3 "$u"; done < urls.txt; ls -la a
+            git config user.name relay-bot; git config user.email relay@users.noreply.github.com
+            git add a && git commit -qm relayed && git push
+          fi
