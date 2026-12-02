@@ -7,8 +7,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          if [ -f urls.txt ] && ! git log -1 --pretty=%s | grep -q relayed; then
-            mkdir -p a; while read n u; do curl -sSL --retry 3 -o a/$n.mp3 "$u"; done < urls.txt; ls -la a
-            git config user.name relay-bot; git config user.email relay@users.noreply.github.com
-            git add a && git commit -qm relayed && git push
+          if git log -1 --pretty=%s | grep -q relayed; then exit 0; fi
+          git config user.name relay-bot; git config user.email relay@users.noreply.github.com
+          if [ -f urls.txt ]; then mkdir -p a; while read n u; do [ -f a/$n.mp3 ] || curl -sSL --retry 3 -o a/$n.mp3 "$u"; done < urls.txt; fi
+          if ls tts/*.txt >/dev/null 2>&1; then
+            pip install -q edge-tts; mkdir -p t
+            for f in tts/*.txt; do n=$(basename $f .txt); [ -f t/$n.mp3 ] && continue
+              v=$(head -1 $f); r=$(sed -n 2p $f); tail -n +3 $f > /tmp/body.txt
+              edge-tts --voice "$v" --rate="$r" -f /tmp/body.txt --write-media t/$n.mp3 --write-subtitles t/$n.vtt || echo FAIL $n
+            done
           fi
+          git add -A a t 2>/dev/null; git commit -qm relayed && git push || true
