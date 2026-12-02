@@ -21,6 +21,10 @@ on:
 
 concurrency: { group: ios-release, cancel-in-progress: true }
 
+# least privilege for the job token: it only reads the repo (the upload goes to Apple with the App Store key)
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: macos-15

@@ -427,6 +427,23 @@ function loadSupabase(){
     document.head.appendChild(s);
   }));
 }
+/* everything from other kids is untrusted (anyone with the public key can join the island topic): plain JSON only, no HTML
+   characters in strings, finite numbers, no __proto__ keys, small; a flood of more than 400 messages a second is dropped */
+const NET_BAD = new Set(['__proto__', 'constructor', 'prototype']);
+function netClean(v){
+  let n = 0;
+  const walk = (x, d) => {
+    if(++n > 2000 || d > 6) throw 0;
+    if(x === null || typeof x === 'boolean') return x;
+    if(typeof x === 'number') return Number.isFinite(x) ? x : 0;
+    if(typeof x === 'string'){ if(x.length > 2000) throw 0; return x.replace(/[<>"'`\u0000-\u001f\u007f]/g, ''); }
+    if(Array.isArray(x)) return x.map(y => walk(y, d + 1));
+    if(typeof x === 'object'){ const o = {}; for(const k of Object.keys(x)){ if(NET_BAD.has(k) || k.length > 64) continue; const w = walk(x[k], d + 1); if(w !== undefined) o[k] = w; } return o; }
+    return undefined;
+  };
+  try{ return (v && typeof v === 'object') ? walk(v, 0) : undefined; }catch(e){ return undefined; }
+}
+const netId = k => typeof k === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(k);
 class SupabaseTransport{
   async open(name, id, h){
     if(navigator.onLine === false) throw new Error('offline');
@@ -437,10 +454,14 @@ class SupabaseTransport{
     const ch = this.ch = sb.channel(name, { config:{ broadcast:{ self:false, ack:false }, presence:{ key:id, enabled:true } } });
     ch.on('presence', { event:'sync' }, () => {
       const st = ch.presenceState(), list = [];
-      for(const k in st){ const m = st[k]; if(m && m.length) list.push(Object.assign({}, m[m.length - 1], { id:k })); }
+      for(const k in st){ const m = st[k]; if(m && m.length && netId(k)) list.push(Object.assign(netClean(m[m.length - 1]) || {}, { id:k })); }
       h.presence(list);
     });
-    MP_EVENTS.forEach(ev => ch.on('broadcast', { event:ev }, m => h.msg(ev, m && m.payload)));
+    let fT = 0, fN = 0;
+    MP_EVENTS.forEach(ev => ch.on('broadcast', { event:ev }, m => {
+      const now = Date.now(); if(now - fT >= 1000){ fT = now; fN = 0; } if(++fN > 400) return;
+      const p = netClean(m && m.payload); if(p !== undefined) h.msg(ev, p);
+    }));
     await new Promise((res, rej) => {
       let first = true;
       const to = setTimeout(() => { if(first){ first = false; rej(new Error('timeout')); } }, 9000);

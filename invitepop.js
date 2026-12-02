@@ -67,8 +67,9 @@
   function show(inv){
     cur = inv; markSeen(inv.id); mkBox();
     const f = inv.from || {}, who = Friends.nick(f) || Friends.fmtCode(f.code);
-    box.innerHTML = `<div class="ip-card"><span class="ip-av"></span><div class="ip-txt">🎮 ${T('صاحبك عم يعزمك تلعبوا سوا!', 'Your friend invites you to play!', 'Arkadaşın seni oynamaya çağırıyor!')}<small>${who}</small><span class="ip-g">${Friends.gameName(inv.game)}</span></div>
+    box.innerHTML = `<div class="ip-card"><span class="ip-av"></span><div class="ip-txt">🎮 ${T('صاحبك عم يعزمك تلعبوا سوا!', 'Your friend invites you to play!', 'Arkadaşın seni oynamaya çağırıyor!')}<small class="ip-who"></small><span class="ip-g">${Friends.gameName(inv.game)}</span></div>
       <button class="ip-go">${T('يلّا 🎮', "Let's go 🎮", 'Hadi 🎮')}</button><button class="ip-x" aria-label="✕">✕</button></div>`;
+    box.querySelector('.ip-who').textContent = who;
     try{ box.querySelector('.ip-av').appendChild(Friends.avatarEl(f, 48)); }catch(e){}
     box.querySelector('.ip-go').onclick = go;
     box.querySelector('.ip-x').onclick = () => { Friends.dismiss(inv.id).catch(() => {}); hide(); };
