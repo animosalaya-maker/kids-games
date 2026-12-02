@@ -36,6 +36,34 @@ function chipSet(){
   chip.style.display = 'block';
 }
 
+/* ---------- safety: everything from other players is untrusted ----------
+   Anyone with the public key can join a room topic and send anything, so every broadcast payload and presence entry is
+   cleaned here before a game sees it: only plain JSON values; no HTML characters in strings (< > " ' `), no control
+   characters; numbers must be finite; no __proto__/constructor keys; at most 8 levels deep and 20000 values; strings at
+   most 32000 characters (the blocks world is sent in 20000-character pieces). A message that breaks the size limits is
+   dropped. A flood (more than 600 messages a second on one room) is dropped too. */
+const MAX_NODES = 20000, MAX_DEPTH = 8, MAX_STR = 32000, FLOOD = 600;
+const BAD_KEY = new Set(['__proto__', 'constructor', 'prototype']);
+const okId = k => typeof k === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(k);
+function scrub(v){
+  let n = 0;
+  const walk = (x, d) => {
+    if(++n > MAX_NODES || d > MAX_DEPTH) throw 0;
+    if(x === null || typeof x === 'boolean') return x;
+    if(typeof x === 'number') return Number.isFinite(x) ? x : 0;
+    if(typeof x === 'string'){ if(x.length > MAX_STR) throw 0; return x.replace(/[<>"'`\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, ''); }
+    if(Array.isArray(x)){ if(x.length > MAX_NODES) throw 0; const a = new Array(x.length); for(let i = 0; i < x.length; i++) a[i] = walk(x[i], d + 1); return a; }
+    if(typeof x === 'object'){
+      const o = {};
+      for(const k of Object.keys(x)){ if(BAD_KEY.has(k) || k.length > 64) continue; const w = walk(x[k], d + 1); if(w !== undefined) o[k] = w; }
+      return o;
+    }
+    return undefined;   // functions / undefined / symbols / bigint never come from JSON
+  };
+  try{ return walk(v, 0); }catch(e){ return undefined; }
+}
+const cleanPayload = p => (p && typeof p === 'object') ? scrub(p) : undefined;
+
 function client(o){
   const k = o.url + '|' + (o.eps || 30);
   if(!clients[k]) clients[k] = window.supabase.createClient(o.url, o.key, {
@@ -69,9 +97,14 @@ class Conn{
     try{
       ch = this.ch = sb.channel(o.topic, { config:{ broadcast:{ self:false, ack:false }, presence:{ key:this.id, enabled:true } } });
       ch.on('presence', { event:'sync' }, () => { if(gen === this.gen) this.onSync(); });
-      o.events.forEach(ev => ch.on('broadcast', { event:ev }, m => { if(gen === this.gen){ this.rx(true); this.h.msg(ev, m && m.payload); } }));
-      ch.on('broadcast', { event:'_hb' }, () => { if(gen === this.gen) this.rx(true); });
-      ch.on('broadcast', { event:'_bye' }, m => { if(gen === this.gen){ this.rx(true); this.onBye(m && m.payload && m.payload.id); } });
+      o.events.forEach(ev => ch.on('broadcast', { event:ev }, m => {
+        if(gen !== this.gen || this.flood()) return;
+        this.rx(true);
+        const p = cleanPayload(m && m.payload);
+        if(p !== undefined) this.h.msg(ev, p);
+      }));
+      ch.on('broadcast', { event:'_hb' }, () => { if(gen === this.gen && !this.flood()) this.rx(true); });
+      ch.on('broadcast', { event:'_bye' }, m => { if(gen === this.gen && !this.flood()){ this.rx(true); const id = m && m.payload && m.payload.id; if(okId(id)) this.onBye(id); } });
     }catch(e){ this.failed(gen, e); return; }
     let done = false;
     clearTimeout(this.joinTimer);
@@ -150,14 +183,16 @@ class Conn{
 
   /* ----- presence ----- */
   rx(real){ this.lastRx = Date.now(); if(real) this.silence = SILENCE; }
+  /* true when this room gets more messages than any real game sends (a bad client flooding it): drop the rest of that second */
+  flood(){ const now = Date.now(); if(now - (this.fT || 0) >= 1000){ this.fT = now; this.fN = 0; } return ++this.fN > FLOOD; }
   onSync(){
     this.rx(false);
     const ch = this.ch; if(!ch) return;
     const st = ch.presenceState(), now = Date.now(), live = new Set();
     let fresh = false;
     for(const k in st){
-      const m = st[k]; if(!m || !m.length) continue;
-      const meta = Object.assign({}, m[m.length - 1], { id:k });
+      const m = st[k]; if(!m || !m.length || !okId(k)) continue;
+      const meta = Object.assign(cleanPayload(m[m.length - 1]) || {}, { id:k });
       delete meta.presence_ref;
       live.add(k);
       if(k !== this.id && meta.ph !== 'probe' && !this.seen.has(k)) fresh = true;

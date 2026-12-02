@@ -2,7 +2,8 @@
    Entitlements.has('map_castle')            → true when the map is owned on this device
    Entitlements.grant(id, source)            → mark as owned ('play' after a verified purchase, 'restore', 'dev')
    Entitlements.list()                       → [{ id, source, at }]
-   The test-only unlock is the URL parameter ?dev=unlock (grants every product on this device; never shown in the UI).
+   The test-only unlock is the URL parameter ?dev=unlock (grants every product on this device; never shown in the UI;
+   only on a local test server, http://localhost or 127.0.0.1).
 
    Trial (free preview): 300 seconds in TOTAL per kid, counted on the server (bobo_trial RPC via Friends.trial).
    Trial.fetch(map)       → Promise<{ left, limit, online }>: sends unsynced seconds, then reads what is left
@@ -29,7 +30,8 @@ const Entitlements = {
 };
 
 let DEV = false;
-try{ DEV = new URLSearchParams(location.search).get('dev') === 'unlock'; }catch(e){}
+// test-only: works on a local test server (http://localhost / 127.0.0.1), never on the real site or inside the app
+try{ DEV = /^https?:$/.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('dev') === 'unlock'; }catch(e){}
 if(DEV) PRODUCTS.forEach(id => Entitlements.grant(id, 'dev'));
 
 /* ---------- free preview ---------- */
