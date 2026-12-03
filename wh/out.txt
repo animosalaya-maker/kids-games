@@ -1,1 +1,6 @@
-co7/r6_x.wav |  بليلة نظر سامر من نافدته فرع الضحكة في بيت جاري
+vref/ar_new.wav lang=tr
+0.00-13.00  Merhaba arkadaşlar, hoş geldiniz. Gece yarısı eski bir köyde küçük bir çocuk yalnız yürüyordu.
+13.00-23.00  Ağaçlardan arasından garip bir ses geldi.
+23.00-30.00  Vaya çocuk durdu, şöyle düşündü. Acaba burada kimse var mı?
+30.00-37.00  Güneş doğamadınca köydeki herkes bu sırrı öğrenecekti.
+37.00-45.00  Hikayenin devamı için takipte kalın veya yorumlarda düşündüklerinizi yazın.
