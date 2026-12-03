@@ -1,13 +1,18 @@
-co8/ar_f_0.wav |  سبحان الله وبحمده سبحان الله العظيم  من قالها مائة مرة  خطت حضايا وإن كانت مثل زبد البحر
-co8/ar_f_1.wav |  سبحان الله وبحمده سبحان الله العظيم منقالها مائة مرة  خطت خطايا وإن كانت مثل زبد البحر
-co8/ar_s_0.wav |  يا جماع شو رأيكن؟ نقول سبحان الله هلق  شغلة بسيطة ما بتاخد منك ولا دقيقة
-co8/ar_s_1.wav |  يا جماع شو رأيكن نقول سبحان الله هلك شغلتا بسيطة ما بتاخد منك ولا دخيفة
-co8/tr_0.wav |  Merhaba arkadaşlar. Bu gece size çok ilginç bir hikaye anlatacağım. Sonuna kadar izleyin.
-co8/tr_1.wav |  Merhaba arkadaşlar. Bu gece size çok ilginç bir hikaye anlatacağım. Sonuna kadar izleyin.
-co8/ar_f_0.wav sim ar=0.921 tr=0.879 old=0.796
-co8/ar_f_1.wav sim ar=0.913 tr=0.871 old=0.791
-co8/ar_s_0.wav sim ar=0.922 tr=0.901 old=0.764
-co8/ar_s_1.wav sim ar=0.906 tr=0.885 old=0.739
-co8/tr_0.wav sim ar=0.937 tr=0.924 old=0.773
-co8/tr_1.wav sim ar=0.915 tr=0.890 old=0.750
-co7/r1_2.wav sim ar=0.787 tr=0.740 old=0.945
+co9/ar_a.wav |  سبحان الله وبحمده  سبحان الله العظيم  من قالها مئة مرة  خطت خضاياه وإن كانت  مثل يوزبت البحر
+co9/ar_b.wav |  سبحان الله وبحمده  سبحان الله العظيم  ننقالها مئة مرة  خطت خطاياه إن كانت  مثل زبد البخر
+co9/ar_c.wav |  سبحان الله وبحمده  سبحان الله العظيم  من قالها مئة مبه  خطت حطاياه وإن كانت مثل  زبد البحر
+co9/sh_a.wav |  يا جماعة شو رأيك ان نقول سبحان الله هلق شغلتا بسيطة ما بتاخد منكي ولا تخيقه
+co9/sh_b.wav |  يا جماعة شو رأيكم نقول سبحان الله اللق شغلتا بسيطة ما بتاخد منك ولا دقيقة
+co9/sh_c.wav |  يا جماعة شو رأيك ان نقول سبحان الله هلا  شغلة بسيطة ما بتأخد منك ولا طفيقة
+co9/tr_a.wav |  Merhaba arkadaşlar. Bu gece size çok ilginç bir hikaye anlatacağım. Sonuna kadar izleyin.
+co9/tr_b.wav |  Merhaba arkadaşlar. Bu gece size çok ilginç bir hikaye anlatacağım. Sonuna kadar izleyin.
+co9/tr_c.wav |  Merhaba arkadaşlar. Bu gece size çok ilginç bir hikaye anlatacağım. Sonuna kadar izleyin.
+co9/ar_a.wav sim ar=0.929 tr=0.890 old=0.807
+co9/ar_b.wav sim ar=0.912 tr=0.875 old=0.763
+co9/ar_c.wav sim ar=0.927 tr=0.894 old=0.786
+co9/sh_a.wav sim ar=0.922 tr=0.906 old=0.750
+co9/sh_b.wav sim ar=0.932 tr=0.910 old=0.784
+co9/sh_c.wav sim ar=0.912 tr=0.895 old=0.760
+co9/tr_a.wav sim ar=0.926 tr=0.911 old=0.775
+co9/tr_b.wav sim ar=0.935 tr=0.931 old=0.753
+co9/tr_c.wav sim ar=0.932 tr=0.914 old=0.755
