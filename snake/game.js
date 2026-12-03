@@ -559,6 +559,7 @@ function startRound(){
 function meFlies(){
   if(!me || !me.alive) return;
   burst(me); me.alive = false; me.vis = false; round.deaths++; stats.deaths++;
+  if(mpActive()){ mpSend('p', { w:1, d:1 }); MP.away = true; MP.sentAt = performance.now(); }
   round.deadT = 1.6; SFX.fly();
   popText('💫 ' + L('طِرت! جرّب كمان', 'Whoosh! Try again', 'Uçtun! Tekrar dene'));
   clearInput();
@@ -676,7 +677,7 @@ document.addEventListener('visibilitychange', () => { if(document.hidden){ persi
 
 /* ======================================================================
    Online: public shards + private rooms. Messages:
-     'p'  my head {x,y,a,m,b,g,r,sk} ~10×/s, or {w:1} while I'm not in the arena
+     'p'  my head {x,y,a,m,b,g,r,sk} ~10×/s, or {w:1} while I'm not in the arena ({w:1,d:1} = I just flew into dots)
      'bt' the bots, from the phone that runs them {b:[[n,x,y,a,m,sk,bo,nm]…]} ~10×/s
      'bp' a bot flew into dots {n} ({q:1} = it just left, no dots)
      'hi' «send me yours now»
@@ -895,7 +896,7 @@ function mpMsg(ev, p){
   if(ev === 'hi'){ MP.sentAt = 0; MP.botAt = 0; return; }
   if(ev === 'p'){
     const s = SN.find(x => x.kind === 'rp' && x.id === p.id); if(!s) return;
-    if(p.w === 1){ s.vis = false; s.buf.length = 0; return; }
+    if(p.w === 1){ if(p.d === 1 && s.vis) burst(s); s.vis = false; s.buf.length = 0; return; }
     const x = numIn(p.x, -R, R), y = numIn(p.y, -R, R), a = numIn(p.a, -4, 4), m = numIn(p.m, 1, MAX_M, START_M), r = numIn(p.r, 0, 1e6) | 0;
     s.sk = okSkin(p.sk);
     if(s.vis && s.r !== r){ burst(s); s.vis = false; }
