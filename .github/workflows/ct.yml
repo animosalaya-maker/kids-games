@@ -5,7 +5,7 @@ jobs:
   c:
     runs-on: ubuntu-latest
     timeout-minutes: 300
-    strategy: {matrix: {part: [0,1,2,3]}, fail-fast: false}
+    strategy: {matrix: {part: [0,1,2,3,4,5]}, fail-fast: false}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,8 +13,8 @@ jobs:
       - run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q chatterbox-tts
-          python ct/gen3.py ${{ matrix.part }} 4
+          python ct/gen4.py ${{ matrix.part }} 6
           git config user.name relay-bot; git config user.email relay@users.noreply.github.com
-          git add co3
+          git add co4
           git commit -qm "relayed chatterbox ${{ matrix.part }}"
           for i in 1 2 3 4 5; do git pull -q --rebase origin relay-tr && git push && break; sleep $((RANDOM%10+5)); done
