@@ -598,7 +598,7 @@ function frame(ts){
   for(const id in pets){ const p = pets[id]; p.jump = Math.max(0, p.jump - dt * 2.2); p.cd = Math.max(0, p.cd - dt); }
   for(const id in friends){ const p = friends[id]; p.jump = Math.max(0, p.jump - dt * 2.2); p.cd = Math.max(0, p.cd - dt); }
   const tu = pets.turtle; tu.x += tu.dir * dt * 6; if(tu.x > 140) tu.dir = -1; if(tu.x < 96) tu.dir = 1;
-  checkMiles();
+  checkMiles(); holdStep();
   // draw
   if(bgDirty) drawBg();
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0);
@@ -655,7 +655,23 @@ canvas.addEventListener('pointerdown', e => {
   for(const id in pets){ if(!SAVE.pets[id]) continue; const p = pets[id]; if(Math.hypot(v.x - p.x, v.y - (p.y - 4)) < p.r + 8){ tapPet(id, p, e); return; } }
   for(const id in friends){ if(!SAVE.help[id]) continue; const p = friends[id]; if(Math.hypot(v.x - p.x, v.y - p.y) < p.r + 6){ tapFriend(id, p, e); return; } }
   film(e);
+  // hold a finger on the scene: Bobo keeps filming by himself; let go and he goes on ~2.5 s more, then stops
+  hold.on = true; hold.id = e.pointerId; hold.x = e.clientX; hold.y = e.clientY; hold.since = nowMs; hold.until = 0; hold.next = nowMs + 400;
 });
+const hold = { on:false, id:null, x:0, y:0, since:0, until:0, next:0 };
+const HOLD_RATE = 160;   // ms between taps while holding (~6 a second)
+function holdUp(e){ if(!hold.on || (e && e.pointerId !== hold.id)) return; hold.on = false; hold.until = performance.now() + 2500; }
+canvas.addEventListener('pointermove', e => { if(hold.on && e.pointerId === hold.id){ hold.x = e.clientX; hold.y = e.clientY; } });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => canvas.addEventListener(t, holdUp));
+addEventListener('blur', () => { hold.on = false; hold.until = 0; });
+function holdStep(){
+  const now = performance.now();
+  if(!hold.on && now > hold.until) return;
+  if(!$('#overlay').hidden){ hold.on = false; hold.until = 0; return; }
+  if(now < hold.next) return;
+  hold.next = now + HOLD_RATE;
+  film({ clientX:hold.x + rand(-6, 6), clientY:hold.y + rand(-6, 6) });
+}
 function tapPet(id, p, e){
   if(p.jump > 0) return;
   p.jump = 1; SFX[id](); SAVE.likes += 3;
@@ -960,7 +976,7 @@ else offlineCheck();
 persist(true);
 const startTab = QS.get('tab');
 open(TAB_IDS.includes(startTab) ? startTab : 'studio');
-if(SAVE.hint < 5){ const h = $('#hint'); h.textContent = L('👆 اكبس على بوبو ليصوّر!', '👆 Tap Bobo to film!', "👆 Çekmek için Bobo'ya dokun!"); h.hidden = false; posHint(); }
+if(SAVE.hint < 5){ const h = $('#hint'); h.textContent = L('👆 اكبس، أو خلّي إصبعك عالشاشة!', '👆 Tap, or keep your finger down!', '👆 Dokun ya da parmağını basılı tut!'); h.hidden = false; posHint(); }
 function posHint(){ const h = $('#hint'); if(h.hidden) return; const p = toScreen(BOBO.x, BOBO.y + 44); h.style.top = p.y + 'px'; }
 addEventListener('resize', posHint);
 requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
