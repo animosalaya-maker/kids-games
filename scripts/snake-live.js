@@ -16,6 +16,7 @@ const until = async (p, fn, ms = 15000, arg) => { const t0 = Date.now(); while(D
     const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(n + ' PAGEERR ' + e.message));
     p.on('console', m => { if(m.type() === 'error') errs.push(n + ' CONSOLE ' + m.text().slice(0, 200)); });
+    p.on('response', async r => { if(r.status() >= 400){ let body = ''; try{ body = (await r.text()).slice(0, 160); }catch(e){} log(n, 'HTTP', r.status(), r.url().replace(/apikey=[^&]+/, ''), r.request().postData() ? r.request().postData().replace(/"p_secret":"[^"]+"/, '').slice(0, 120) : '', body); } });
     p.on('request', r => { if(/api\/broadcast/.test(r.url()) && !/bobo-inbox/.test(r.postData() || '')) posts.push(n); });
     await p.goto(SITE + 'friends/'); await p.waitForTimeout(1500);
     const me = await p.evaluate(async nm => { const m = await Friends.me(); const r = await Friends.setName(nm); return { code:m.code, name:r.name }; }, name);
