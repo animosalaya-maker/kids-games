@@ -1,8 +1,8 @@
 /* «بلدة بوبو» (Bobo Town) — a 3D town role-play sandbox for kids. Our own town, our own blocky townsfolk.
    Walk into the hospital, school, police and fire stations, supermarket, café and airport; play in the park; pick a house
-   (paint it, lock it with a friends list, doorbell, furniture); spawn one vehicle (car, bus, ambulance, fire truck, police car,
-   bike, scooter, boat on the lake, small plane at the airport) and give friends a ride; roles with one friendly tool each,
-   a fixed list of titles over your head, a toy box, an avatar editor with 3 saved outfits, emotes, day/night, a minimap and a big map.
+   (20 houses in 5 styles: paint it, lock it with a friends list, doorbell, furniture); a downtown of glass-front shops, a plaza, a beach;
+   spawn one vehicle (16 kinds, pick its colour) and give friends a ride; roles with one friendly tool each, a fixed list of titles
+   over your head, a toy box, ready-made outfits, an avatar editor with 3 saved looks, emotes, day/night, a minimap and a big map.
    Online by default: public shards `bobo-town-pub-<n>` (about 10 kids each) + private friend rooms (`bobo-town-<room>`,
    ?host / ?join / ?room / ?invite). Only positions, poses, vehicles, roles, outfits and houses travel (everything received is
    validated and clamped); names come only from the server (BoboRT.who → Friends.names). No chat, no free text, no money.
@@ -56,7 +56,7 @@ const WEAK = !!(window.BoboGfx && BoboGfx.weak(renderer));
 const MAXDPR = (window.BoboGfx ? BoboGfx.dpr(1.5, renderer) : Math.min(window.devicePixelRatio || 1, 1.5));
 let quality = QS.get('q') != null ? clamp(+QS.get('q') | 0, 0, 2) : (WEAK ? 1 : 2);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(60, 1, .2, 600);
+const camera = new THREE.PerspectiveCamera(60, 1, .3, 600);
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8fb070, 1.2); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2dc, 1.8);
 sun.castShadow = true; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04;
@@ -90,7 +90,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(450, 24, 12), new THREE.Shad
   vertexShader:'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader:'uniform vec3 top; uniform vec3 hor; varying vec3 vp; void main(){ float h = max(vp.y, 0.0); vec3 c = mix(hor, top, pow(clamp(h * 1.6, 0.0, 1.0), 0.8)); gl_FragColor = vec4(c, 1.0);\n#include <colorspace_fragment>\n}' }));
 sky.renderOrder = -10; scene.add(sky);
-scene.fog = new THREE.Fog(DAY.fog.clone(), 90, 300);
+scene.fog = new THREE.Fog(DAY.fog.clone(), 110, 330);
 const starsG = new THREE.BufferGeometry(); { const a = []; let sd = 3; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); for(let i = 0; i < 260; i++){ const th = r() * Math.PI * 2, ph = Math.acos(.15 + r() * .85); a.push(Math.cos(th) * Math.sin(ph) * 400, Math.cos(ph) * 400, Math.sin(th) * Math.sin(ph) * 400); } starsG.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); }
 const stars = new THREE.Points(starsG, new THREE.PointsMaterial({ color:0xffffff, size:2, sizeAttenuation:false, fog:false, transparent:true, opacity:0 })); stars.visible = false; scene.add(stars);
 
@@ -106,7 +106,7 @@ const blobGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), blobMat = n
    Save (this phone)
    ====================================================================== */
 const SAVE_KEY = 'town_save' + (MP_LOCAL && /^[a-z]$/.test(QS.get('slot') || '') ? '_' + QS.get('slot') : ''), SAVE_V = 1, COIN_CAP = 30;
-function freshSave(){ return { v:SAVE_V, av:C.normAv(C.DEF_AV), slots:[null, null, null], rl:0, ti:0, run:1, night:0, hs:{ h:-1, c:0, lk:0, f:[], inv:[] }, coins:0, cd:{ d:'', n:0 }, vis:{ d:'', l:[] } }; }
+function freshSave(){ return { v:SAVE_V, map:2, av:C.normAv(C.DEF_AV), slots:[null, null, null], rl:0, ti:0, run:1, night:0, vc:-1, hs:{ h:-1, c:0, lk:0, f:[], inv:[] }, coins:0, cd:{ d:'', n:0 }, vis:{ d:'', l:[] } }; }
 function okFurnList(h, list){
   const H = TOWN.HOUSES[h]; if(!H || !Array.isArray(list)) return [];
   const out = [];
@@ -122,7 +122,10 @@ function loadSave(){
       s.slots = [0, 1, 2].map(i => Array.isArray(v.slots) && v.slots[i] ? C.normAv(v.slots[i]) : null);
       s.rl = clamp(s.rl | 0, 0, ROLES.length - 1); s.ti = clamp(s.ti | 0, 0, TITLES.length - 1); s.run = s.run ? 1 : 0; s.night = s.night ? 1 : 0;
       const hs = s.hs && typeof s.hs === 'object' ? s.hs : {}, h = (hs.h | 0) >= 0 && (hs.h | 0) < TOWN.HOUSES.length ? hs.h | 0 : -1;
-      s.hs = { h, c:clamp(hs.c | 0, 0, TOWN.PAINT.length - 1), lk:hs.lk ? 1 : 0, f:h >= 0 ? okFurnList(h, hs.f) : [], inv:[] };
+      // saves from the first, smaller town: the same house number, the furniture moved into the new house
+      const f0 = v.map === 2 ? hs.f : TOWN.oldFurn(h, hs.f);
+      s.hs = { h, c:clamp(hs.c | 0, 0, TOWN.PAINT.length - 1), lk:hs.lk ? 1 : 0, f:h >= 0 ? okFurnList(h, f0) : [], inv:[] };
+      s.map = 2; s.vc = typeof v.vc === 'number' && isFinite(v.vc) ? clamp(Math.floor(v.vc), -1, VH.VCOLS.length - 1) : -1;
       if(!s.cd || typeof s.cd !== 'object') s.cd = { d:'', n:0 };
       if(!s.vis || typeof s.vis !== 'object' || !Array.isArray(s.vis.l)) s.vis = { d:'', l:[] };
       s.coins = clamp(s.coins | 0, 0, 1e7);
@@ -158,11 +161,13 @@ function burst(x, y, z, n, colors, speed = 3, size = 1, grav = 6, up = 2, life =
   pMesh.instanceColor.needsUpdate = true;
 }
 function updateParts(dt){
-  for(let i = 0; i < PMAX; i++){ const p = parts[i]; if(p.life <= 0) continue; p.life -= dt;
+  let top = 0;
+  for(let i = 0; i < PMAX; i++){ const p = parts[i]; if(p.life <= 0) continue; p.life -= dt; top = i + 1;
     if(p.life <= 0){ pMesh.setMatrixAt(i, _m.makeScale(0, 0, 0)); continue; }
     p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.vx *= 1 - 1.2 * dt; p.vz *= 1 - 1.2 * dt;
     if(p.y < .05 && p.g > 0){ p.y = .05; p.vy = 0; }
     const s = p.s * Math.min(1, p.life / p.max * 2); pMesh.setMatrixAt(i, _m.compose(_v.set(p.x, p.y, p.z), _q.identity(), _s.set(s, s, s))); }
+  pMesh.count = top; pMesh.visible = top > 0;   // draw only the live part of the pool
   pMesh.instanceMatrix.needsUpdate = true;
 }
 const SPARK = [0xffd23f, 0xfff3a0, 0xffffff], WATER = [0xffffff, 0xbfe9ff, 0x7fd2ff], HEART = [0xff8fb1, 0xffc2d6, 0xffffff], BUBBLE = [0xdff6ff, 0xbfe9ff, 0xffffff], SMOKE = [0xffffff, 0xf2f2f2];
@@ -191,7 +196,7 @@ function stepFly(dt){
 /* ======================================================================
    Me: the character, state, flashlight
    ====================================================================== */
-const P = { x:0, y:0, z:9, vx:0, vz:0, vy:0, f:Math.PI, gr:true, jumpT:-9, coyote:0, stepT:0, emo:0, emoT:0, sit:null, slide:null, tool:0, toolT:0, item:0, rl:SAVE.rl, ti:SAVE.ti, ride:null, a:0, m:0, ballT:0 };
+const P = { x:TOWN.START.x, y:0, z:TOWN.START.z, vx:0, vz:0, vy:0, f:TOWN.START.f, gr:true, jumpT:-9, coyote:0, stepT:0, emo:0, emoT:0, sit:null, slide:null, tool:0, toolT:0, item:0, rl:SAVE.rl, ti:SAVE.ti, ride:null, a:0, m:0, ballT:0 };
 const WALK = 4.2, RUNSP = 7.4, JUMP = 8.2, GRAV = 24, RAD = .35, STEP = .36, HEAD = 1.8;
 let me = null, meKey = '', editing = false;
 const myBlob = new THREE.Mesh(blobGeo, blobMat); myBlob.renderOrder = 6; scene.add(myBlob);
@@ -200,7 +205,7 @@ function buildMe(){
   if(key === meKey && me) return;
   meKey = key;
   const pos = me ? me.position.clone() : null;
-  if(me) scene.remove(me);
+  if(me){ scene.remove(me); C.dispose(me); }
   me = C.build(SAVE.av, editing ? 0 : P.rl); me.traverse(o => { if(o.isMesh) o.castShadow = true; });
   if(pos) me.position.copy(pos);
   const it = P.item; me.userData.item = 0; C.setItem(me, it);
@@ -311,10 +316,12 @@ function hitsAny(x, z, y0, y1, r){
    Camera
    ====================================================================== */
 const cam = { yaw:0, pAdj:0, lookT:0, snap:true, x:0, y:2, z:0, tx:0, ty:1, tz:0, pitch:.38, dist:6.6 };
+let camOv = null;                                // test hook: a fixed camera for screenshots
 function updateCamera(dt){
+  if(camOv){ camera.position.set(camOv[0], camOv[1], camOv[2]); camera.lookAt(camOv[3], camOv[4], camOv[5]); return; }
   if(state === 'menu' || state === 'mp'){
     cam.yaw += dt * .06; const a = cam.yaw;
-    camera.position.set(Math.sin(a) * 46, 26, Math.cos(a) * 46); camera.lookAt(0, 2, 0); cam.snap = true; return;
+    const M0 = TOWN.MENU; camera.position.set(M0.x + Math.sin(a) * M0.r, M0.h, M0.z + Math.cos(a) * M0.r); camera.lookAt(M0.x, 2, M0.z); cam.snap = true; return;
   }
   let tx = P.x, ty = P.y + 1.3, tz = P.z, wantP = .38, wantD = 6.6;
   const inside = TOWN.whereAmI(P.x, P.z), indoor = inside && (inside.k === 'b' || inside.k === 'h') && P.y < 4;
@@ -383,9 +390,8 @@ function stepMe(dt){
   [nx, nz] = pushOut(nx, nz, P.y, RAD, HEAD, TOWN.near(nx, nz));
   // other people (NPCs and kids) gently push
   for(const o of NPCS){ const dx = nx - o.x, dz = nz - o.z, d = Math.hypot(dx, dz); if(d < .7 && d > 1e-4){ nx = o.x + dx / d * .7; nz = o.z + dz / d * .7; } }
-  // the lake: wade a little, no deeper
-  const lx = nx - TOWN.LAKE.x, lz = nz - TOWN.LAKE.z, ld = Math.hypot(lx, lz);
-  if(ld < TOWN.LAKE.wade){ nx = TOWN.LAKE.x + lx / ld * TOWN.LAKE.wade; nz = TOWN.LAKE.z + lz / ld * TOWN.LAKE.wade; }
+  // the sea: wade a little, no deeper
+  if(nz > TOWN.WADE) nz = TOWN.WADE;
   nx = clamp(nx, -TOWN.WORLD, TOWN.WORLD); nz = clamp(nz, -TOWN.WORLD, TOWN.WORLD);
   P.x = nx; P.z = nz;
   const vyIn = P.vy;
@@ -425,7 +431,7 @@ function rideTf(){
 }
 function leaveRide(){
   const t = rideTf(); P.ride = null;
-  if(t){ let x = t.x + Math.cos(t.h) * 1.8, z = t.z - Math.sin(t.h) * 1.8; [x, z] = pushOut(x, z, 0, RAD, HEAD, TOWN.near(x, z)); if(TOWN.isWater(x, z, -1)){ x = TOWN.LAKE.x - 26; z = TOWN.LAKE.z; } P.x = x; P.z = z; }
+  if(t){ let x = t.x + Math.cos(t.h) * 1.8, z = t.z - Math.sin(t.h) * 1.8; [x, z] = pushOut(x, z, 0, RAD, HEAD, TOWN.near(x, z)); if(TOWN.isWater(x, z, -1)) z = TOWN.SEA - 3; P.x = x; P.z = z; }
   P.y = groundAt(P.x, P.z, .5, RAD); P.vy = 0; P.gr = true; SFX.door(); mpDirty();
 }
 function freeSpotFor(v, preferSide){
@@ -435,9 +441,9 @@ function freeSpotFor(v, preferSide){
   return null;
 }
 function spawnPoint(k){
-  const V = VEH[k], L0 = TOWN.LAKE;
-  if(V.water){ const dx = P.x - L0.x, dz = P.z - L0.z, d = Math.hypot(dx, dz) || 1, r = L0.r - 4.5; return { x:L0.x + dx / d * r, z:L0.z + dz / d * r, h:Math.atan2(-dx, -dz), tpLake:d > L0.r + 30 }; }
-  if(V.air) return { x:-108, z:-93, h:Math.PI / 2, tp:true };
+  const V = VEH[k];
+  if(V.water){ const w = TOWN.waterSpot(P.x, P.z); return { x:w.x, z:w.z, h:w.h }; }
+  if(V.air){ const a = TOWN.AIRSTRIP; return { x:a.x, z:a.z, h:a.h, tp:true }; }
   const R0 = TOWN.nearestRoad(P.x, P.z);
   const ax = Math.abs(Math.sin(R0.h)) > .5;
   for(const o of [0, 6, -6, 12, -12, 18, -18]){
@@ -451,20 +457,21 @@ function vehBlocked(k, x, z, h){
   for(let i = 0; i <= n; i++){
     const o = -V.len / 2 + r + (V.len - 2 * r) * (n ? i / n : .5), px = x + Math.sin(h) * o, pz = z + Math.cos(h) * o;
     if(Math.abs(px) > TOWN.WORLD || Math.abs(pz) > TOWN.WORLD) return true;
-    if(V.water){ if(Math.hypot(px - TOWN.LAKE.x, pz - TOWN.LAKE.z) > TOWN.LAKE.r - r - .4) return true; continue; }
-    if(Math.hypot(px - TOWN.LAKE.x, pz - TOWN.LAKE.z) < TOWN.LAKE.r + .5) return true;
+    if(V.water){ if(!TOWN.isWater(px, pz, r + .6) || hitsAny(px, pz, .2, 2, r)) return true; continue; }
+    if(TOWN.isWater(px, pz, -.5)) return true;
     if(hitsAny(px, pz, .45, 2.2, r)) return true;
   }
   return false;
 }
-function spawnVehicle(k){
+function spawnVehicle(k, ci){
   k = clamp(k | 0, 0, VEH.length - 1);
+  ci = VEH[k].paint ? (ci != null ? clamp(ci | 0, -1, VH.VCOLS.length - 1) : SAVE.vc) : -1;
   if(P.ride) leaveRide();
   if(P.sit || P.emo || P.slide) standUp();
   removeVehicle(true);
   const sp = spawnPoint(k);
-  const mesh = VH.build(k); scene.add(mesh);
-  MV = { k, x:sp.x, y:0, z:sp.z, h:sp.h, v:0, air:0, alt:0, land:0, sir:0, mesh, roll:0 };
+  const mesh = VH.build(k, ci); scene.add(mesh);
+  MV = { k, ci, x:sp.x, y:0, z:sp.z, h:sp.h, v:0, air:0, alt:0, land:0, sir:0, mesh, roll:0 };
   if(VEH[k].water) MV.y = .05;
   P.drive = true; P.sit = null; P.emo = 0; P.vx = P.vz = 0;
   cam.yaw = MV.h + Math.PI; cam.snap = true;
@@ -473,7 +480,7 @@ function spawnVehicle(k){
 function removeVehicle(quiet){
   if(!MV) return;
   if(P.drive) exitVehicle(true);
-  scene.remove(MV.mesh); MV = null; if(!quiet) SFX.pop(); mpDirty();
+  scene.remove(MV.mesh); if(MV.mesh.userData.lights) MV.mesh.userData.lights.material.dispose(); MV = null; if(!quiet) SFX.pop(); mpDirty();
 }
 function exitVehicle(quiet){
   if(!MV || !P.drive) return;
@@ -481,7 +488,7 @@ function exitVehicle(quiet){
   P.drive = false; MV.v = 0; MV.sir = 0;
   const s = freeSpotFor(MV, 1) || [MV.x + 2, MV.z];
   P.x = s[0]; P.z = s[1]; P.y = groundAt(P.x, P.z, .5, RAD); P.vy = 0; P.gr = true;
-  if(TOWN.isWater(P.x, P.z, -2)){ const dx = P.x - TOWN.LAKE.x, dz = P.z - TOWN.LAKE.z, d = Math.hypot(dx, dz); P.x = TOWN.LAKE.x + dx / d * (TOWN.LAKE.wade + .5); P.z = TOWN.LAKE.z + dz / d * (TOWN.LAKE.wade + .5); }
+  if(TOWN.isWater(P.x, P.z, -2)){ P.z = TOWN.SEA - 3; [P.x, P.z] = pushOut(P.x, P.z, 0, RAD, HEAD, TOWN.near(P.x, P.z)); P.y = groundAt(P.x, P.z, .5, RAD); }
   if(!quiet) SFX.door(); mpDirty();
 }
 function enterMine(){ if(!MV) return; if(P.sit || P.emo) standUp(); P.drive = true; cam.yaw = MV.h + Math.PI; SFX.door(); mpDirty(); }
@@ -536,7 +543,7 @@ function stepVehicle(dt){
 }
 
 /* ======================================================================
-   Houses: state of all 8 (mine from SAVE, the others from presence), paint, lock, friends list, furniture
+   Houses: state of all 20 (mine from SAVE, the others from presence), paint, lock, friends list, furniture
    ====================================================================== */
 const HS = TOWN.HOUSES.map(H => ({ owner:null, c:H.defC, lk:0, f:[], inv:[], fkey:'', look:'' }));
 function myHouse(){ return SAVE.hs.h >= 0 ? TOWN.HOUSES[SAVE.hs.h] : null; }
@@ -558,8 +565,8 @@ function recomputeHouses(){
 }
 function applyHouse(i){
   const H = TOWN.HOUSES[i], S = HS[i];
-  H.wallMat.color.set(TOWN.PAINT[S.c] || TOWN.PAINT[H.defC]);
-  H.hinge.rotation.y = S.owner && S.lk ? 0 : (H.face === 'n' ? -Math.PI / 2 * .9 : Math.PI / 2 * .9);
+  const look = (S.c | 0) + '|' + (S.owner && S.lk ? 1 : 0);
+  if(look !== S.look){ S.look = look; TOWN.setHouseLook(H, TOWN.PAINT[S.c] || TOWN.PAINT[H.defC], !(S.owner && S.lk)); }
   const fk = JSON.stringify(S.f); if(fk !== S.fkey){ S.fkey = fk; TOWN.setFurniture(H, S.f); }
 }
 function canEnter(i){ const S = HS[i]; if(!S.owner || S.owner === 'me' || !S.lk) return true; return !!(MP.id && S.inv.includes(MP.id)); }
@@ -715,7 +722,8 @@ function doEmote(a){ if(MV && P.drive) return; if(P.ride) return; if(P.sit) stan
 const NPCS = [];
 {
   let sd = 11; const rnd = () => ((sd = (sd * 16807) % 2147483647) - 1) / 2147483646;
-  const plan = [[0, 1.1, 0], [1, 1.3, 2], [2, 1.2, 1], [3, 1.0, 7], [4, 1.2, 5], [5, 1.3, 0], [1, 1.2, 4], [2, 1.0, 6]];
+  const plan = [[0, 1.1, 0], [1, 1.3, 2], [2, 1.2, 1], [3, 1.0, 7], [4, 1.2, 5], [5, 1.3, 0], [1, 1.2, 4], [2, 1.0, 6],
+    [0, 1.2, 3], [0, 1.0, 0], [6, 1.2, 1], [7, 1.1, 0], [8, 1.0, 2], [4, 1.1, 0], [5, 1.0, 4], [0, 1.3, 6]];
   plan.forEach(([pi, sp, role], i) => {
     const path = TOWN.NPC_PATHS[pi], segs = []; let len = 0;
     for(let k = 0; k < path.length; k++){ const a = path[k], b = path[(k + 1) % path.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); segs.push({ a, b, l, s0:len }); len += l; }
@@ -735,7 +743,7 @@ function stepNpcs(dt){
     const wantF = stop ? Math.atan2(P.x - o.x, P.z - o.z) : Math.atan2(sg.b[0] - sg.a[0], sg.b[1] - sg.a[1]);
     o.f += angDiff(wantF, o.f) * Math.min(1, dt * 6);
     o.a = stop ? (o.thanks > 0 ? 6 : 3) : 1;
-    o.vis = Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < 70;
+    o.vis = Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < 60;
     o.ch.visible = o.vis && state !== 'menu' && state !== 'mp';
     if(o.ch.visible){ o.ch.position.set(o.x, 0, o.z); o.ch.rotation.y = o.f; C.pose(o.ch, { t:o.t, a:o.a, m:stop ? 0 : .35 }); }
   }
@@ -748,7 +756,7 @@ const hudEl = $('#hud'), labelsEl = $('#labels'), chipEl = $('#roomChip'), coinE
 const runBtn = $('#btnRun'), emoBtn = $('#btnEmo'), toolBtn = $('#btnTool'), itemBtn = $('#btnItem'), specBtn = $('#btnSpec'), emoWheel = $('#emoWheel');
 let state = 'menu', hudKey = '';
 function setPlayUI(on){
-  for(const el of [hudEl, joyEl, aBtn, runBtn, emoBtn, miniEl, chipEl, coinEl]) el.hidden = !on;
+  for(const el of [hudEl, joyEl, aBtn, runBtn, miniEl, chipEl, coinEl, $('#btnPause')]) el.hidden = !on;
   if(!on){ actBtn.hidden = toolBtn.hidden = itemBtn.hidden = specBtn.hidden = true; closeEmo(); }
   hudKey = ''; actKey = '';
 }
@@ -761,14 +769,13 @@ function hudFrame(dt){
   if(k === hudKey) return; hudKey = k;
   aBtn.textContent = driving ? '📯' : '⬆';
   runBtn.hidden = driving || !!P.ride; runBtn.classList.toggle('on', !!SAVE.run); runBtn.textContent = SAVE.run ? '🏃' : '🚶';
-  emoBtn.hidden = driving || !!P.ride;
+  emoBtn.disabled = driving || !!P.ride;
   toolBtn.hidden = driving || !!P.ride; toolBtn.textContent = R0.e; toolBtn.setAttribute('aria-label', tl(R0.tn));
   itemBtn.hidden = driving || !!P.ride || !it; if(it){ itemBtn.textContent = it.e; itemBtn.setAttribute('aria-label', tl(it.n)); }
   specBtn.hidden = !driving || !(V.siren || V.air); if(driving){ specBtn.textContent = V.siren ? '🚨' : MV.air ? '🛬' : '🛫'; specBtn.classList.toggle('on', !!(V.siren && MV.sir)); }
-  if(driving && (V.siren || V.air)) emoBtn.hidden = true;
   chipEl.textContent = modeText();
   coinEl.textContent = visitText();
-  $('#btnDay').textContent = SAVE.night ? '☀️' : '🌙';
+  $('#btnDay').firstChild.textContent = SAVE.night ? '☀️' : '🌙';
 }
 runBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); toggleRun(); });
 function toggleRun(){ SAVE.run = SAVE.run ? 0 : 1; persist(); SFX.tap(); hudKey = ''; }
@@ -801,7 +808,7 @@ function placeLabels(){
   const play = state === 'play' || state === 'card' || state === 'pause';
   const t = P.ti ? tl(TITLES[P.ti]) : '';
   if(myLbl.textContent !== t) myLbl.textContent = t;
-  project(myLbl, P.x, P.y + 2.35, P.z, play && !!t && !editing);
+  project(myLbl, P.x, P.y + 2.5, P.z, play && !!t && !editing);
   TOWN.HOUSES.forEach((H, i) => {
     const S = HS[i], el = houseLbls[i], d = Math.hypot(H.door.x - P.x, H.door.z - P.z);
     const on = play && d < 26;
@@ -811,7 +818,7 @@ function placeLabels(){
   placeRemoteLabels();
 }
 /* minimap: the pre-drawn town, around me (north up) */
-const MAPW = 512, mapImg = document.createElement('canvas'); mapImg.width = mapImg.height = MAPW; TOWN.drawMap(mapImg.getContext('2d'), MAPW);
+const MAPW = 1024, mapImg = document.createElement('canvas'); mapImg.width = mapImg.height = MAPW; TOWN.drawMap(mapImg.getContext('2d'), MAPW);
 const mctx = miniEl.getContext('2d');
 let miniT = 0;
 function drawDots(ctx, toPx, sz){
@@ -883,18 +890,19 @@ function showPause(){
 $('#btnPause').onclick = () => { SFX.tap(); showPause(); };
 
 /* ---------- 🏠 houses ---------- */
+const HOUSE_E = ['🏠', '🏡', '🏘️', '🏡', '🏠'];
 let houseTab = 'paint';
 function openHouse(tab){
   if(state !== 'play' && state !== 'card') return;
   const H = myHouse();
   if(!H){
     openCard('dim', `<h2>🏠 ${L('اختار بيتك', 'Pick your house', 'Evini seç')}</h2><p>${L('بيوت فاضية، اختار واحد وفوت فيه فوراً', 'Empty houses — pick one and move in right away', 'Boş evler — birini seç ve hemen taşın')}</p>
-      <div class="tiles" style="--cols:4">${TOWN.HOUSES.map((h, i) => { const S = HS[i], tk = S.owner && S.owner !== 'me'; return tile(`data-h="${i}"`, '🏠', tl(h.n), tk ? '👤 ' + esc(nameOf(RM.get(S.owner))) : '✨ ' + L('فاضي', 'Free', 'Boş'), false, tk); }).join('')}</div>`, true);
+      <div class="tiles" style="--cols:5">${TOWN.HOUSES.map((h, i) => { const S = HS[i], tk = S.owner && S.owner !== 'me'; return tile(`data-h="${i}"`, HOUSE_E[h.st], tl(h.n) + ' ' + N(i + 1), tk ? '👤 ' + esc(nameOf(RM.get(S.owner))) : '✨ ' + L('فاضي', 'Free', 'Boş'), false, tk); }).join('')}</div>`, true);
     card.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { const i = +b.dataset.h; if(HS[i].owner && HS[i].owner !== 'me'){ SFX.nope(); return; } closeCard(); moveIn(i); });
     return;
   }
   houseTab = tab || houseTab;
-  const TABS = [['paint', '🎨', L('اللون', 'Colour', 'Renk')], ['door', '🔒', L('الباب', 'Door', 'Kapı')], ['furn', '🛋️', L('أثاث', 'Furniture', 'Mobilya')], ['more', '🏠', L('البيت', 'House', 'Ev')]];
+  const TABS = [['paint', '✏️', L('اللون', 'Colour', 'Renk')], ['door', '🔒', L('الباب', 'Door', 'Kapı')], ['furn', '🛋️', L('أثاث', 'Furniture', 'Mobilya')], ['more', '🏠', L('البيت', 'House', 'Ev')]];
   let body = '';
   if(houseTab === 'paint') body = `<div class="row">${TOWN.PAINT.map((c, i) => `<button class="sw${SAVE.hs.c === i ? ' on' : ''}" data-c="${i}" style="--c:${c}" aria-label="${N(i + 1)}"></button>`).join('')}</div>`;
   else if(houseTab === 'door'){
@@ -909,7 +917,7 @@ function openHouse(tab){
       <div class="row"><button class="ghost-btn" id="bUndo">↩️ ${L('شيل آخر شي', 'Remove last', 'Sonuncuyu kaldır')}</button><button class="ghost-btn" id="bClear">🗑️ ${L('شيل الكل', 'Remove all', 'Hepsini kaldır')}</button></div>`;
   else body = `<div class="row"><button class="big-btn mint" id="bHome">🏃 ${L('روح عالبيت', 'Go home', 'Eve git')}</button></div>
       <div class="row"><button class="ghost-btn" id="bSwitch">🔄 ${L('بدّل البيت', 'Switch house', 'Ev değiştir')}</button><button class="ghost-btn" id="bLeave">🚪 ${L('اترك البيت', 'Leave house', 'Evden ayrıl')}</button></div>`;
-  openCard('dim', `<h2>🏠 ${tl(H.n)}</h2><div class="tabs">${TABS.map(([k, e, n]) => `<button class="tab${houseTab === k ? ' on' : ''}" data-t="${k}">${e} ${n}</button>`).join('')}</div><div class="ed-body">${body}</div>`, true);
+  openCard('dim', `<h2>${HOUSE_E[H.st]} ${tl(H.n)} ${N(H.i + 1)}</h2><div class="tabs">${TABS.map(([k, e, n]) => `<button class="tab${houseTab === k ? ' on' : ''}" data-t="${k}">${e} ${n}</button>`).join('')}</div><div class="ed-body">${body}</div>`, true);
   card.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { SFX.tap(); openHouse(b.dataset.t); });
   card.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { SAVE.hs.c = +b.dataset.c; houseChanged(); SFX.pop(); openHouse('paint'); });
   const bl = $('#bLock'); if(bl) bl.onclick = () => { SAVE.hs.lk = SAVE.hs.lk ? 0 : 1; SFX.lock(); houseChanged(); openHouse('door'); };
@@ -924,10 +932,15 @@ function openHouse(tab){
 $('#btnHouse').onclick = () => { SFX.tap(); openHouse(); };
 
 /* ---------- 🚗 vehicles ---------- */
+const VORDER = [0, 9, 10, 11, 12, 13, 14, 1, 15, 5, 6, 2, 3, 4, 7, 8];
 function openVehicles(){
-  openCard('dim', `<h2>🚗 ${L('اختار مركبة', 'Pick a vehicle', 'Bir araç seç')}</h2><p>${L('بتطلع جنبك عالطريق. القارب عالبحيرة والطيّارة بالمطار', 'It appears next to you on the road. The boat is on the lake, the plane at the airport', 'Yanında yolda çıkar. Tekne gölde, uçak havalimanında')}</p>
-    <div class="tiles" style="--cols:5">${VEH.map((V, k) => tile(`data-v="${k}"`, V.e, tl(V.n), N(V.seats.length) + ' 🪑', MV && MV.k === k)).join('')}</div>
+  const vc = SAVE.vc, cOf = V => V.paint ? VH.VCOLS[vc >= 0 ? vc : V.dc] : null;
+  openCard('dim', `<h2>🚗 ${L('اختار مركبة', 'Pick a vehicle', 'Bir araç seç')}</h2>
+    <div class="row vcols"><span>✏️</span><button class="sw auto${vc < 0 ? ' on' : ''}" data-vc="-1" aria-label="${L('لونها الأصلي', 'Its own colour', 'Kendi rengi')}">✨</button>${VH.VCOLS.map((c, i) => `<button class="sw${vc === i ? ' on' : ''}" data-vc="${i}" style="--c:${c}" aria-label="${N(i + 1)}"></button>`).join('')}</div>
+    <div class="tiles vgrid" style="--cols:6">${VORDER.map(k => { const V = VEH[k], c = cOf(V); return tile(`data-v="${k}"${c ? ` style="--vc:${c}"` : ''}`, V.e, tl(V.n), N(V.seats.length) + ' 🪑' + (V.water ? ' 🌊' : V.air ? ' ☁️' : ''), MV && MV.k === k); }).join('')}</div>
+    <p class="note">${L('بتطلع جنبك عالطريق. القارب بالبحر والطيّارة بالمطار', 'It appears next to you on the road. The boat is at the sea, the plane at the airport', 'Yanında yolda çıkar. Tekne denizde, uçak havalimanında')}</p>
     ${MV ? `<div class="row"><button class="ghost-btn" id="bRm">🗑️ ${L('شيل مركبتي', 'Remove my vehicle', 'Aracımı kaldır')}</button></div>` : ''}`, true);
+  card.querySelectorAll('[data-vc]').forEach(b => b.onclick = () => { SAVE.vc = +b.dataset.vc; persist(); SFX.tap(); if(MV && VEH[MV.k].paint && !MV.air){ const k = MV.k, drive = P.drive, keep = { x:MV.x, z:MV.z, h:MV.h }; scene.remove(MV.mesh); MV.mesh = VH.build(k, SAVE.vc); MV.ci = SAVE.vc; scene.add(MV.mesh); MV.mesh.position.set(keep.x, MV.y, keep.z); MV.mesh.rotation.set(0, keep.h, 0); P.drive = drive; mpDirty(); } openVehicles(); });
   card.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { closeCard(); spawnVehicle(+b.dataset.v); });
   const r = $('#bRm'); if(r) r.onclick = () => { removeVehicle(); closeCard(); };
 }
@@ -961,10 +974,13 @@ $('#btnRoles').onclick = () => { SFX.tap(); openRoles(); };
 /* ---------- 👕 avatar editor (with 3 saved outfits) ---------- */
 const NM = {
   h:[['بلا', 'None', 'Yok'], ['قصير', 'Short', 'Kısa'], ['شوك', 'Spiky', 'Dikenli'], ['بوب', 'Bob', 'Kâkül'], ['طويل', 'Long', 'Uzun'], ['ذيل حصان', 'Ponytail', 'At kuyruğu'], ['كيرلي', 'Curly', 'Kıvırcık'], ['كعكة', 'Bun', 'Topuz'], ['حجاب', 'Headscarf', 'Başörtüsü']],
-  s:[['تي شيرت', 'T-shirt', 'Tişört'], ['كم طويل', 'Long sleeve', 'Uzun kollu'], ['هودي', 'Hoodie', 'Kapüşonlu'], ['جاكيت', 'Jacket', 'Ceket'], ['فستان طويل', 'Long dress', 'Uzun elbise'], ['كنزة', 'Sweater', 'Kazak']],
-  p:[['بنطلون', 'Trousers', 'Pantolon'], ['شورت للركبة', 'Knee shorts', 'Diz şortu'], ['تنورة طويلة', 'Long skirt', 'Uzun etek'], ['أفرهول', 'Overalls', 'Tulum']],
-  t:[['بلا', 'None', 'Yok'], ['كاب', 'Cap', 'Şapka'], ['طاقية', 'Beanie', 'Bere'], ['قبعة شمس', 'Sun hat', 'Güneş şapkası'], ['فيونكة', 'Bow', 'Fiyonk'], ['وردة', 'Flower', 'Çiçek'], ['تاج', 'Crown', 'Taç'], ['طوق', 'Headband', 'Taç bandı']],
-  a:[['بلا', 'None', 'Yok'], ['نضّارة', 'Glasses', 'Gözlük'], ['نضّارة شمس', 'Sunglasses', 'Güneş gözlüğü'], ['شنطة ضهر', 'Backpack', 'Sırt çantası'], ['لفحة', 'Scarf', 'Atkı'], ['بابيون', 'Bow tie', 'Papyon'], ['كاب طويل', 'Cape', 'Pelerin']],
+  s:[['تي شيرت', 'T-shirt', 'Tişört'], ['كم طويل', 'Long sleeve', 'Uzun kollu'], ['هودي', 'Hoodie', 'Kapüşonlu'], ['جاكيت', 'Jacket', 'Ceket'], ['فستان طويل', 'Long dress', 'Uzun elbise'], ['كنزة', 'Sweater', 'Kazak'],
+    ['قميص رياضة', 'Jersey', 'Forma'], ['معطف', 'Long coat', 'Palto'], ['بدلة', 'Suit', 'Tulum giysi'], ['صدرية', 'Vest', 'Yelek'], ['جاكيت طبّاخ', 'Chef coat', 'Aşçı ceketi']],
+  p:[['بنطلون', 'Trousers', 'Pantolon'], ['شورت للركبة', 'Knee shorts', 'Diz şortu'], ['تنورة طويلة', 'Long skirt', 'Uzun etek'], ['أفرهول', 'Overalls', 'Tulum'], ['بنطلون رياضة', 'Joggers', 'Eşofman'], ['جزمة طويلة', 'Boots', 'Çizme']],
+  t:[['بلا', 'None', 'Yok'], ['كاب', 'Cap', 'Şapka'], ['طاقية', 'Beanie', 'Bere'], ['قبعة شمس', 'Sun hat', 'Güneş şapkası'], ['فيونكة', 'Bow', 'Fiyonk'], ['وردة', 'Flower', 'Çiçek'], ['تاج', 'Crown', 'Taç'], ['طوق', 'Headband', 'Taç bandı'],
+    ['قبعة كاوبوي', 'Cowboy hat', 'Kovboy şapkası'], ['خوذة فضاء', 'Space helmet', 'Uzay kaskı'], ['قبعة طبّاخ', 'Chef hat', 'Aşçı şapkası'], ['كبّوت', 'Hood', 'Kapüşon'], ['سمّاعات', 'Headphones', 'Kulaklık'], ['بيريه', 'Beret', 'Bere (Fransız)'], ['فيزور', 'Visor', 'Siperlik']],
+  a:[['بلا', 'None', 'Yok'], ['نضّارة', 'Glasses', 'Gözlük'], ['نضّارة شمس', 'Sunglasses', 'Güneş gözlüğü'], ['شنطة ضهر', 'Backpack', 'Sırt çantası'], ['لفحة', 'Scarf', 'Atkı'], ['بابيون', 'Bow tie', 'Papyon'], ['كاب طويل', 'Cape', 'Pelerin'],
+    ['كرافيت', 'Tie', 'Kravat'], ['شنطة كتف', 'Shoulder bag', 'Omuz çantası'], ['شنطة هوا', 'Air pack', 'Hava çantası'], ['مريول', 'Apron', 'Önlük'], ['ميدالية', 'Medal', 'Madalya']],
   f:['🙂', '😊', '😃', '😐', '😄', '😮']
 };
 let avTab = 'b';
@@ -974,7 +990,7 @@ function openAvatar(tab){
   if(!editing){ if(MV && P.drive) exitVehicle(true); if(P.ride) leaveRide(); standUp(); beginEdit(); }
   avTab = tab || avTab;
   const A = SAVE.av;
-  const TABS = [['b', '🎨', L('اللون', 'Colour', 'Renk')], ['f', '🙂', L('الوجه', 'Face', 'Yüz')], ['h', '💇', L('الشعر', 'Hair', 'Saç')], ['s', '👕', L('البلوزة', 'Top', 'Üst')], ['p', '👖', L('تحت', 'Bottom', 'Alt')], ['t', '🧢', L('قبعة', 'Hat', 'Şapka')], ['a', '🎒', L('إكسسوار', 'Extras', 'Aksesuar')], ['slots', '💾', L('محفوظ', 'Saved', 'Kayıtlı')]];
+  const TABS = [['b', '✏️', L('اللون', 'Colour', 'Renk')], ['f', '🙂', L('الوجه', 'Face', 'Yüz')], ['h', '💇', L('الشعر', 'Hair', 'Saç')], ['s', '👕', L('البلوزة', 'Top', 'Üst')], ['p', '👖', L('تحت', 'Bottom', 'Alt')], ['t', '🧢', L('قبعة', 'Hat', 'Şapka')], ['a', '🎒', L('إكسسوار', 'Extras', 'Aksesuar')], ['slots', '💾', L('محفوظ', 'Saved', 'Kayıtlı')]];
   const sws = (field, pal) => `<div class="row">${pal.map((c, i) => `<button class="sw${A[field] === i ? ' on' : ''}" data-k="${field}" data-v="${i}" style="--c:${c}" aria-label="${N(i + 1)}"></button>`).join('')}</div>`;
   const chips = (field, names) => `<div class="chips">${names.map((n, i) => `<button class="chip${A[field] === i ? ' on' : ''}" data-k="${field}" data-v="${i}">${tl(n)}</button>`).join('')}</div>`;
   let body = '';
@@ -984,7 +1000,7 @@ function openAvatar(tab){
   else if(avTab === 's') body = chips('s', NM.s) + sws('c1', C.COLS);
   else if(avTab === 'p') body = chips('p', NM.p) + sws('c2', C.COLS);
   else if(avTab === 't') body = chips('t', NM.t) + sws('c3', C.COLS);
-  else if(avTab === 'a') body = chips('a', NM.a) + (C.ACC[A.a] === 'scarf' ? sws('sc', C.COLS) : (C.ACC[A.a] === 'backpack' || C.ACC[A.a] === 'cape') ? sws('c3', C.COLS) : '');
+  else if(avTab === 'a') body = chips('a', NM.a) + (C.ACC[A.a] === 'scarf' ? sws('sc', C.COLS) : ['backpack', 'cape', 'satchel', 'apron'].includes(C.ACC[A.a]) ? sws('c3', C.COLS) : '');
   else body = `<div class="tiles" style="--cols:3">${[0, 1, 2].map(i => { const s = SAVE.slots[i]; return `<div class="tile" style="gap:6px"><i style="color:${s ? C.COLS[s.c1] : '#ccc'}">${s ? '👕' : '➕'}</i><b>${L('لبسة', 'Outfit', 'Kıyafet')} ${N(i + 1)}</b>
       <div class="row"><button class="chip" data-save="${i}">💾 ${L('احفظ', 'Save', 'Kaydet')}</button>${s ? `<button class="chip on" data-wear="${i}">✨ ${L('البس', 'Wear', 'Giy')}</button>` : ''}</div></div>`; }).join('')}</div>`;
   openCard('side', `<h2>👕 ${L('شخصيتي', 'My look', 'Görünüşüm')}</h2><div class="tabs">${TABS.map(([k, e, n]) => `<button class="tab${avTab === k ? ' on' : ''}" data-t="${k}">${e} ${n}</button>`).join('')}</div><div class="ed-body">${body}</div>
@@ -996,6 +1012,18 @@ function openAvatar(tab){
   $('#bDone').onclick = () => { SFX.tap(); closeCard(); };
 }
 $('#btnAv').onclick = () => { SFX.tap(); openAvatar(); };
+
+/* ---------- 👗 ready-made outfits (whole looks; skin, face and hair stay) ---------- */
+function openOutfits(){
+  if(!editing){ if(MV && P.drive) exitVehicle(true); if(P.ride) leaveRide(); standUp(); beginEdit(); }
+  const cur = C.outfitOf(SAVE.av);
+  openCard('side', `<h2>👗 ${L('لبسات جاهزة', 'Outfits', 'Hazır kıyafetler')}</h2><div class="ed-body"><div class="tiles outfits" style="--cols:4">${C.OUTFITS.map((O, i) => tile(`data-o="${i}" style="--oc:${C.COLS[O.o.c1]};--oc2:${C.COLS[O.o.c2]}"`, O.e, tl(O.n), null, cur === i)).join('')}</div></div>
+    <div class="row"><button class="ghost-btn" id="bMore">✏️ ${L('غيّر التفاصيل', 'Change details', 'Ayrıntıları değiştir')}</button><button class="big-btn mint" id="bDone">✅ ${L('خلصت', 'Done', 'Tamam')}</button></div>`);
+  card.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { SAVE.av = C.wearOutfit(SAVE.av, +b.dataset.o); meKey = ''; buildMe(); SFX.pop(); const sc = card.querySelector('.ed-body').scrollTop; openOutfits(); const e2 = card.querySelector('.ed-body'); if(e2) e2.scrollTop = sc; });
+  $('#bMore').onclick = () => { SFX.tap(); openAvatar('s'); };
+  $('#bDone').onclick = () => { SFX.tap(); closeCard(); };
+}
+$('#btnOutfit').onclick = () => { SFX.tap(); openOutfits(); };
 
 /* ---------- 🗺️ the big map (teleport to a place) ---------- */
 function goTo(p){
@@ -1019,7 +1047,7 @@ function openMap(){
 }
 $('#btnMap').onclick = () => { SFX.tap(); openMap(); };
 $('#btnDay').onclick = () => { SAVE.night = SAVE.night ? 0 : 1; persist(); SFX.tap(); hudKey = ''; };
-['btnHouse', 'btnVeh', 'btnToys', 'btnRoles', 'btnAv', 'btnMap', 'btnDay', 'btnPause'].forEach(id => $('#' + id).addEventListener('pointerdown', e => e.stopPropagation()));
+['btnHouse', 'btnVeh', 'btnToys', 'btnRoles', 'btnAv', 'btnOutfit', 'btnMap', 'btnDay', 'btnPause'].forEach(id => $('#' + id).addEventListener('pointerdown', e => e.stopPropagation()));
 
 /* ---------- visiting places (a few Bobo Land coins, capped per day) ---------- */
 const VNAME = id => { const p = TOWN.PLACES.find(q => q.id === id); return p ? p.e + ' ' + tl(p.n) : id; };
@@ -1028,13 +1056,13 @@ let visT = 0;
 function checkVisit(dt){
   visT -= dt; if(visT > 0 || state !== 'play') return; visT = .5;
   const w = TOWN.whereAmI(P.x, P.z); if(!w) return;
-  const id = w.k === 'b' ? w.b.id : w.k === 'park' ? 'park' : null; if(!id) return;
+  const id = w.k === 'b' ? w.b.id : w.k === 'park' ? 'park' : null; if(!id || !TOWN.VISIT.includes(id)) return;
   if(SAVE.vis.d !== today()) SAVE.vis = { d:today(), l:[] };
   if(SAVE.vis.l.includes(id)) return;
   SAVE.vis.l.push(id);
   let c = worldCoins(2, L('لبلدة بوبو', 'for Bobo Town', 'Bobo Kasabası için'));
   let msg = VNAME(id) + ' ✓';
-  if(SAVE.vis.l.length >= TOWN.VISIT.length){ c += worldCoins(8, L('لبلدة بوبو', 'for Bobo Town', 'Bobo Kasabası için')); msg = '🎉 ' + L('زرت كل البلدة!', 'You visited the whole town!', 'Bütün kasabayı gezdin!'); SFX.sparkle(); burst(P.x, 2, P.z, 30, SPARK, 4, 1.2, 5, 4, 1.3); }
+  if(SAVE.vis.l.length >= TOWN.VISIT.length){ c += worldCoins(8, L('لبلدة بوبو', 'for Bobo Town', 'Bobo Kasabası için')); msg = '✨ ' + L('زرت كل البلدة!', 'You visited the whole town!', 'Bütün kasabayı gezdin!'); SFX.sparkle(); burst(P.x, 2, P.z, 30, SPARK, 4, 1.2, 5, 4, 1.3); }
   else SFX.ding();
   if(c) msg += ' +' + N(c) + ' 🪙';
   popText(msg); persist(); hudKey = '';
@@ -1345,7 +1373,7 @@ function mpMsg(ev, p){
 }
 /* my position: ~10×/s while moving, at once when something changes, a keep-alive every ~3 s; 'away' = on the title screen */
 const POS_HZ = 10;
-function mySig(){ return [myAnim(), P.rl, P.ti, P.item, MV ? MV.k : -1, MV ? (P.drive ? 1 : 0) + ':' + MV.sir + ':' + MV.air : '', P.ride ? P.ride.id + ':' + P.ride.st : ''].join('|'); }
+function mySig(){ return [myAnim(), P.rl, P.ti, P.item, MV ? MV.k + ':' + MV.ci : -1, MV ? (P.drive ? 1 : 0) + ':' + MV.sir + ':' + MV.air : '', P.ride ? P.ride.id + ':' + P.ride.st : ''].join('|'); }
 function mpFrame(dt){
   if(!mpActive()) return;
   MP.fcT = (MP.fcT || 0) - dt;
@@ -1369,7 +1397,7 @@ function mpFrame(dt){
   if(!due) return;
   MP.sig = sig; MP.away = false; MP.sentAt = now; MP.lx = P.x; MP.lz = P.z; MP.ly = P.y; MP.lvx = vx; MP.lvz = vz;
   const m = { x:r2(P.x), y:r2(P.y), z:r2(P.z), f:r2(P.f), a:myAnim(), m:r2(clamp(Math.hypot(P.vx, P.vz) / RUNSP, 0, 1)), rl:P.rl, ti:P.ti, it:P.item, vk:MV ? MV.k : -1 };
-  if(MV) Object.assign(m, { vx:r2(MV.x), vy:r2(MV.y), vz:r2(MV.z), vh:r2(MV.h), vd:P.drive ? 1 : 0, vs:MV.sir ? 1 : 0, va:MV.air ? 1 : 0 });
+  if(MV) Object.assign(m, { vc:MV.ci, vx:r2(MV.x), vy:r2(MV.y), vz:r2(MV.z), vh:r2(MV.h), vd:P.drive ? 1 : 0, vs:MV.sir ? 1 : 0, va:MV.air ? 1 : 0 });
   if(P.ride){ m.rd = P.ride.id; m.st = P.ride.st; }
   mpSend('pos', m);
 }
@@ -1378,7 +1406,7 @@ function coStop(){ MP.tok++; mpClose(); MP.pub = false; MP.joining = 0; clearTim
 /* ---------- the other kids ---------- */
 const RM = new Map();
 function labelEl(){ const d = document.createElement('div'); d.className = 'nm'; d.hidden = true; d.dir = 'auto'; const s = document.createElement('span'), t = document.createElement('small'); d.appendChild(s); d.appendChild(t); labelsEl.appendChild(d); return d; }
-function dropRemote(id){ const a = RM.get(id); if(!a) return; if(a.ch) scene.remove(a.ch); if(a.vmesh) scene.remove(a.vmesh); if(a.blob) scene.remove(a.blob); a.lbl.remove(); RM.delete(id); }
+function dropRemote(id){ const a = RM.get(id); if(!a) return; if(a.ch){ scene.remove(a.ch); C.dispose(a.ch); } if(a.vmesh) scene.remove(a.vmesh); if(a.blob) scene.remove(a.blob); a.lbl.remove(); RM.delete(id); }
 /* the name over a head: only the server's name for the kid's friend code; otherwise «neighbour <number>» */
 function nameOf(a){
   if(!a) return L('جار', 'Neighbour', 'Komşu');
@@ -1392,7 +1420,7 @@ function remoteSync(list){
     if(p.id === MP.id) continue;
     here.add(p.id);
     let a = RM.get(p.id);
-    if(!a){ a = { id:p.id, buf:[], seen:false, away:false, t:Math.random() * 5, x:0, y:0, z:0, f:0, m:0, a:0, rl:0, ti:0, it:0, c:0, vis:false, d:999, ch:null, chKey:'', lbl:labelEl(), vk:-1, veh:null, vmesh:null, drv:0, sir:0, rd:'', st:0, toolT:0, ballT:0 }; RM.set(p.id, a); }
+    if(!a){ a = { id:p.id, buf:[], seen:false, away:false, t:Math.random() * 5, x:0, y:0, z:0, f:0, m:0, a:0, rl:0, ti:0, it:0, c:0, vis:false, d:999, ch:null, chKey:'', lbl:labelEl(), vk:-1, vc:-1, veh:null, vmesh:null, drv:0, sir:0, rd:'', st:0, toolT:0, ballT:0 }; RM.set(p.id, a); }
     a.c = intIn(p.c, 0, 99);
     a.av = C.normAv(p.av);
   }
@@ -1404,14 +1432,14 @@ function onPos(p){
   if(p.away){ a.away = true; a.buf.length = 0; return; }
   const now = performance.now();
   const W = TOWN.WORLD + 8;
-  const vk = intIn(p.vk, -1, VEH.length - 1, -1);
+  const vk = intIn(p.vk, -1, VEH.length - 1, -1), vc = vk >= 0 && VEH[vk].paint ? intIn(p.vc, -1, VH.VCOLS.length - 1, -1) : -1;
   const e = { t:now, x:numIn(p.x, -W, W), y:numIn(p.y, -2, 60), z:numIn(p.z, -W, W), f:numIn(p.f, -1e3, 1e3), m:numIn(p.m, 0, 1) };
   if(vk >= 0){ e.vx = numIn(p.vx, -W, W); e.vy = numIn(p.vy, -1, 60); e.vz = numIn(p.vz, -W, W); e.vh = numIn(p.vh, -1e3, 1e3); }
   a.buf.push(e); if(a.buf.length > 12) a.buf.shift();
   if(!a.seen || a.away){ Object.assign(a, { x:e.x, y:e.y, z:e.z, f:e.f }); if(vk >= 0) a.veh = { k:vk, x:e.vx, y:e.vy, z:e.vz, h:e.vh, air:0 }; }
   a.seen = true; a.away = false;
   a.a = intIn(p.a, 0, 11); a.rl = intIn(p.rl, 0, ROLES.length - 1); a.ti = intIn(p.ti, 0, TITLES.length - 1); a.it = intIn(p.it, 0, ITEMS.length - 1);
-  if(vk !== a.vk){ if(a.vmesh){ scene.remove(a.vmesh); a.vmesh = null; } a.vk = vk; a.veh = vk >= 0 ? { k:vk, x:e.vx, y:e.vy, z:e.vz, h:e.vh, air:0 } : null; }
+  if(vk !== a.vk || vc !== a.vc){ if(a.vmesh){ scene.remove(a.vmesh); if(a.vmesh.userData.lights) a.vmesh.userData.lights.material.dispose(); a.vmesh = null; } a.vk = vk; a.vc = vc; a.veh = vk >= 0 ? { k:vk, x:e.vx, y:e.vy, z:e.vz, h:e.vh, air:0 } : null; }
   a.drv = p.vd === 1 ? 1 : 0; a.sir = p.vs === 1 ? 1 : 0; if(a.veh) a.veh.air = p.va === 1 ? 1 : 0;
   const rd = okId(p.rd) && (p.rd === MP.id || RM.has(p.rd)) ? p.rd : '';
   a.rd = rd; a.st = rd ? intIn(p.st, 1, 12, 1) : 0;
@@ -1452,10 +1480,10 @@ function stepRemotes(dt){
     a.named = named.has(a);
     const show = full.has(a); a.drawn = show;
     const key = JSON.stringify(a.av) + '|' + a.rl;
-    if(show && (!a.ch || a.chKey !== key)){ if(a.ch) scene.remove(a.ch); a.ch = C.build(a.av, a.rl); a.chKey = key; scene.add(a.ch); a.blob = a.blob || new THREE.Mesh(blobGeo, blobMat); a.blob.renderOrder = 6; scene.add(a.blob); }
+    if(show && (!a.ch || a.chKey !== key)){ if(a.ch){ scene.remove(a.ch); C.dispose(a.ch); } a.ch = C.build(a.av, a.rl); a.chKey = key; scene.add(a.ch); a.blob = a.blob || new THREE.Mesh(blobGeo, blobMat); a.blob.renderOrder = 6; scene.add(a.blob); }
     // vehicle
     const vShow = a.vis && a.veh && a.d < SEE_DIST + 20;
-    if(vShow && !a.vmesh){ a.vmesh = VH.build(a.veh.k); a.vmesh.userData.body.castShadow = false; scene.add(a.vmesh); }
+    if(vShow && !a.vmesh){ a.vmesh = VH.build(a.veh.k, a.vc); a.vmesh.userData.body.castShadow = false; scene.add(a.vmesh); }
     if(a.vmesh){ a.vmesh.visible = !!vShow; if(vShow){ a.vmesh.position.set(a.veh.x, a.veh.y, a.veh.z); a.vmesh.rotation.set(0, a.veh.h, 0); VH.setLights(a.vmesh, a.sir, nightK > .5, a.t); if(a.vmesh.userData.prop) a.vmesh.userData.prop.rotation.z += dt * 12; } }
     if(!a.ch) continue;
     a.ch.visible = show; if(a.blob) a.blob.visible = show && !a.rd && !a.drv && a.y < .6;
@@ -1473,7 +1501,7 @@ function placeRemoteLabels(){
   for(const a of RM.values()){
     const on = play && a.drawn && a.named;
     if(on){ const n = nameOf(a), t = a.ti ? tl(TITLES[a.ti]) : ''; if(a.lbl.firstChild.textContent !== n) a.lbl.firstChild.textContent = n; if(a.lbl.lastChild.textContent !== t) a.lbl.lastChild.textContent = t; }
-    project(a.lbl, a.x, a.y + 2.35, a.z, on);
+    project(a.lbl, a.x, a.y + 2.5, a.z, on);
   }
 }
 function kidsHere(){ return 1 + [...RM.values()].filter(a => a.seen && !a.away).length; }
@@ -1608,28 +1636,31 @@ document.addEventListener('visibilitychange', () => { if(document.hidden){ persi
 window.__town = {
   get state(){ return state; }, get mpScreen(){ return MP.screen; },
   get P(){ return { x:r2(P.x), y:r2(P.y), z:r2(P.z), f:r2(P.f), gr:P.gr, a:myAnim(), sit:P.sit ? P.sit.k : null, rl:P.rl, ti:P.ti, item:P.item, drive:!!(MV && P.drive), ride:P.ride ? Object.assign({}, P.ride) : null, emo:P.emo }; },
-  get veh(){ return MV ? { k:MV.k, id:VEH[MV.k].id, x:r2(MV.x), y:r2(MV.y), z:r2(MV.z), h:r2(MV.h), v:r2(MV.v), air:MV.air, alt:r2(MV.alt || 0), sir:MV.sir } : null; },
+  get veh(){ return MV ? { k:MV.k, ci:MV.ci, id:VEH[MV.k].id, x:r2(MV.x), y:r2(MV.y), z:r2(MV.z), h:r2(MV.h), v:r2(MV.v), air:MV.air, alt:r2(MV.alt || 0), sir:MV.sir } : null; },
   get act(){ const a = computeAct(); return a ? a.e + ' ' + a.t : null; },
   get houses(){ return HS.map((S, i) => ({ i, owner:S.owner, c:S.c, lk:S.lk, f:S.f.length, inv:S.inv.slice(), door:TOWN.HOUSES[i].door, solid:TOWN.HOUSES[i].doorSolid })); },
   get save(){ return JSON.parse(JSON.stringify(SAVE)); }, get quality(){ return quality; }, get fps(){ return lastFps; }, get night(){ return nightK; },
   get where(){ const w = TOWN.whereAmI(P.x, P.z); return w ? (w.k === 'b' ? w.b.id : w.k === 'h' ? 'house' + w.h.i : w.k) : null; },
-  get places(){ return TOWN.PLACES.map(p => ({ id:p.id, x:p.x, z:p.z })); }, get buildings(){ return TOWN.BUILD.map(b => ({ id:b.id, x0:b.x0, x1:b.x1, z0:b.z0, z1:b.z1, door:b.door, tp:b.tp, roof:b.roof.visible })); },
+  get places(){ return TOWN.PLACES.map(p => ({ id:p.id, x:p.x, z:p.z })); }, get buildings(){ return TOWN.BUILD.map(b => ({ id:b.id, x0:b.x0, x1:b.x1, z0:b.z0, z1:b.z1, door:b.door, tp:b.tp, roof:b.hid !== TOWN.hidden() })); },
   get spots(){ return TOWN.SPOTS.map(s => ({ k:s.k, x:s.x, y:s.y, z:s.z })); }, get npcs(){ return NPCS.map(o => ({ x:r2(o.x), z:r2(o.z), vis:o.ch.visible })); },
-  get roofHidden(){ return TOWN.BUILD.filter(b => !b.roof.visible).map(b => b.id).concat(TOWN.HOUSES.filter(h => !h.roof.visible).map(h => 'house' + h.i)); },
+  get roofHidden(){ const h = TOWN.hidden(); return TOWN.BUILD.filter(b => b.hid === h).map(b => b.id).concat(TOWN.HOUSES.filter(H => H.hid === h).map(H => 'house' + H.i)); },
+  get houseDefs(){ return TOWN.HOUSES.map(H => ({ i:H.i, st:H.st, door:H.door, inPt:H.inPt, ix0:H.ix0, ix1:H.ix1, iz0:H.iz0, iz1:H.iz1 })); }, get stats(){ return TOWN.stats(); },
+  outfit(i){ SAVE.av = C.wearOutfit(SAVE.av, i); meKey = ''; buildMe(); persist(); mpTrack(); }, get outfitNow(){ return C.outfitOf(SAVE.av); }, openOutfits(){ openOutfits(); }, vcol(c){ SAVE.vc = c; persist(); },
   play(){ startTown(); }, menu(){ showTitle(); }, pause(){ showPause(); }, close(){ closeCard(); },
   tp(x, z, f){ goTo({ x, z, f:f || 0 }); }, go(id){ const p = TOWN.PLACES.find(q => q.id === id); if(p) goTo(p); },
   input(x, y){ testInput = x == null ? null : { x, y }; }, A(){ pressA(); }, doAct(){ doAct(); }, yaw(a){ cam.yaw = a; cam.lookT = performance.now(); }, face(f){ P.f = f; cam.yaw = f + Math.PI; cam.snap = true; },
-  spawn(k){ spawnVehicle(typeof k === 'string' ? VH.VID.indexOf(k) : k); }, exit(){ exitVehicle(); }, removeVeh(){ removeVehicle(); }, special(){ vehSpecial(); }, enter(){ enterMine(); },
+  spawn(k, c){ spawnVehicle(typeof k === 'string' ? VH.VID.indexOf(k) : k, c); }, exit(){ exitVehicle(); }, removeVeh(){ removeVehicle(); }, special(){ vehSpecial(); }, enter(){ enterMine(); },
   moveIn(i){ moveIn(i); }, leave(){ leaveHouse(); }, paint(c){ SAVE.hs.c = c; houseChanged(); }, lock(v){ SAVE.hs.lk = v ? 1 : 0; houseChanged(); }, invite(id){ if(!SAVE.hs.inv.includes(id)) SAVE.hs.inv.push(id); houseChanged(); }, furn(k){ return placeFurn(k); },
   role(r){ setRole(r); }, title(t){ P.ti = SAVE.ti = t; persist(); mpDirty(); }, item(i){ setMyItem(i); }, use(){ useItem(); }, tool(){ useTool(); }, emote(a){ doEmote(a); }, stand(){ standUp(); },
   av(o){ SAVE.av = C.normAv(Object.assign({}, SAVE.av, o)); meKey = ''; buildMe(); persist(); mpTrack(); }, saveSlot(i){ SAVE.slots[i] = Object.assign({}, SAVE.av); persist(); },
   openHouse(t){ openHouse(t); }, openVeh(){ openVehicles(); }, openToys(){ openToys(); }, openRoles(){ openRoles(); }, openAv(t){ openAvatar(t); }, openMap(){ openMap(); }, openEmo(){ openEmo(); },
   setNight(v){ SAVE.night = v ? 1 : 0; nightK = SAVE.night; applyNight(); hudKey = ''; },
-  freeze(v){ frozen = !!v; }, reset(){ SAVE = freshSave(); persist(true); }, setQuality(q){ quality = q; applyQuality(); },
+  tally(){ const out = []; scene.traverse(o => { if(!o.isMesh && !o.isPoints) return; const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3, c = o.isInstancedMesh ? o.count : 1; out.push([o.type, o.material.type, Math.round(n), c, Math.round(n * c), o.castShadow ? 'S' : '', o.visible ? '' : 'hid']); }); return out.sort((a, b) => b[4] - a[4]).slice(0, 25); },
+  freeze(v){ frozen = !!v; }, cam(a){ camOv = a || null; cam.snap = true; }, reset(){ SAVE = freshSave(); persist(true); }, setQuality(q){ quality = q; applyQuality(); },
   info(){ const i = renderer.info.render; return { calls:i.calls, tris:i.triangles, geos:renderer.info.memory.geometries, tex:renderer.info.memory.textures }; },
   back(){ if(state === 'mp') mpBack(); else showTitle(); },
   get mp(){ return { code:MP.code, active:mpActive(), hostId:MP.hostId, screen:MP.screen, id:MP.id, players:MP.players.map(p => ({ id:p.id, hs:p.hs ? p.hs.h : null })) }; }, get mpErr(){ return MP.err || ''; },
-  get remotes(){ return [...RM.values()].map(a => ({ id:a.id, seen:a.seen, away:a.away, x:r2(a.x), y:r2(a.y), z:r2(a.z), a:a.a, rl:a.rl, ti:a.ti, it:a.it, vk:a.vk, drv:a.drv, rd:a.rd, st:a.st, vis:!!(a.ch && a.ch.visible), veh:!!(a.vmesh && a.vmesh.visible), name:a.lbl.hidden ? null : a.lbl.textContent, who:nameOf(a) })); },
+  get remotes(){ return [...RM.values()].map(a => ({ id:a.id, seen:a.seen, away:a.away, x:r2(a.x), y:r2(a.y), z:r2(a.z), a:a.a, rl:a.rl, ti:a.ti, it:a.it, vk:a.vk, vc:a.vc, drv:a.drv, rd:a.rd, st:a.st, vis:!!(a.ch && a.ch.visible), veh:!!(a.vmesh && a.vmesh.visible), name:a.lbl.hidden ? null : a.lbl.textContent, who:nameOf(a) })); },
   get pub(){ return { on:MP.pub, active:mpActive(), shard:MP.shard, code:MP.code, status:MP.status, kids:kidsHere(), chip:modeText(), topic:MP.code ? topicOf(MP.code) : null }; },
   pubJoin(n){ return pubJoin(n); }, mpMenu(){ mpMenu(); }, mpCreate(c){ return mpCreate(c); }, mpJoin(c){ return mpJoin(c); }, mpGo(){ const b = document.querySelector('#bGo'); if(b) b.click(); }, mpLeave(){ coStop(); showTitle(); },
   ride(id, st){ P.ride = { id, st:st || 1 }; mpDirty(); }
