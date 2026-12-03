@@ -946,7 +946,7 @@ function openRoles(){
   openCard('dim', `<h2>🎭 ${L('شو بدك تكون؟', 'Who do you want to be?', 'Ne olmak istersin?')}</h2>
     <div class="tiles" style="--cols:4">${ROLES.map((R0, i) => tile(`data-r="${i}"`, R0.e, tl(R0.n), tl(R0.tn), P.rl === i)).join('')}</div>
     <h3>🏷️ ${L('لقب فوق راسك', 'Title over your head', 'Başının üstünde unvan')}</h3>
-    <div class="chips">${TITLES.map((T0, i) => `<button class="chip${P.ti === i ? ' on' : ''}" data-ti="${i}">${tl(T0)}</button>`).join('')}</div>`, true);
+    <div class="chips">${TITLES.map((T0, i) => (i !== P.ti && TITLES.findIndex(q => tl(q) === tl(T0)) < i) ? '' : `<button class="chip${P.ti === i ? ' on' : ''}" data-ti="${i}">${tl(T0)}</button>`).join('')}</div>`, true);
   card.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { setRole(+b.dataset.r); SFX.pop(); openRoles(); });
   card.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => { P.ti = SAVE.ti = +b.dataset.ti; persist(); mpDirty(); SFX.tap(); openRoles(); });
 }
@@ -1214,7 +1214,7 @@ async function mpOpen(code, how){
   const t0 = performance.now();
   t.track({ ph:'probe' });
   await new Promise(res => { const chk = () => (MP.synced || performance.now() - t0 > 6000 || !live()) ? res() : setTimeout(chk, 40); chk(); });
-  if(MP.synced) await new Promise(r => setTimeout(r, 300));
+  if(MP.synced) await new Promise(r => setTimeout(r, how === 'join' ? 900 : 300));
   if(!live()) throw new Error('cancelled');
   const others = MP.list.filter(p => p.id !== MP.id);
   if(how === 'create' && others.length){ mpClose(); return 'busy'; }
@@ -1552,7 +1552,8 @@ async function mpJoin(code, until){
   try{
     let r = await mpOpenRetry(code, 'join', limit);
     if(MP.screen !== 'connecting'){ if(r === 'ok') coStop(); return; }
-    while(r === 'nobody' && until && performance.now() < until){
+    const keepTrying = until || performance.now() + 7000;   // the room's presence can arrive a moment after ours
+    while(r === 'nobody' && performance.now() < keepTrying){
       await new Promise(res => setTimeout(res, 700)); if(MP.screen !== 'connecting') return;
       r = await mpOpenRetry(code, 'join', limit); if(MP.screen !== 'connecting'){ if(r === 'ok') coStop(); return; }
     }
