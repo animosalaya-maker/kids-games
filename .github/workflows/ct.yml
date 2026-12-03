@@ -13,8 +13,8 @@ jobs:
       - run: |
           pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q chatterbox-tts
-          python ct/gen4.py ${{ matrix.part }} 6
+          python ct/gen5.py ${{ matrix.part }} 6
           git config user.name relay-bot; git config user.email relay@users.noreply.github.com
-          git add co4
+          git add co5
           git commit -qm "relayed chatterbox ${{ matrix.part }}"
           for i in 1 2 3 4 5; do git pull -q --rebase origin relay-tr && git push && break; sleep $((RANDOM%10+5)); done
