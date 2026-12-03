@@ -95,8 +95,8 @@ export function makeCourse(id){
     lava(d, s){
       if(s % 2 === 0){
         // a long floor with red bricks across it: jump over each one
-        const n = 2 + Math.floor(d * 2), len = 5.5 * (n + 1), wid = 4.2 - d * .4, fl = step(1.4, .3, 0, len, wid, null, 1);
-        const deep = .6 + d * .2;   // easy: few thin red strips, far apart
+        const n = 2 + Math.floor(d * 3), len = Math.round((9 + Math.floor(d * 4)) * 1.3), wid = 4.2 - d * .6, fl = step(1.4, .3, 0, len, wid, null, 1);
+        const deep = .65 + d * .45;   // a little more room between the red strips than before
         for(let i = 0; i < n; i++){
           const f = (i + 1) * len / (n + 1) - len / 2;
           blocks.push({ x:fl.x + wx(f, 0), y:fl.y + fl.h / 2 + .15, z:fl.z + wz(f, 0), w:h % 2 ? deep : wid, h:.3, d:h % 2 ? wid : deep, t:'kill', c:KILL_C, s:stage });
@@ -105,7 +105,7 @@ export function makeCourse(id){
         // stepping stones over a red floor
         const n = 4 + Math.floor(d * 3), floorTop = y - .4;
         const x0 = x, z0 = z, y0 = y; let total = 0; const stones = [];
-        for(let i = 0; i < n; i++){ const g = rr(.8, 1.2) + d * .35, sz = Math.max(1.5, 1.9 - d * .3); stones.push([g, sz, (i % 2 ? 1 : -1) * rr(.2, .9 + d)]); total += g + sz; }
+        for(let i = 0; i < n; i++){ const g = rr(.85, 1.3) + d * .5, sz = Math.max(1.25, 1.8 - d * .45); stones.push([g, sz, (i % 2 ? 1 : -1) * rr(.2, .9 + d)]); total += g + sz; }
         total += 1.2;
         blocks.push({ x:x0 + wx(total / 2, 0), y:floorTop - .3, z:z0 + wz(total / 2, 0), w:h % 2 ? total : 4.6, h:.6, d:h % 2 ? 4.6 : total, t:'kill', c:KILL_C, s:stage });
         stones.forEach(([g, sz, lat], i) => step(g, y0 + Math.sin(i * 1.7) * .25 - y, lat, sz, sz, null, 1.2));
