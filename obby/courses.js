@@ -95,7 +95,7 @@ export function makeCourse(id){
     lava(d, s){
       if(s % 2 === 0){
         // a long floor with red bricks across it: jump over each one
-        const n = 2 + Math.floor(d * 3), len = Math.round((9 + Math.floor(d * 4)) * 1.3), wid = 4.2 - d * .6, fl = step(1.4, .3, 0, len, wid, null, 1);
+        const n = 2 + Math.floor(d * 2.5), len = Math.round((9 + Math.floor(d * 4)) * 1.3), wid = 4.2 - d * .6, fl = step(1.4, .3, 0, len, wid, null, 1);
         const deep = .65 + d * .45;   // a little more room between the red strips than before
         for(let i = 0; i < n; i++){
           const f = (i + 1) * len / (n + 1) - len / 2;
