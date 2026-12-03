@@ -902,7 +902,7 @@ function openHouse(tab){
     return;
   }
   houseTab = tab || houseTab;
-  const TABS = [['paint', '🎨', L('اللون', 'Colour', 'Renk')], ['door', '🔒', L('الباب', 'Door', 'Kapı')], ['furn', '🛋️', L('أثاث', 'Furniture', 'Mobilya')], ['more', '🏠', L('البيت', 'House', 'Ev')]];
+  const TABS = [['paint', '✏️', L('اللون', 'Colour', 'Renk')], ['door', '🔒', L('الباب', 'Door', 'Kapı')], ['furn', '🛋️', L('أثاث', 'Furniture', 'Mobilya')], ['more', '🏠', L('البيت', 'House', 'Ev')]];
   let body = '';
   if(houseTab === 'paint') body = `<div class="row">${TOWN.PAINT.map((c, i) => `<button class="sw${SAVE.hs.c === i ? ' on' : ''}" data-c="${i}" style="--c:${c}" aria-label="${N(i + 1)}"></button>`).join('')}</div>`;
   else if(houseTab === 'door'){
@@ -936,7 +936,7 @@ const VORDER = [0, 9, 10, 11, 12, 13, 14, 1, 15, 5, 6, 2, 3, 4, 7, 8];
 function openVehicles(){
   const vc = SAVE.vc, cOf = V => V.paint ? VH.VCOLS[vc >= 0 ? vc : V.dc] : null;
   openCard('dim', `<h2>🚗 ${L('اختار مركبة', 'Pick a vehicle', 'Bir araç seç')}</h2>
-    <div class="row vcols"><span>🎨</span><button class="sw auto${vc < 0 ? ' on' : ''}" data-vc="-1" aria-label="${L('لونها الأصلي', 'Its own colour', 'Kendi rengi')}">✨</button>${VH.VCOLS.map((c, i) => `<button class="sw${vc === i ? ' on' : ''}" data-vc="${i}" style="--c:${c}" aria-label="${N(i + 1)}"></button>`).join('')}</div>
+    <div class="row vcols"><span>✏️</span><button class="sw auto${vc < 0 ? ' on' : ''}" data-vc="-1" aria-label="${L('لونها الأصلي', 'Its own colour', 'Kendi rengi')}">✨</button>${VH.VCOLS.map((c, i) => `<button class="sw${vc === i ? ' on' : ''}" data-vc="${i}" style="--c:${c}" aria-label="${N(i + 1)}"></button>`).join('')}</div>
     <div class="tiles vgrid" style="--cols:6">${VORDER.map(k => { const V = VEH[k], c = cOf(V); return tile(`data-v="${k}"${c ? ` style="--vc:${c}"` : ''}`, V.e, tl(V.n), N(V.seats.length) + ' 🪑' + (V.water ? ' 🌊' : V.air ? ' ☁️' : ''), MV && MV.k === k); }).join('')}</div>
     <p class="note">${L('بتطلع جنبك عالطريق. القارب بالبحر والطيّارة بالمطار', 'It appears next to you on the road. The boat is at the sea, the plane at the airport', 'Yanında yolda çıkar. Tekne denizde, uçak havalimanında')}</p>
     ${MV ? `<div class="row"><button class="ghost-btn" id="bRm">🗑️ ${L('شيل مركبتي', 'Remove my vehicle', 'Aracımı kaldır')}</button></div>` : ''}`, true);
@@ -990,7 +990,7 @@ function openAvatar(tab){
   if(!editing){ if(MV && P.drive) exitVehicle(true); if(P.ride) leaveRide(); standUp(); beginEdit(); }
   avTab = tab || avTab;
   const A = SAVE.av;
-  const TABS = [['b', '🎨', L('اللون', 'Colour', 'Renk')], ['f', '🙂', L('الوجه', 'Face', 'Yüz')], ['h', '💇', L('الشعر', 'Hair', 'Saç')], ['s', '👕', L('البلوزة', 'Top', 'Üst')], ['p', '👖', L('تحت', 'Bottom', 'Alt')], ['t', '🧢', L('قبعة', 'Hat', 'Şapka')], ['a', '🎒', L('إكسسوار', 'Extras', 'Aksesuar')], ['slots', '💾', L('محفوظ', 'Saved', 'Kayıtlı')]];
+  const TABS = [['b', '✏️', L('اللون', 'Colour', 'Renk')], ['f', '🙂', L('الوجه', 'Face', 'Yüz')], ['h', '💇', L('الشعر', 'Hair', 'Saç')], ['s', '👕', L('البلوزة', 'Top', 'Üst')], ['p', '👖', L('تحت', 'Bottom', 'Alt')], ['t', '🧢', L('قبعة', 'Hat', 'Şapka')], ['a', '🎒', L('إكسسوار', 'Extras', 'Aksesuar')], ['slots', '💾', L('محفوظ', 'Saved', 'Kayıtlı')]];
   const sws = (field, pal) => `<div class="row">${pal.map((c, i) => `<button class="sw${A[field] === i ? ' on' : ''}" data-k="${field}" data-v="${i}" style="--c:${c}" aria-label="${N(i + 1)}"></button>`).join('')}</div>`;
   const chips = (field, names) => `<div class="chips">${names.map((n, i) => `<button class="chip${A[field] === i ? ' on' : ''}" data-k="${field}" data-v="${i}">${tl(n)}</button>`).join('')}</div>`;
   let body = '';
@@ -1018,7 +1018,7 @@ function openOutfits(){
   if(!editing){ if(MV && P.drive) exitVehicle(true); if(P.ride) leaveRide(); standUp(); beginEdit(); }
   const cur = C.outfitOf(SAVE.av);
   openCard('side', `<h2>👗 ${L('لبسات جاهزة', 'Outfits', 'Hazır kıyafetler')}</h2><div class="ed-body"><div class="tiles outfits" style="--cols:4">${C.OUTFITS.map((O, i) => tile(`data-o="${i}" style="--oc:${C.COLS[O.o.c1]};--oc2:${C.COLS[O.o.c2]}"`, O.e, tl(O.n), null, cur === i)).join('')}</div></div>
-    <div class="row"><button class="ghost-btn" id="bMore">🎨 ${L('غيّر التفاصيل', 'Change details', 'Ayrıntıları değiştir')}</button><button class="big-btn mint" id="bDone">✅ ${L('خلصت', 'Done', 'Tamam')}</button></div>`);
+    <div class="row"><button class="ghost-btn" id="bMore">✏️ ${L('غيّر التفاصيل', 'Change details', 'Ayrıntıları değiştir')}</button><button class="big-btn mint" id="bDone">✅ ${L('خلصت', 'Done', 'Tamam')}</button></div>`);
   card.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { SAVE.av = C.wearOutfit(SAVE.av, +b.dataset.o); meKey = ''; buildMe(); SFX.pop(); const sc = card.querySelector('.ed-body').scrollTop; openOutfits(); const e2 = card.querySelector('.ed-body'); if(e2) e2.scrollTop = sc; });
   $('#bMore').onclick = () => { SFX.tap(); openAvatar('s'); };
   $('#bDone').onclick = () => { SFX.tap(); closeCard(); };
@@ -1062,7 +1062,7 @@ function checkVisit(dt){
   SAVE.vis.l.push(id);
   let c = worldCoins(2, L('لبلدة بوبو', 'for Bobo Town', 'Bobo Kasabası için'));
   let msg = VNAME(id) + ' ✓';
-  if(SAVE.vis.l.length >= TOWN.VISIT.length){ c += worldCoins(8, L('لبلدة بوبو', 'for Bobo Town', 'Bobo Kasabası için')); msg = '🎉 ' + L('زرت كل البلدة!', 'You visited the whole town!', 'Bütün kasabayı gezdin!'); SFX.sparkle(); burst(P.x, 2, P.z, 30, SPARK, 4, 1.2, 5, 4, 1.3); }
+  if(SAVE.vis.l.length >= TOWN.VISIT.length){ c += worldCoins(8, L('لبلدة بوبو', 'for Bobo Town', 'Bobo Kasabası için')); msg = '✨ ' + L('زرت كل البلدة!', 'You visited the whole town!', 'Bütün kasabayı gezdin!'); SFX.sparkle(); burst(P.x, 2, P.z, 30, SPARK, 4, 1.2, 5, 4, 1.3); }
   else SFX.ding();
   if(c) msg += ' +' + N(c) + ' 🪙';
   popText(msg); persist(); hudKey = '';
