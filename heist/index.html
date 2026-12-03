@@ -263,9 +263,19 @@ const TIERS = [
   { id:'shiny',   price:60,   inc:3,  w:28, col:'#8fd6ff', name:L('بيضة لامعة', 'Shiny egg', 'Parlak yumurta') },
   { id:'golden',  price:200,  inc:8,  w:14, col:'#ffc83a', name:L('بيضة ذهبية', 'Golden egg', 'Altın yumurta') },
   { id:'crystal', price:600,  inc:20, w:6,  col:'#9ff3ff', name:L('بيضة كريستال', 'Crystal egg', 'Kristal yumurta') },
-  { id:'cosmic',  price:1500, inc:45, w:2,  col:'#9b6bff', name:L('بيضة النجوم', 'Starry egg', 'Yıldızlı yumurta') }
+  { id:'cosmic',  price:1500, inc:45, w:2,  col:'#9b6bff', name:L('بيضة النجوم', 'Starry egg', 'Yıldızlı yumurta') },
+  { id:'moon',    price:6000, inc:130, w:1, col:'#dfe3f5', name:L('بيضة القمر', 'Moon egg', 'Ay yumurtası') },
+  { id:'ruby',    price:20000, inc:330, w:.5, col:'#ff3b5c', name:L('بيضة الياقوت', 'Ruby egg', 'Yakut yumurta') }
 ];
-const SLOT_UP = [120, 400];          // 6 → 8 → 10 nests
+const NT = TIERS.length, OLD_NT = 5;    // OLD_NT: tiers an older game version knows (online messages stay readable for it)
+/* nests: up to 30 per yard (6 columns × 5 rows). Each upgrade adds nests and the nest bed in the yard grows. */
+const NMAX = 30;
+const SLOT_STEPS = [6, 8, 10, 14, 18, 22, 26, 30];
+const SLOT_UP = [120, 400, 3000, 15000, 60000, 250000, 1000000];   // price of each step above
+const snapSlots = n => { n = clamp(Math.floor(+n || 0), 6, NMAX); let r = 6; for(const v of SLOT_STEPS) if(v <= n) r = v; return r; };
+const slotLv = b => Math.max(0, SLOT_STEPS.indexOf(b.slots));
+const slotCost = b => { const lv = slotLv(b); return lv < SLOT_UP.length ? SLOT_UP[lv] : null; };
+const fitNests = a => { const r = []; for(let s = 0; s < NMAX; s++){ const t = Array.isArray(a) ? a[s] : -1; r.push(Number.isInteger(t) && t >= 0 && t < NT ? t : -1); } return r; };
 const LOCK_UP = [100, 350];          // lock wait 60 → 40 → 25 s
 const LOCK_CD = [60, 40, 25], LOCK_TIME = 30;
 const ROUND = 300;
@@ -273,7 +283,7 @@ const SPEED = 6.2, THIEF_K = .75, BOT_SPEED = 5.0, BOT_CHASE = 4.3, CATCH_R = 1.
 const START_COINS = 40;
 
 /* island layout: 4 nests (bases) around a central plaza with the egg belt */
-const ISL_R = 38.6, D = 21, H = 5.5, GATE = 1.7, PR = .42;
+const ISL_R = 47, D = 27, H = 7.5, GATE = 1.7, PR = .42;
 const BELT_R = 6.6, BELT_V = 1.15, A0 = .35, SPAN = Math.PI * 2 * .84, ARC = BELT_R * SPAN, MACH_R = 3.1;
 const BCOL = ['#ff5d73', '#5fb8ff', '#5fe3b1', '#ffd23f'];
 const BASES = [0, 1, 2, 3].map(i => { const a = Math.PI / 4 + i * Math.PI / 2, ux = -Math.cos(a), uz = -Math.sin(a);
@@ -282,8 +292,9 @@ const wx = (B, lx, lz) => B.cx + lx * B.uz + lz * B.ux;
 const wz = (B, lx, lz) => B.cz - lx * B.ux + lz * B.uz;
 const lxOf = (B, x, z) => (x - B.cx) * B.uz - (z - B.cz) * B.ux;
 const lzOf = (B, x, z) => (x - B.cx) * B.ux + (z - B.cz) * B.uz;
-const NEST_L = []; for(let s = 0; s < 10; s++) NEST_L.push([[-3.6, -1.8, 0, 1.8, 3.6][s % 5], s < 5 ? -3.7 : -1.5]);
-const PAD_COIN = [-3.4, 2.8], PAD_LOCK = [3.4, 2.8], SPAWN = [0, 2.6];
+const NCOLS = 6, NROW_Z = [-6, -4, -2, 0, 2], NCOL_ORDER = [2, 3, 1, 4, 0, 5];   // rows fill from the back, middle nests first
+const NEST_L = []; for(let s = 0; s < NMAX; s++) NEST_L.push([(NCOL_ORDER[s % NCOLS] - 2.5) * 2, NROW_Z[Math.floor(s / NCOLS)]]);
+const PAD_COIN = [-4.7, 4.7], PAD_LOCK = [4.7, 4.7], SPAWN = [0, 4.4];
 const GATE_IN = [0, H - 1.3], GATE_OUT = [0, H + 1.6];
 const WALLS = [[-H, -H, H, -H], [-H, -H, -H, H], [H, -H, H, H], [-H, H, -GATE, H], [GATE, H, H, H]];
 function inYard(i, x, z, m = 0){ const B = BASES[i]; return Math.abs(lxOf(B, x, z)) < H - m && Math.abs(lzOf(B, x, z)) < H - m; }
@@ -295,13 +306,17 @@ const TREES = [];            // collision circles for trees and rocks
 
 /* ---------- save (single player base, this device) ---------- */
 const SAVE_KEY = 'bobo_heist';
-function freshBaseData(){ return { coins:START_COINS, slots:6, lockLv:0, nests:[0, -1, -1, -1, -1, -1, -1, -1, -1, -1] }; }
+function freshBaseData(){ const nests = fitNests([]); nests[0] = 0; return { coins:START_COINS, slots:6, lockLv:0, nests }; }
+/* old saves (10 nests, up to 10 slots) load as they are: the nest list is padded to 30, coins and eggs are kept.
+   Coins are never dropped, even if the rest of a save looks broken. */
 function loadSave(){
   try{
     const v = JSON.parse(rawGet(SAVE_KEY));
-    if(v && Array.isArray(v.nests) && v.nests.length === 10){
-      v.coins = Math.max(0, Math.floor(+v.coins || 0)); v.slots = clamp(v.slots | 0, 6, 10) & ~1; v.lockLv = clamp(v.lockLv | 0, 0, 2);
-      v.nests = v.nests.map(t => Number.isInteger(t) && t >= 0 && t < TIERS.length ? t : -1);
+    if(v && typeof v === 'object'){
+      const coins = Math.max(0, Math.floor(+v.coins || 0)), d = freshBaseData();
+      if(!Array.isArray(v.nests)) return Object.assign(v, d, { coins:Math.max(coins, START_COINS) });
+      v.coins = isFinite(coins) ? coins : 0; v.slots = snapSlots(v.slots); v.lockLv = clamp(v.lockLv | 0, 0, 2);
+      v.nests = fitNests(v.nests);
       return v;
     }
   }catch(e){}
@@ -366,7 +381,7 @@ catch(e){ $('#nogl').hidden = false; $('#overlay').hidden = true; throw e; }
 let dpr = (window.BoboGfx ? BoboGfx.dpr(1.5, renderer) : Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.setPixelRatio(dpr);
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xbfe8ff, 70, 190);
+scene.fog = new THREE.Fog(0xbfe8ff, 85, 230);
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 800);
 function resize(){
   layout();
@@ -458,17 +473,24 @@ function eggTexture(t){
       for(let i = 0; i < 70; i++){ const px = r() * w, py = r() * h; if(Math.abs(px - 64) < 32 && Math.abs(py - 66) < 20) continue; x.fillStyle = r() < .3 ? '#fff2a8' : '#ffffff'; x.globalAlpha = .5 + r() * .5; x.beginPath(); x.arc(px, py, .8 + r() * 1.6, 0, 6.3); x.fill(); }
       x.globalAlpha = 1; x.fillStyle = '#fff2a8';
       for(let i = 0; i < 8; i++){ const px = r() * w, py = 12 + r() * (h - 24); if(Math.abs(px - 64) < 36 && Math.abs(py - 66) < 24) continue; x.save(); x.translate(px, py); x.beginPath(); for(let k = 0; k < 10; k++){ const a = k / 10 * 6.283 - 1.571, rr = k % 2 ? 2.6 : 6.5; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill(); x.restore(); } }
+    if(t === 5){ const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f4f6ff'); g.addColorStop(1, '#b9bfdc'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      for(let i = 0; i < 16; i++){ const px = r() * w, py = r() * h, rr = 3 + r() * 6; if(Math.abs(px - 64) < 38 && Math.abs(py - 66) < 26) continue; x.fillStyle = 'rgba(120,126,160,.45)'; x.beginPath(); x.arc(px, py, rr, 0, 6.3); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(px - rr * .25, py - rr * .25, rr * .55, 0, 6.3); x.fill(); } }
+    if(t === 6){ const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ff7a90'); g.addColorStop(1, '#b3122e'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = 'rgba(255,235,240,.9)'; for(let i = 0; i < 14; i++){ const px = r() * w, py = 10 + r() * (h - 20), s = 2.5 + r() * 3.5; if(Math.abs(px - 64) < 34 && Math.abs(py - 66) < 22) continue; x.beginPath(); x.moveTo(px, py - s * 1.6); x.lineTo(px + s, py); x.lineTo(px, py + s * 1.6); x.lineTo(px - s, py); x.closePath(); x.fill(); } }
     eggFace(x, 64, 64);
   });
 }
-const EGG_CAP = 64;
+const EGG_CAP = 4 * NMAX + 24;      // every nest of all 4 yards + belt + carried eggs, per tier
+const eggGeoHi = eggGeo(16, 12);     // up to ~150 eggs on screen: keep them light for small phones
 const eggMeshes = TIERS.map((T, t) => {
   const map = eggTexture(t);
-  const geo = t === 3 ? eggGeo(9, 7) : eggGeo(22, 16);
+  const geo = t === 3 ? eggGeo(9, 7) : eggGeoHi;
   const mat = t === 0 ? new THREE.MeshLambertMaterial({ map }) :
     t === 1 ? new THREE.MeshPhongMaterial({ map, shininess:90, specular:0xffffff, emissive:0x0b2a40 }) :
     t === 2 ? new THREE.MeshPhongMaterial({ map, shininess:70, specular:0xfff2b0, emissive:0x3a2200 }) :
     t === 3 ? new THREE.MeshPhongMaterial({ map, shininess:120, specular:0xffffff, flatShading:true, transparent:true, opacity:.9, emissive:0x0a3a44 }) :
+    t === 5 ? new THREE.MeshPhongMaterial({ map, shininess:60, specular:0xffffff, emissive:0x1c2038 }) :
+    t === 6 ? new THREE.MeshPhongMaterial({ map, shininess:140, specular:0xffffff, emissive:0x3a0010 }) :
               new THREE.MeshLambertMaterial({ map, emissive:0x2a0f55 });
   const m = new THREE.InstancedMesh(geo, mat, EGG_CAP); m.count = 0; m.frustumCulled = false; scene.add(m); return m;
 });
@@ -476,7 +498,7 @@ const footMesh = (() => { const g = new THREE.SphereGeometry(1, 10, 8); g.scale(
 const glowSpr = [0, 1, 2, 3].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xffe27a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); s.scale.set(2.4, 2.4, 1); s.visible = false; scene.add(s); return s; });
 const priceMats = TIERS.map(T => new THREE.SpriteMaterial({ depthWrite:false, transparent:true, map:canvasTex(160, 64, (x, w, h) => {
   rrect(x, 6, 6, w - 12, h - 12, 24); x.fillStyle = 'rgba(28,24,56,.88)'; x.fill(); x.lineWidth = 5; x.strokeStyle = T.col; x.stroke();
-  eggIcon(x, 38, 34, 13, T.col); x.font = '800 34px ' + FONT; x.fillStyle = '#fff7e8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(T.price), 98, 35);
+  eggIcon(x, 38, 34, 13, T.col); x.font = '800 34px ' + FONT; x.fillStyle = '#fff7e8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(T.price), 100, 35, 104);
 }) }));
 const priceSpr = []; for(let i = 0; i < 12; i++){ const s = new THREE.Sprite(priceMats[0]); s.scale.set(1.6, .64, 1); s.visible = false; s.renderOrder = 5; scene.add(s); priceSpr.push(s); }
 
@@ -490,16 +512,20 @@ let beltMesh = null, waterTex = null;
 const baseVis = [];
 const nestMesh = (() => {
   const M = new Merge();
-  M.add(new THREE.TorusGeometry(.6, .2, 6, 16), 0, .16, 0, 1, 1, 1, Math.PI / 2, 0, 0, 0x9a6a3c);
-  M.add(GEO.cyl, 0, .2, 0, .5, .12, .5, 0, 0, 0, 0xf0cf72);
+  M.add(new THREE.TorusGeometry(.6, .2, 5, 14), 0, .16, 0, 1, 1, 1, Math.PI / 2, 0, 0, 0x9a6a3c);
+  M.add(new THREE.CylinderGeometry(1, 1, 1, 12), 0, .2, 0, .5, .12, .5, 0, 0, 0, 0xf0cf72);
   for(let k = 0; k < 6; k++){ const a = k * 1.05; M.add(GEO.box, Math.cos(a) * .6, .26, Math.sin(a) * .6, .5, .05, .07, 0, -a + .9, .2, 0xb07a44); }
-  const m = new THREE.InstancedMesh(M.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true }), 40); m.frustumCulled = false; scene.add(m); return m;
+  const m = new THREE.InstancedMesh(M.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true }), 4 * NMAX); m.frustumCulled = false; scene.add(m); return m;
 })();
+/* the nest bed in each yard: one instanced box per yard, it grows row by row with the nest upgrades */
+const bedMesh = (() => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .02, 1), new THREE.MeshLambertMaterial(), 4); m.frustumCulled = false; scene.add(m); return m; })();
+const bedLen = [0, 0, 0, 0];
+const bedTarget = slots => { const rows = Math.ceil(slots / NCOLS); return NROW_Z[rows - 1] - NROW_Z[0] + 2.4; };
 function buildIsland(){
   seed = 11;
   const M = new Merge();
-  M.add(cyl48, 0, -.83, 0, 41.5, 1.5, 41.5, 0, 0, 0, 0xf2dc9b);           // sand
-  M.add(cyl48, 0, -.5, 0, 39.6, 1.0, 39.6, 0, 0, 0, 0x86d46a);             // grass, top at 0
+  M.add(cyl48, 0, -.83, 0, ISL_R + 2.9, 1.5, ISL_R + 2.9, 0, 0, 0, 0xf2dc9b);           // sand
+  M.add(cyl48, 0, -.5, 0, ISL_R + 1, 1.0, ISL_R + 1, 0, 0, 0, 0x86d46a);             // grass, top at 0
   M.add(cyl48, 0, -.48, 0, 10.4, 1.0, 10.4, 0, 0, 0, 0xf3e6cf);           // plaza
   M.add(new THREE.TorusGeometry(10.4, .18, 6, 64), 0, .02, 0, 1, 1, 1, Math.PI / 2, 0, 0, 0xd9c6a4);
   // paths from the plaza to each gate
@@ -525,10 +551,9 @@ function buildIsland(){
   BASES.forEach(B => {
     const col = new THREE.Color(BCOL[B.i]).getHex(), add = (geo, lx, y, lz, sx, sy, sz, ry, c) => M.add(geo, wx(B, lx, lz), y, wz(B, lx, lz), sx, sy, sz, 0, B.ry + (ry || 0), 0, c);
     add(GEO.box, 0, .08, 0, 2 * H, .16, 2 * H, 0, lighten(col, .62));
-    add(GEO.box, 0, .17, -2.6, 2 * H - 1.2, .02, 3.8, 0, lighten(col, .4));
     for(const [ax, az, bx, bz] of WALLS){
       const L2 = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L2 / 1.4)), horiz = az === bz;
-      for(let k = 0; k <= n; k++){ const t = k / n; add(GEO.cyl8, ax + (bx - ax) * t, .6, az + (bz - az) * t, .11, 1.2, .11, 0, 0xfffaf0); add(GEO.sm, ax + (bx - ax) * t, 1.24, az + (bz - az) * t, .15, .15, .15, 0, col); }
+      for(let k = 0; k <= n; k++){ const t = k / n; add(GEO.cyl8, ax + (bx - ax) * t, .6, az + (bz - az) * t, .11, 1.2, .11, 0, 0xfffaf0); add(GEO.ico1, ax + (bx - ax) * t, 1.24, az + (bz - az) * t, .15, .15, .15, 0, col); }
       for(const y of [.45, .9]) add(GEO.box, (ax + bx) / 2, y, (az + bz) / 2, horiz ? L2 : .1, .14, horiz ? .1 : L2, 0, col);
     }
     for(const s of [-1, 1]){ add(GEO.box, s * (GATE + .12), 1.45, H, .5, 2.9, .5, 0, darken(col, .15)); add(GEO.sph, s * (GATE + .12), 3.05, H, .38, .38, .38, 0, 0xfff3d6); }
@@ -540,20 +565,20 @@ function buildIsland(){
     add(GEO.cyl, PAD_LOCK[0], .2, PAD_LOCK[1], .95, .1, .95, 0, darken(col, .1)); add(GEO.cyl, PAD_LOCK[0], .23, PAD_LOCK[1], .7, .1, .7, 0, lighten(col, .3));
   });
   // trees, bushes, rocks and flowers (not on paths or bases)
-  const okSpot = (x, z, m) => { if(Math.hypot(x, z) < 11.5) return false; for(const B of BASES){ if(Math.abs(lxOf(B, x, z)) < H + m && Math.abs(lzOf(B, x, z)) < H + m + 2) return false;
+  const okSpot = (x, z, m, rin) => { if(Math.hypot(x, z) < (rin || 11.5)) return false; for(const B of BASES){ if(Math.abs(lxOf(B, x, z)) < H + m && Math.abs(lzOf(B, x, z)) < H + m + 2) return false;
     const l = lzOf({ cx:0, cz:0, ux:-B.ux, uz:-B.uz }, x, z), w = lxOf({ cx:0, cz:0, ux:-B.ux, uz:-B.uz }, x, z); if(l > 0 && l < D && Math.abs(w) < 2.6 + m) return false; } return true; };
   let made = 0;
-  for(let k = 0; k < 400 && made < 34; k++){
-    const a = srnd() * 6.283, r = 12 + srnd() * 25, x = Math.cos(a) * r, z = Math.sin(a) * r;
-    if(!okSpot(x, z, 1.4) || TREES.some(t => Math.hypot(t.x - x, t.z - z) < 3)) continue;
+  for(let k = 0; k < 900 && made < 52; k++){
+    const a = srnd() * 6.283, r = 12 + srnd() * (ISL_R - 13), x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if(!okSpot(x, z, 1.4, D - H - 1) || TREES.some(t => Math.hypot(t.x - x, t.z - z) < 3)) continue;
     const kind = srnd(), s = .8 + srnd() * .5; made++;
     if(kind < .45){ M.add(GEO.cyl8, x, .8 * s, z, .22 * s, 1.6 * s, .22 * s, 0, 0, 0, 0x9a6a3c); M.add(GEO.cone, x, 2.2 * s, z, 1.2 * s, 1.9 * s, 1.2 * s, 0, 0, 0, 0x3fb06a); M.add(GEO.cone, x, 3.1 * s, z, .9 * s, 1.5 * s, .9 * s, 0, 0, 0, 0x55c47a); TREES.push({ x, z, r:.5 * s }); }
     else if(kind < .75){ M.add(GEO.cyl8, x, .7 * s, z, .2 * s, 1.4 * s, .2 * s, 0, 0, 0, 0x9a6a3c); M.add(GEO.ico1, x, 2.0 * s, z, 1.15 * s, 1.0 * s, 1.15 * s, 0, srnd(), 0, 0x6fcf5a); M.add(GEO.sm, x + .5 * s, 2.3 * s, z + .6 * s, .16, .16, .16, 0, 0, 0, 0xff6b6b); TREES.push({ x, z, r:.5 * s }); }
     else { M.add(GEO.dode, x, .35 * s, z, .8 * s, .55 * s, .7 * s, srnd(), srnd(), 0, 0xb8b2c8); TREES.push({ x, z, r:.75 * s }); }
   }
-  for(let k = 0; k < 140; k++){
-    const a = srnd() * 6.283, r = 11 + srnd() * 27, x = Math.cos(a) * r, z = Math.sin(a) * r; if(!okSpot(x, z, .2)) continue;
-    const c = pick([0xffffff, 0xffd84a, 0xff8fb8, 0xb28dff]); M.add(GEO.cyl8, x, .12, z, .03, .24, .03, 0, 0, 0, 0x3f9a4a); M.add(GEO.sm, x, .28, z, .13, .08, .13, 0, 0, 0, c);
+  for(let k = 0; k < 230; k++){
+    const a = srnd() * 6.283, r = 11 + srnd() * (ISL_R - 11), x = Math.cos(a) * r, z = Math.sin(a) * r; if(!okSpot(x, z, .2)) continue;
+    const c = pick([0xffffff, 0xffd84a, 0xff8fb8, 0xb28dff]); M.add(GEO.cyl8, x, .12, z, .03, .24, .03, 0, 0, 0, 0x3f9a4a); M.add(GEO.ico, x, .28, z, .13, .08, .13, 0, 0, 0, c);
   }
   scene.add(new THREE.Mesh(M.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true })));
   // water
@@ -579,6 +604,7 @@ function buildIsland(){
     const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .8, 6, 1).translate(.65, 0, 0), new THREE.MeshLambertMaterial({ color:col, side:THREE.DoubleSide }));
     flag.position.set(wx(B, H - .4, -H + .4), 3.2, wz(B, H - .4, -H + .4)); scene.add(flag);
     baseVis.push({ shield, sign, cv, tex, shown:-1, lk, flag });
+    bedMesh.setColorAt(B.i, _c.set(lighten(BCOL[B.i], .4)));
   });
 }
 function drawSign(i, n){
@@ -587,6 +613,11 @@ function drawSign(i, n){
   rrect(x, 6, 6, w - 12, h - 12, 26); x.fillStyle = 'rgba(28,24,56,.86)'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#ffcd4d'; x.stroke();
   eggIcon(x, 42, 37, 15, '#ffcd4d'); x.font = '800 36px ' + FONT; x.fillStyle = '#fff7e8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+' + n, 116, 39, 120);
   v.tex.needsUpdate = true;
+}
+function placeBed(i, len){
+  const B = BASES[i], z0 = NROW_Z[0] - 1.2, cz = z0 + len / 2;
+  _m.compose(_v.set(wx(B, 0, cz), .17, wz(B, 0, cz)), _q.setFromEuler(_e.set(0, B.ry, 0)), _s.set(2 * H - 1.6, 1, len)); bedMesh.setMatrixAt(i, _m);
+  bedMesh.instanceMatrix.needsUpdate = true;
 }
 function groundY(x, z){ if(yardOf(x, z) >= 0) return .16; const r = Math.hypot(x, z); if(Math.abs(r - BELT_R) < .9) return .2; return 0; }
 
@@ -619,7 +650,7 @@ function collide(o, who){
 
 /* ======================================================================
    Game state. The host (or the single-player game) owns it; online clients get copies.
-   GS.bases[i]: coins, pend (coins waiting on the collect pad), slots, lockLv, lockEnd, cdEnd, nests[10] (tier or -1),
+   GS.bases[i]: coins, pend (coins waiting on the collect pad), slots, lockLv, lockEnd, cdEnd, nests[NMAX] (tier or -1),
    carry {t:tier, f:from base or -1, s:slot, st:stolen?, gt:grab time} — base i is also actor i.
    ====================================================================== */
 let GS = null, ME = -1, mode = 'demo';
@@ -661,7 +692,12 @@ function placeAtHome(i){ const a = actors[i], B = BASES[i]; a.x = a.rx = wx(B, S
    Host rules (single player runs these too). Intents: buy, grab, lock, up, deliver.
    ====================================================================== */
 let dirty = false;
-function fx(ev){ fxLocal(ev); if(mpActive() && MP.isHost) mpSend('fx', Object.assign({ mid:MP.match.mid }, ev)); dirty = true; }
+function fx(ev){
+  fxLocal(ev);
+  // older game versions only know 5 egg kinds: they get the nearest one in t, newer ones read the real kind from tt
+  if(mpActive() && MP.isHost) mpSend('fx', Object.assign({ mid:MP.match.mid }, ev, ev.t >= OLD_NT ? { t:OLD_NT - 1, tt:ev.t } : null));
+  dirty = true;
+}
 function hostIntent(i, k, d){
   if(!GS || GS.over) return false;
   const b = GS.bases[i], a = actors[i], x = a.x, z = a.z;
@@ -690,7 +726,7 @@ function hostIntent(i, k, d){
     fx({ k:'lock', a:i }); return true;
   }
   if(k === 'up'){
-    if(d.w === 'slots'){ const lv = (b.slots - 6) / 2; if(lv >= 2 || b.coins < SLOT_UP[lv]) return false; b.coins -= SLOT_UP[lv]; b.slots += 2; }
+    if(d.w === 'slots'){ const cost = slotCost(b); if(cost == null || b.coins < cost) return false; b.coins -= cost; b.slots = SLOT_STEPS[slotLv(b) + 1]; }
     else if(d.w === 'lock'){ if(b.lockLv >= 2 || b.coins < LOCK_UP[b.lockLv]) return false; b.coins -= LOCK_UP[b.lockLv]; b.lockLv++; if(b.cdEnd > b.lockEnd) b.cdEnd = Math.max(GS.t, b.lockEnd) + LOCK_CD[b.lockLv] * Math.min(1, (b.cdEnd - Math.max(GS.t, b.lockEnd)) / LOCK_CD[b.lockLv - 1]); }
     else return false;
     fx({ k:'up', a:i, w:d.w }); return true;
@@ -757,8 +793,8 @@ function route(i, tx, tz){
   return wp;
 }
 function botGo(i, st, tx, tz){ const br = actors[i].bot; br.st = st; br.wp = route(i, tx, tz); br.stuck = 0; }
-function botHome(i){ const B = BASES[i]; botGo(i, 'home', wx(B, (Math.random() - .5) * 4, 1.6 + Math.random()), wz(B, 0, 0)); const br = actors[i].bot; br.wp[br.wp.length - 1] = [wx(B, (Math.random() - .5) * 4, 1.4 + Math.random() * 1.2), wz(B, (Math.random() - .5) * 4, 1.4 + Math.random() * 1.2)]; }
-function intruderNear(i){ const B = BASES[i]; for(let j = 0; j < 4; j++){ if(j === i || !actors[j].on) continue; const a = actors[j]; if(Math.hypot(a.x - B.cx, a.z - B.cz) < 11 && !GS.bases[j].carry) return true; } return false; }
+function botHome(i){ const B = BASES[i], lx = (Math.random() - .5) * 5, lz = SPAWN[1] - .8 + Math.random() * 1.4; botGo(i, 'home', wx(B, lx, lz), wz(B, lx, lz)); }
+function intruderNear(i){ const B = BASES[i]; for(let j = 0; j < 4; j++){ if(j === i || !actors[j].on) continue; const a = actors[j]; if(Math.hypot(a.x - B.cx, a.z - B.cz) < H + 5.5 && !GS.bases[j].carry) return true; } return false; }
 function botStep(i, dt){
   const a = actors[i], br = a.bot, b = GS.bases[i], g = GS;
   if(!botsOn){ a.m = 0; return; }
@@ -792,7 +828,7 @@ function botStep(i, dt){
     if(br.think <= 0){
       br.think = 1.2 + Math.random() * 2.2;
       if(g.t >= b.cdEnd && intruderNear(i) && Math.random() < .55){ hostIntent(i, 'lock', {}); }
-      else if(b.slots < 10 && b.coins >= SLOT_UP[(b.slots - 6) / 2] * 1.6 && Math.random() < .3) hostIntent(i, 'up', { w:'slots' });
+      else if(slotCost(b) != null && b.coins >= slotCost(b) * 1.6 && Math.random() < .3) hostIntent(i, 'up', { w:'slots' });
       else {
         let best = null;
         for(const e of g.belt){ if(e.s > .8 || TIERS[e.t].price > b.coins || !canPlace(i, e.t)) continue; if(!best || e.t > best.t) best = e; }
@@ -1004,7 +1040,7 @@ function fxLocal(ev){
   else if(ev.k === 'caught'){ burst(a.rx, y + .8, a.rz, 16, ['#ffffff', '#ffcd4d', BCOL[ev.o]], 4); if(mine){ SFX.caught(); say(LINES.caughtMe); } else if(ev.o === ME && ME >= 0){ SFX.win(); say(LINES.saved); } }
   else if(ev.k === 'lock'){ if(mine){ SFX.lock(); say(LINES.locked); if(tutStep === 5) tutStep = 6; } else if(ME >= 0) tone(220, .15, 'square', .04); }
   else if(ev.k === 'coin'){ if(mine){ SFX.coin(); popText('+' + N(ev.n) + ' 🥚'); burst(a.rx, y, a.rz, 8, ['#ffcd4d', '#fff7e8'], 3, .8); if(tutStep === 3) tut(3); } }
-  else if(ev.k === 'up'){ if(mine){ SFX.up(); say(LINES.up); renderUpg(); } }
+  else if(ev.k === 'up'){ if(ev.w === 'slots'){ const B = BASES[ev.a]; burst(wx(B, 0, NROW_Z[2]), .8, wz(B, 0, NROW_Z[2]), 18, [BCOL[ev.a], '#ffcd4d', '#ffffff'], 4); } if(mine){ SFX.up(); say(LINES.up); renderUpg(); } }
   else if(ev.k === 'poor' && mine){ SFX.bonk(); say(LINES.poor); }
   else if(ev.k === 'full' && mine){ SFX.bonk(); say(LINES.full); }
 }
@@ -1029,13 +1065,13 @@ function hudFrame(){
   setTxt('timer', left < 0 ? '♾️' : '⏱️ ' + fmtSec(left));
   timerEl.classList.toggle('low', left >= 0 && left < 30);
   if(left >= 0 && left < 60 && !GS.saidMin && GS.dur >= 120){ GS.saidMin = true; say(LINES.minute); }
-  const can = (b.slots < 10 && b.coins >= SLOT_UP[(b.slots - 6) / 2]) || (b.lockLv < 2 && b.coins >= LOCK_UP[b.lockLv]);
+  const sc = slotCost(b), can = (sc != null && b.coins >= sc) || (b.lockLv < 2 && b.coins >= LOCK_UP[b.lockLv]);
   $('#btnUp').classList.toggle('can', can);
   const now = performance.now(); if(now - lastHud > 100){ lastHud = now; drawMini(); if(upOpen) renderUpg(true); }
 }
 const mini = $('#mini'), mx = mini.getContext('2d');
 function drawMini(){
-  const W = 224, c = W / 2, sc = c / 42, x = mx;
+  const W = 224, c = W / 2, sc = c / (ISL_R + 3.4), x = mx;
   x.clearRect(0, 0, W, W);
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   const map = (px, pz) => [c + (px * rx + pz * rz) * sc, c - (px * fx + pz * fz) * sc];
@@ -1056,14 +1092,14 @@ function drawMini(){
 }
 function renderUpg(soft){
   if(!upOpen || !GS || ME < 0) return;
-  const b = GS.bases[ME], sl = (b.slots - 6) / 2;
-  const key = [b.slots, b.lockLv, Math.floor(b.coins) >= (SLOT_UP[sl] || 1e9), Math.floor(b.coins) >= (LOCK_UP[b.lockLv] || 1e9), Math.floor(b.coins)].join('|');
+  const b = GS.bases[ME], sc = slotCost(b), lv = slotLv(b);
+  const key = [b.slots, b.lockLv, Math.floor(b.coins) >= (sc || 1e15), Math.floor(b.coins) >= (LOCK_UP[b.lockLv] || 1e9), Math.floor(b.coins)].join('|');
   if(soft && renderUpg.key === key) return; renderUpg.key = key;
   const row = (ic, title, from, to, cost, w) => `<div class="uprow"><span class="ic">${ic}</span><span class="tx"><b>${title}</b><small>${from}${to != null ? ' ➜ ' + to : ' ✅'}</small></span>
     ${cost != null ? `<button class="big-btn${b.coins >= cost ? '' : ''}" data-w="${w}"${b.coins >= cost ? '' : ' disabled'}>🥚 ${N(cost)}</button>` : ''}</div>`;
   $('#upgCard').innerHTML = `<h2>⬆️ ${L('كبّر بيتك', 'Upgrade your nest', 'Yuvanı geliştir')}</h2>
     <div class="tally"><span>🥚 ${N(Math.floor(b.coins))}</span></div>
-    ${row('🪺', L('أعشاش أكتر', 'More nests', 'Daha çok yuva'), N(b.slots), sl < 2 ? N(b.slots + 2) : null, sl < 2 ? SLOT_UP[sl] : null, 'slots')}
+    ${row('🪺', L('أعشاش أكتر', 'More nests', 'Daha çok yuva'), N(b.slots), sc != null ? N(SLOT_STEPS[lv + 1]) : null, sc, 'slots')}
     ${row('🔒', L('قفل أسرع', 'Faster lock', 'Daha hızlı kilit'), '⏳ ' + fmtSec(LOCK_CD[b.lockLv]), b.lockLv < 2 ? '⏳ ' + fmtSec(LOCK_CD[b.lockLv + 1]) : null, b.lockLv < 2 ? LOCK_UP[b.lockLv] : null, 'lock')}
     <button class="ghost-btn" id="bUpX">✅ ${L('تمام', 'OK', 'Tamam')}</button>`;
   $('#upgCard').querySelectorAll('button[data-w]').forEach(bt => bt.onclick = () => { ac(); intent('up', { w:bt.dataset.w }); });
@@ -1094,7 +1130,7 @@ function animActors(dt){
   }
 }
 function renderEggs(){
-  const cnt = [0, 0, 0, 0, 0]; let feet = 0, pi = 0;
+  const cnt = TIERS.map(() => 0); let feet = 0, pi = 0;
   const put = (t, x, y, z, yaw, s, roll) => { const m = eggMeshes[t]; if(cnt[t] >= EGG_CAP) return; _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, yaw, roll || 0)), _s.set(s, s, s)); m.setMatrixAt(cnt[t]++, _m); };
   if(GS){
     for(const e of GS.belt){
@@ -1109,10 +1145,14 @@ function renderEggs(){
     }
     GS.bases.forEach((b, i) => {
       const B = BASES[i];
-      for(let s = 0; s < 10; s++){
-        const t = b.nests[s], nx = nestX(i, s), nz = nestZ(i, s);
-        _m.compose(_v.set(nx, .16, nz), _q.identity(), _s.set(1, 1, 1)); nestMesh.setMatrixAt(i * 10 + s, _m);
-        nestMesh.setColorAt(i * 10 + s, _c.set(s < b.slots ? 0xffffff : 0x6a6480));
+      // the nest bed grows smoothly to the rows in use; the next upgrade's nests show grey, later ones are hidden
+      const bt = bedTarget(b.slots); if(bedLen[i] !== bt){ bedLen[i] = Math.abs(bt - bedLen[i]) < .02 || !bedLen[i] ? bt : lerp(bedLen[i], bt, .08); placeBed(i, bedLen[i]); }
+      const next = SLOT_STEPS[slotLv(b) + 1] || b.slots, grow = (bedLen[i] - .4) / 2;   // rows the bed covers right now
+      for(let s = 0; s < NMAX; s++){
+        const t = b.nests[s], nx = nestX(i, s), nz = nestZ(i, s), row = Math.floor(s / NCOLS);
+        const k = s < b.slots ? clamp(grow - row, 0, 1) : s < next ? .85 : 0, sk = t >= 0 ? 1 : k;
+        _m.compose(_v.set(nx, .16, nz), _q.identity(), _s.set(sk, sk, sk)); nestMesh.setMatrixAt(i * NMAX + s, _m);
+        nestMesh.setColorAt(i * NMAX + s, _c.set(s < b.slots ? 0xffffff : 0x6a6480));
         if(t >= 0) put(t, nx, .33, nz, B.ry + Math.sin(T * 1.3 + s) * .15, .66, Math.sin(T * 2.1 + s * 1.3) * .05);
       }
       const c = b.carry, a = actors[i], g = glowSpr[i];
@@ -1138,7 +1178,7 @@ function animArrow(){
   const c = ME >= 0 && GS && GS.bases[ME].carry && state === 'play';
   homeArrow.visible = !!c && !inYard(ME, P.x, P.z);
   if(!homeArrow.visible) return;
-  const B = BASES[ME], [tx, tz] = yardOf(P.x, P.z) >= 0 || Math.hypot(P.x - B.cx, P.z - B.cz) < 9 ? gatePt(ME, GATE_IN) : gatePt(ME, GATE_OUT);
+  const B = BASES[ME], [tx, tz] = yardOf(P.x, P.z) >= 0 || Math.hypot(P.x - B.cx, P.z - B.cz) < H + 3.5 ? gatePt(ME, GATE_IN) : gatePt(ME, GATE_OUT);
   const ang = Math.atan2(tx - P.x, tz - P.z);
   homeArrow.position.set(P.x + Math.sin(ang) * 1.5, groundY(P.x, P.z) + .06, P.z + Math.cos(ang) * 1.5); homeArrow.rotation.y = ang + Math.PI;
   homeArrow.material.color.set(BCOL[ME]);
@@ -1156,7 +1196,7 @@ function startDemo(){
   mode = 'demo'; ME = -1; GS = newGame(0); GS.spawnT = 0;
   for(let k = 0; k < 6; k++){ GS.belt.push({ id:GS.nid++, t:rollTier(), s:k / 6 * .9 }); }
   const hs = botHeroes([]);
-  for(let i = 0; i < 4; i++){ setActor(i, 'bot', hs[i], null, HERO_NAME[hs[i]]); placeAtHome(i); GS.bases[i].nests = [0, 1, 0, -1, -1, -1, -1, -1, -1, -1].map((t, s) => s < 2 + i % 2 ? (i + s) % 3 : -1); GS.bases[i].coins = 80; }
+  for(let i = 0; i < 4; i++){ setActor(i, 'bot', hs[i], null, HERO_NAME[hs[i]]); placeAtHome(i); GS.bases[i].nests = fitNests([]).map((t, s) => s < 2 + i % 2 ? (i + s) % 3 : -1); GS.bases[i].coins = 80; }
 }
 function showMenu(){
   if(MP.t){ MP.tok++; mpClose(); MP.screen = 'off'; }
@@ -1452,7 +1492,7 @@ function mpMsg(ev, p){
   const who = M.pl.find(x => x.id === p.id);
   if(ev === 'pos'){
     if(!who || p.id === MP.id) return; const a = actors[who.c]; if(a.kind !== 'remote') return;
-    a.x = clamp(+p.x || 0, -45, 45); a.z = clamp(+p.z || 0, -45, 45); a.f = +p.f || 0; a.m = clamp(+p.m || 0, 0, 1);
+    a.x = clamp(+p.x || 0, -ISL_R - 3, ISL_R + 3); a.z = clamp(+p.z || 0, -ISL_R - 3, ISL_R + 3); a.f = +p.f || 0; a.m = clamp(+p.m || 0, 0, 1);
   } else if(ev === 'in'){
     if(!MP.isHost || !who || actors[who.c].kind !== 'remote') return;
     const d = { e:p.e | 0, b:p.b | 0, s:p.s | 0, w:p.w === 'slots' || p.w === 'lock' ? p.w : '' };
@@ -1460,7 +1500,10 @@ function mpMsg(ev, p){
   } else if(ev === 'st'){
     if(MP.isHost || p.id !== M.host) return; mpApply(p);
   } else if(ev === 'fx'){
-    if(MP.isHost || p.id !== M.host) return; if(typeof p.k === 'string' && (p.a | 0) >= 0 && (p.a | 0) < 4) fxLocal(p);
+    if(MP.isHost || p.id !== M.host) return;
+    if(p.tt != null) p.t = p.tt;                                  // the real tier (t is capped for older versions)
+    if(p.t != null) p.t = clamp(p.t | 0, 0, NT - 1); if(p.o != null) p.o = clamp(p.o | 0, 0, 3);
+    if(typeof p.k === 'string' && (p.a | 0) >= 0 && (p.a | 0) < 4) fxLocal(p);
   } else if(ev === 'end'){
     if(p.id === M.host && !MP.isHost) mpShowEnd(p);
   }
@@ -1476,11 +1519,12 @@ function mpPack(){
 function mpApply(p){
   if(!GS || !Array.isArray(p.belt) || !Array.isArray(p.b) || p.b.length !== 4) return;
   GS.t = +p.t || 0; GS.dur = +p.dur || 0;
-  GS.belt = p.belt.filter(e => Array.isArray(e)).map(e => ({ id:e[0] | 0, t:clamp(e[1] | 0, 0, 4), s:clamp(+e[2] || 0, 0, 1) }));
+  GS.belt = p.belt.filter(e => Array.isArray(e)).map(e => ({ id:e[0] | 0, t:clamp(e[1] | 0, 0, NT - 1), s:clamp(+e[2] || 0, 0, 1) }));
+  // an older host sends 10 nests and up to 10 slots: pad to 30, clamp everything to what this version has
   p.b.forEach((q, i) => { if(!Array.isArray(q)) return; const b = GS.bases[i];
-    b.coins = +q[0] || 0; b.pend = +q[1] || 0; b.slots = clamp(q[2] | 0, 6, 10); b.lockLv = clamp(q[3] | 0, 0, 2); b.lockEnd = +q[4]; b.cdEnd = +q[5];
-    if(Array.isArray(q[6]) && q[6].length === 10) b.nests = q[6].map(t => Number.isInteger(t) && t >= -1 && t < 5 ? t : -1);
-    b.carry = Array.isArray(q[7]) ? { t:clamp(q[7][0] | 0, 0, 4), f:q[7][1] | 0, s:q[7][2] | 0, st:q[7][3] ? 1 : 0, gt:GS.t } : null; });
+    b.coins = +q[0] || 0; b.pend = +q[1] || 0; b.slots = snapSlots(q[2]); b.lockLv = clamp(q[3] | 0, 0, 2); b.lockEnd = +q[4] || 0; b.cdEnd = +q[5] || 0;
+    if(Array.isArray(q[6]) && q[6].length >= 1 && q[6].length <= NMAX) b.nests = fitNests(q[6]);
+    b.carry = Array.isArray(q[7]) ? { t:clamp(q[7][0] | 0, 0, NT - 1), f:clamp(q[7][1] | 0, -1, 3), s:clamp(q[7][2] | 0, -1, NMAX - 1), st:q[7][3] ? 1 : 0, gt:GS.t } : null; });
   if(Array.isArray(p.a)) p.a.forEach((q, i) => {
     const a = actors[i];
     if(Array.isArray(q)){ if(a.kind !== 'bot' && i !== ME){ setActor(i, 'bot', a.hero, null, HERO_NAME[a.hero]); a.rx = +q[0]; a.rz = +q[1]; } if(a.kind === 'bot'){ a.x = +q[0] || 0; a.z = +q[1] || 0; a.f = +q[2] || 0; a.m = +q[3] || 0; } }
@@ -1709,7 +1753,7 @@ function frame(now){
     else if(state === 'menu' || state === 'select' || (state === 'mp' && !MP.match)){
       if(mode === 'demo') tick(dt, false); else T += dt;
       menuT += dt; const a = menuT * .06;
-      camera.position.set(Math.sin(a) * 34, 24, Math.cos(a) * 34); camera.lookAt(0, 0, 0);
+      camera.position.set(Math.sin(a) * 44, 30, Math.cos(a) * 44); camera.lookAt(0, 0, 0);
     }
     if(camOverride){ camera.position.set(camOverride[0], camOverride[1], camOverride[2]); camera.lookAt(camOverride[3], camOverride[4], camOverride[5]); }
     beltMesh.rotation.y = -(BELT_V / BELT_R) * (GS ? GS.t : T);
@@ -1726,7 +1770,7 @@ function frame(now){
 window.__heist = {
   get state(){ return state; }, get me(){ return ME; }, get mode(){ return mode; }, get G(){ return GS; }, P, get hero(){ return heroId; }, get rot(){ return ROT; }, get fps(){ return fps; }, get dpr(){ return dpr; },
   get ctx(){ return ctxNow ? ctxNow.k : null; }, ctxFull:() => context(), act:() => doAction(), save:() => JSON.parse(JSON.stringify(SAVE)), saveNow:() => saveSP(),
-  TIERS, BASES, NEST_L, PAD_COIN, PAD_LOCK, H,
+  TIERS, BASES, NEST_L, PAD_COIN, PAD_LOCK, H, D, ISL_R, NMAX, SLOT_STEPS, SLOT_UP,
   base:i => JSON.parse(JSON.stringify(GS.bases[i])), value:i => eggValue(GS.bases[i]), count:i => eggCount(GS.bases[i]),
   actor:i => { const a = actors[i]; return { kind:a.kind, hero:a.hero, x:a.x, z:a.z, rx:a.rx, rz:a.rz, on:a.on, st:a.bot && a.bot.st, visible:!!(a.h && a.h.grp.visible) }; },
   tp(x, z){ P.x = x; P.z = z; P.vx = P.vz = 0; collide(P, ME); const a = actors[ME]; a.x = a.rx = P.x; a.z = a.rz = P.z; snapCam = true; },
