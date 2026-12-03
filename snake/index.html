@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vgpwtrzplggvlsuvqsas.supabase.co wss://vgpwtrzplggvlsuvqsas.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../i18n.js"></script>
+<script src="../rt.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title data-en="Bobo Snakes" data-tr="Bobo Yılanları">ثعابين بوبو</title>
+<meta name="description" content="ثعابين بوبو: ساحة ليلية فيها نقاط بتلمع. كُل النقاط لتكبر، اركض بسرعة، ولفّ حوالين التعابين التانية. ألوان وروس حيوانات بتفتحها باللعب، والأولاد بيلعبوا معك أونلاين." data-en="Bobo Snakes: a night arena full of glowing dots. Eat dots to grow, zoom with the boost and curl around the other snakes. Unlock colours and animal heads by playing, and play online with other kids." data-tr="Bobo Yılanları: parlayan noktalarla dolu bir gece arenası. Büyümek için noktaları ye, hızlan ve diğer yılanların etrafını sar. Oynayarak renkler ve hayvan kafaları aç, diğer çocuklarla çevrimiçi oyna.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bobo Land">
+<meta name="theme-color" content="#101a30">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* «ثعابين بوبو»: a top-down snake arena (2D canvas). Works upright or sideways. */
+:root{
+  --cream:#fbfdff; --cream-2:#e9f5ff; --cream-3:#cfe6f7; --ink:#1f3550; --muted:#5a7390;
+  --gold:#ffc23d; --gold-d:#c98f12; --mint:#45d49a; --mint-d:#23946a; --pink:#ff8fb1; --pink-d:#c95a83; --sky:#6cc4ff; --sky-d:#3a8fd0;
+  --night:#101a30;
+  --display:"Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif;
+  --body:"Tajawal",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html{box-sizing:border-box;height:100%;background:var(--night)}
+*,*::before,*::after{box-sizing:inherit}
+body{height:100%;margin:0;background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#stage{position:fixed;inset:0;overflow:hidden;--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#touch{position:absolute;inset:0;z-index:2;touch-action:none}
+
+/* ---------- cards ---------- */
+.overlay{position:absolute;inset:0;z-index:20;display:flex;background:rgba(8,14,30,.45);overflow-y:auto;
+  padding-left:max(16px,var(--sa-l));padding-right:max(16px,var(--sa-r));padding-block:calc(66px + var(--sa-t)) calc(14px + var(--sa-b))}
+.overlay.dim{background:rgba(8,14,30,.66)}
+.card{width:100%;max-width:470px;margin:auto;background:var(--cream);border-radius:30px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;
+  box-shadow:0 0 0 4px #fff,0 10px 0 4px rgba(0,0,0,.25),0 24px 60px rgba(0,0,0,.45);animation:cardIn .3s ease-out;position:relative}
+.card.wide{max-width:760px}
+@keyframes cardIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.card h1{font-family:var(--display);font-weight:800;font-size:40px;line-height:1.1;margin:0;color:var(--ink)}
+.card h2{font-family:var(--display);font-weight:800;font-size:29px;line-height:1.15;margin:0}
+.card p{margin:0;color:var(--muted);line-height:1.45;font-size:17px;font-weight:700;text-wrap:balance}
+.big-btn{border:0;border-radius:20px;background:var(--gold);color:#4a2c00;font-family:var(--display);font-weight:800;font-size:24px;padding:11px 26px;min-width:180px;box-shadow:0 6px 0 var(--gold-d)}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gold-d)}
+.big-btn.pink{background:var(--pink);color:#4a0f2a;box-shadow:0 6px 0 var(--pink-d)}
+.big-btn.mint{background:var(--mint);color:#063d2a;box-shadow:0 6px 0 var(--mint-d)}
+.big-btn.sky{background:var(--sky);color:#06304f;box-shadow:0 6px 0 var(--sky-d)}
+.ghost-btn{border:0;background:var(--cream-2);border-radius:16px;padding:11px 18px;font-weight:800;font-size:18px;box-shadow:0 4px 0 var(--cream-3);font-family:var(--display)}
+.ghost-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cream-3)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.bigstar{font-size:64px;line-height:1;animation:spin .7s ease-out;filter:drop-shadow(0 6px 0 rgba(31,53,80,.2))}
+@keyframes spin{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
+.stars{font-size:46px;letter-spacing:4px;line-height:1;direction:ltr}
+.stars i{font-style:normal;opacity:.22;filter:grayscale(1)}
+.stars i.on{opacity:1;filter:none;display:inline-block;animation:spin .6s ease-out both}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 12px;font-family:var(--display);font-weight:800;font-size:18px;background:var(--rc,#ddd);color:#1f3550;line-height:1.4;direction:ltr}
+.icon-btn{width:50px;height:50px;flex:none;border:3px solid #fff;border-radius:18px;background:var(--cream);font-size:24px;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.3);padding:0;position:relative}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.sndbtn{position:absolute;top:10px;inset-inline-end:10px}
+.logo{font-size:58px;line-height:1;animation:wob 2.4s ease-in-out infinite;filter:drop-shadow(0 5px 0 rgba(31,53,80,.2))}
+@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-6px)}}
+.pv{width:100%;max-width:300px;height:74px;display:block}
+
+/* skins */
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%}
+.sk{border:0;border-radius:20px;background:#fff;padding:6px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 0 0 3px var(--cream-3),0 5px 0 rgba(31,53,80,.2);position:relative;min-width:0}
+.sk canvas{width:100%;height:46px;display:block}
+.sk b{font-family:var(--display);font-weight:800;font-size:16px;line-height:1.15}
+.sk small{font-family:var(--display);font-weight:800;font-size:14px;direction:ltr;color:var(--muted)}
+.sk.on{box-shadow:0 0 0 4px var(--gold),0 5px 0 rgba(31,53,80,.2);transform:translateY(-4px)}
+.sk.lock canvas{opacity:.45}
+.sk .lk{position:absolute;top:4px;inset-inline-end:6px;font-size:16px}
+
+/* ---------- HUD ---------- */
+.hud{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none;
+  padding:calc(8px + var(--sa-t)) max(10px,var(--sa-r)) 0 max(10px,var(--sa-l));direction:ltr}
+.hud > *{pointer-events:auto}
+.hl{display:flex;gap:8px;align-items:flex-start}
+.hstat{display:flex;flex-direction:column;gap:4px;align-items:flex-start;pointer-events:none}
+.pill{font-family:var(--display);font-weight:800;font-size:19px;color:#fff;background:rgba(0,0,0,.38);border-radius:999px;padding:2px 12px;line-height:1.35;white-space:nowrap;direction:ltr}
+.pill.time.low{background:rgba(232,48,79,.75)}
+.board{pointer-events:none;background:rgba(0,0,0,.34);border-radius:16px;padding:6px 10px;min-width:150px;max-width:44vw;font-family:var(--display);font-weight:800;font-size:15px;color:#fff;line-height:1.35}
+.board div{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.board div span{flex:1;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.board div i{font-style:normal;opacity:.85}
+.board .me{color:#ffd76a}
+.board .sep{height:1px;background:rgba(255,255,255,.25);margin:2px 0}
+.roomchip{position:absolute;z-index:5;left:50%;bottom:calc(12px + var(--sa-b));transform:translateX(-50%);background:rgba(0,0,0,.38);color:#fff;border-radius:999px;padding:2px 14px;font-family:var(--display);font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap}
+.joy{position:absolute;z-index:4;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.5);pointer-events:none}
+.knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#btnBoost{position:absolute;z-index:4;--s:96px;width:var(--s);height:var(--s);right:max(20px,calc(var(--sa-r) + 12px));bottom:calc(24px + var(--sa-b));border-radius:50%;border:4px solid #fff;padding:0;
+  display:grid;place-items:center;font-size:40px;line-height:1;touch-action:none;background:radial-gradient(circle at 35% 30%,#ffc2d6,#ff7aa6 60%,#d9507f);box-shadow:0 7px 0 #a8325c,0 0 0 6px rgba(255,255,255,.18)}
+#btnBoost.on{transform:translateY(4px) scale(.96);box-shadow:0 3px 0 #a8325c,0 0 0 10px rgba(255,143,177,.35)}
+#btnBoost.off{filter:grayscale(.8);opacity:.6}
+.pop{position:absolute;z-index:7;left:50%;top:36%;transform:translate(-50%,-50%);pointer-events:none;font-family:var(--display);font-weight:800;font-size:40px;color:#fff;
+  text-shadow:0 4px 0 #2a3a66,0 0 3px #2a3a66;white-space:nowrap;animation:popUp 1.6s ease-out forwards}
+@keyframes popUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+#toast{position:absolute;z-index:9;left:50%;top:calc(25% + var(--sa-t));transform:translateX(-50%);background:var(--cream);border-radius:18px;padding:8px 16px;font-family:var(--display);font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.25);max-width:80%;text-align:center;pointer-events:none}
+/* online cards */
+.mp-cols{display:flex;gap:18px;width:100%;align-items:center;justify-content:center;flex-wrap:wrap}
+.mp-col{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1 1 230px;min-width:0}
+.mp-code{display:flex;gap:8px;direction:ltr;justify-content:center;align-items:center}
+.mp-code b{width:54px;height:66px;border-radius:16px;background:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--ink);box-shadow:inset 0 0 0 3px var(--cream-3),0 4px 0 rgba(30,50,70,.2)}
+.mp-code b.cur{box-shadow:inset 0 0 0 3px var(--gold),0 4px 0 rgba(30,50,70,.2)}
+.mp-msg{min-height:22px;font-weight:800;color:#c8283c!important}
+.keypad{display:grid;grid-template-columns:repeat(3,68px);gap:8px;direction:ltr;flex:none}
+.keypad button{height:56px;border:0;border-radius:16px;background:#fff;font-family:var(--display);font-weight:800;font-size:30px;line-height:1;box-shadow:0 4px 0 var(--cream-3)}
+.keypad .ok{background:var(--mint);color:#063d2a;box-shadow:0 4px 0 var(--mint-d)}
+.pslots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%}
+.pslot{background:#fff;border-radius:16px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 0 0 3px var(--c,var(--cream-3)),0 4px 0 rgba(30,50,70,.2);font-family:var(--display);font-weight:800;font-size:14px;min-width:0}
+.pslot i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--c,var(--cream-2));display:block}
+.pslot.empty i{background:var(--cream-2);opacity:.6}
+.pslot span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spin{display:inline-block;animation:spinL 1.2s linear infinite}
+@keyframes spinL{to{transform:rotate(360deg)}}
+@media (max-height:480px){
+  .card{gap:8px;padding:12px 16px} .card h1{font-size:32px} .card h2{font-size:24px} .logo{font-size:42px} .bigstar{font-size:46px}
+  .big-btn{font-size:20px;padding:8px 18px;min-width:140px} .ghost-btn{padding:7px 12px;font-size:16px}
+  .board{font-size:13px;min-width:120px} .pill{font-size:16px} #btnBoost{--s:80px;font-size:32px}
+  .overlay{padding-block:calc(60px + var(--sa-t)) calc(8px + var(--sa-b))}
+  .keypad{grid-template-columns:repeat(3,62px);gap:6px} .keypad button{height:46px;font-size:26px} .mp-code b{width:44px;height:52px;font-size:34px}
+}
+@media (max-width:420px){ .board{font-size:13px;min-width:116px} .pill{font-size:16px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+<canvas id="cv" aria-label="ثعابين بوبو" data-en-aria="Bobo Snakes" data-tr-aria="Bobo Yılanları"></canvas>
+<div id="touch"></div>
+<header class="hud" id="hud" hidden>
+  <div class="hl">
+    <button class="icon-btn" id="btnPause" aria-label="استراحة" data-en-aria="Pause" data-tr-aria="Mola">⏸️</button>
+    <div class="hstat"><div class="pill time" id="hudTime">⏱ 3:00</div><div class="pill" id="hudLen">📏 10</div></div>
+  </div>
+  <div class="board" id="board"></div>
+</header>
+<div class="roomchip" id="roomChip" hidden></div>
+<div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
+<button class="pbtn" id="btnBoost" hidden aria-label="سرعة" data-en-aria="Boost" data-tr-aria="Hız">⚡</button>
+<div id="pops"></div>
+<div id="toast" hidden></div>
+<div class="overlay" id="overlay"><div class="card" id="card"></div></div>
+</div>
+
+<script src="../world.js"></script>
+<script type="module" src="./game.js"></script>
+<script src="../back.js"></script>
+<script>BoboBack.init({
+  visible: () => { const o = document.getElementById('overlay'); const h = window.__snake; return !o.hidden && h && (['menu', 'skins'].includes(h.state) || (h.state === 'mp' && ['menu', 'keypad', 'error'].includes(h.mpScreen))); },
+  onBack: () => { const h = window.__snake; if(!h) location.href = '../'; else if(h.state === 'skins' || h.state === 'mp') h.back(); else location.href = '../'; },
+  mount: document.getElementById('stage')
+});</script>
+<script src="../friends.js"></script>
+<script src="../invitepop.js" data-game="snake"></script>
+</body>
+</html>
