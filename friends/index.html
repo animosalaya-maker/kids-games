@@ -41,6 +41,7 @@ h1{font-family:var(--display);font-weight:800;font-size:clamp(32px,9vw,42px);lin
 .me::before{content:"";position:absolute;inset:-40% -20% auto;height:120%;background:radial-gradient(closest-side,rgba(255,205,77,.22),transparent);pointer-events:none}
 .me .who{position:relative;display:flex;align-items:center;justify-content:center;gap:12px}
 .me .who b{font-family:var(--display);font-size:22px;font-weight:800}
+.me .who .lvchip{font-family:var(--display);font-weight:800;font-size:15px;background:#ffcd4d;color:#3a2a00;border-radius:999px;padding:3px 10px;box-shadow:0 3px 0 #c48f12;white-space:nowrap}
 .me .lbl{position:relative;display:block;margin-top:10px;color:#e3d9ff;font-weight:700;font-size:15px}
 .code{position:relative;direction:ltr;font-family:var(--display);font-weight:800;font-size:clamp(42px,13vw,58px);letter-spacing:.08em;line-height:1.05;color:var(--gold);
   text-shadow:0 4px 0 #6b4a00,0 0 26px rgba(255,205,77,.45);margin:2px 0 12px;font-variant-numeric:tabular-nums}
@@ -321,6 +322,7 @@ function renderMe(){
   const who = $('meWho'); who.innerHTML = '';
   who.appendChild(F.avatarEl(Object.assign({}, me, myLook()), 64));
   const b = document.createElement('b'); b.textContent = F.nick(me) || L('أنا', 'Me', 'Ben'); who.appendChild(b);
+  if(W.level){ const lv = document.createElement('span'); lv.className = 'lvchip'; lv.id = 'meLevel'; lv.textContent = '⭐ ' + L('مستوى ', 'Lv ', 'Sv ') + W.level().lv; who.appendChild(lv); }
 }
 function render(){
   // invites

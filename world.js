@@ -2,6 +2,7 @@
 (function(){
 'use strict';
 const KEY = 'bobo_world';
+const SRC = document.currentScript && document.currentScript.src;
 const T = window.L || ((a) => a);
 const COLORS = {
   purple:{ name:T('بنفسجي','Purple','Mor'), price:0,   color:'#9b6bff', light:'#d2bcff', belly:'#b993ff' },
@@ -22,9 +23,44 @@ function load(){
   if(mem) return mem;
   try{ const v = JSON.parse(localStorage.getItem(KEY)); mem = Object.assign(blank(), v || {}); }catch(e){ mem = blank(); }
   if(!mem.outfit) mem.outfit = blank().outfit;
+  if(typeof mem.lv !== 'number') mem.lv = levelOf(xpOf(mem)).lv;   /* old saves: start at the level the coins already earned give */
   return mem;
 }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+function save(){ checkLevel(mem); try{ localStorage.setItem(KEY, JSON.stringify(mem)); }catch(e){} }
+/* another tab (or a game page) changed the save: read it again next time */
+try{ addEventListener('storage', e => { if(e.key === KEY) mem = null; }); }catch(e){}
+
+/* ---------- account level («المستوى») ----------
+   XP = every coin ever earned (total) + 20 XP the first time each day a game page is opened (px).
+   Old saves start at the level their total already gives. Level 2 needs 30 XP (a few minutes),
+   every next level a bit more (30 + 12·(L−1) + 0.9·(L−1)²), up to level 100. */
+const XP_OPEN = 20, MAX_LV = 100;
+const needFor = lv => Math.round(30 + 12 * (lv - 1) + 0.9 * (lv - 1) * (lv - 1));
+function levelOf(xp){ let lv = 1; xp = Math.max(0, Math.floor(xp)); while(lv < MAX_LV && xp >= needFor(lv)){ xp -= needFor(lv); lv++; } return { lv, xp, need:lv >= MAX_LV ? 0 : needFor(lv) }; }
+const xpOf = w => (w.total || 0) + (w.px || 0);
+let lastXp = null;
+function checkLevel(w){
+  if(!w) return;
+  const xp = xpOf(w), lv = levelOf(xp).lv;
+  if(typeof w.lv !== 'number' || lv < w.lv) w.lv = lv;               /* first time (old save) or a restored code: no party */
+  else if(lv > w.lv){ w.lv = lv; setTimeout(() => levelToast(lv), 700); }
+  if(lastXp !== xp){ lastXp = xp; setTimeout(() => { try{ window.dispatchEvent(new CustomEvent('bobo-level', { detail:World.level() })); }catch(e){} }, 0); }
+}
+function levelToast(lv){
+  try{
+    if(!document.body) return;
+    const el = document.createElement('div'); el.id = 'bobo-lvup'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span style="font-size:44px;line-height:1">⭐</span><span><b style="display:block;font-size:15px;opacity:.9"></b><b style="display:block;font-size:30px;line-height:1.05"></b></span>';
+    const bs = el.querySelectorAll('b'); bs[0].textContent = T('مستوى جديد!', 'Level up!', 'Seviye atladın!'); bs[1].textContent = T('المستوى ', 'Level ', 'Seviye ') + AR(lv);
+    el.style.cssText = 'position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%) scale(.6);opacity:0;z-index:9500;display:flex;align-items:center;gap:12px;' +
+      'background:linear-gradient(135deg,#7b4dff,#4b2bc4);color:#ffe27a;border:3px solid #ffcd4d;font:800 20px "Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif;padding:10px 22px;border-radius:24px;' +
+      'box-shadow:0 6px 0 #2f1a85,0 14px 40px rgba(0,0,0,.45);pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1);white-space:nowrap';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = '1'; el.style.transform = 'translateX(-50%) scale(1)'; }));
+    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(-50%) translateY(-16px) scale(.9)'; }, 2800);
+    setTimeout(() => el.remove(), 3400);
+  }catch(e){}
+}
 
 const AR = n => (window.I18N ? I18N.num(n) : String(n).replace(/\d/g, d => d));
 function toast(text){
@@ -68,6 +104,12 @@ const World = {
   get stats(){ const w = load(); return w.stats || { plays:0, games:{}, wins:0 }; },
   get total(){ return load().total || 0; },
   get owned(){ return load().owned.slice(); },
+  /* account level: { lv, xp (inside this level), need (XP for the next level, 0 at the top), pct, total XP } */
+  level(){ const t = xpOf(load()), r = levelOf(t); return { lv:r.lv, xp:r.xp, need:r.need, pct:r.need ? Math.floor(r.xp * 100 / r.need) : 100, total:t }; },
+  levelFor(xp){ return levelOf(xp); },
+  XP_OPEN, MAX_LV,
+  /* read the save from storage again (e.g. the home page coming back from the browser cache) */
+  reload(){ mem = null; },
   /* the save code also carries the friends identity (bobo_fr_secret), so friends move to the new phone too */
   exportCode(){ const w = Object.assign({}, load()); try{ const s = localStorage.getItem('bobo_fr_secret'); if(s) w.fr = s; }catch(e){} return 'BOBO-' + btoa(unescape(encodeURIComponent(JSON.stringify(w)))).replace(/=+$/, ''); },
   importCode(code){
@@ -76,7 +118,7 @@ const World = {
       const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
       if(typeof data !== 'object' || typeof data.coins !== 'number' || !Array.isArray(data.owned)) return false;
       if(typeof data.fr === 'string' && /^[A-Za-z0-9_-]{43,128}$/.test(data.fr)){ try{ localStorage.setItem('bobo_fr_secret', data.fr); localStorage.removeItem('bobo_fr_code'); }catch(e){} }
-      delete data.fr;
+      delete data.fr; delete data.lv;
       mem = Object.assign(blank(), data); save(); return true;
     }catch(e){ return false; }
   },
@@ -90,6 +132,21 @@ const World = {
   }
 };
 window.World = World;
+
+/* +20 XP the first time each day a game page is opened (keyed by the page's folder, e.g. "town/") */
+(function(){
+  let base = '';
+  try{ base = new URL('.', SRC || location.href).pathname; }catch(e){ return; }
+  const path = location.pathname;
+  if(!path.startsWith(base)) return;
+  const key = path.slice(base.length).replace(/[^/]*$/, '');
+  if(!key || /^(friends|admin|shop|store|supabase|scripts)\//.test(key)) return;
+  const w = load(), d = today();
+  if(!w.vis || w.vis.d !== d) w.vis = { d, p:[] };
+  if(w.vis.p.includes(key)) return;
+  w.vis.p.push(key); w.px = (w.px || 0) + XP_OPEN; save();
+  setTimeout(() => toast('+' + AR(XP_OPEN) + ' ⭐ ' + T('للمستوى', 'level points', 'seviye puanı')), 1500);
+})();
 })();
 
 /* Graphics level for the 3D games (window.BoboGfx). Weak phones (2 GB of memory or less, an entry-level GPU, or software

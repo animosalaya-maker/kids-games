@@ -20,52 +20,105 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
-/* Layout: a kid's home screen. Bobo + coins on top, today's gift, then every game as a big bright tile grouped by how many kids play. */
+/* Layout: an app-store style home. Kid + level + coins on top, a big swipeable banner of the newest games,
+   then rows of big game cards by kind (top, strong, quick, learn, Bobo Star, Obby, with friends, worlds). Every row scrolls sideways; «الكل» opens it as a grid. */
 :root{
   --night:#1c1838; --night-2:#2a2452; --night-3:#362e68; --face:#2f2858;
   --ink:#fff7e8; --muted:#bdb4e6; --gold:#ffcd4d; --gold-d:#c48f12; --bobo:#9b6bff; --party:#ff5a5f; --mint:#3fd47a;
   --display:"Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif; --body:"Tajawal",system-ui,sans-serif;
+  --gut:max(14px,env(safe-area-inset-left,0px));
   color-scheme:dark;
 }
 html{box-sizing:border-box;min-height:100%;background:var(--night)}
 *,*::before,*::after{box-sizing:inherit}
-body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overflow-x:hidden}
 [hidden]{display:none!important}
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:calc(14px + env(safe-area-inset-top,0px)) calc(28px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
+.wrap{max-width:760px;margin:0 auto;padding-left:var(--gut);padding-right:max(14px,env(safe-area-inset-right,0px));
+  padding-block:calc(10px + env(safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px}
 
-.top{display:flex;align-items:center;gap:12px}
-#avatar{width:76px;height:76px;flex:none}
-.brand{flex:1;min-width:0}
-.brand h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,8.5vw,44px);line-height:1;margin:0;color:var(--gold);text-shadow:0 4px 0 var(--face)}
-.brand span{color:var(--muted);font-size:14px}
-.lang-btn{flex:none;border:0;width:44px;height:44px;border-radius:14px;background:var(--night-3);font-size:22px;box-shadow:0 4px 0 var(--face)}
-.fr-btn{position:relative}
-.fr-badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#ff3b4e;color:#fff;font:800 13px/22px var(--display);font-style:normal;
+/* top bar: avatar, name + level, coins, language */
+.top{display:flex;align-items:center;gap:10px}
+#avatar{width:58px;height:58px;flex:none;border-radius:20px;background:var(--night-3);box-shadow:0 4px 0 var(--face);cursor:pointer}
+.me{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.me .kid{font-family:var(--display);font-weight:800;font-size:20px;line-height:1.1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.lvl{display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;min-width:0;width:100%}
+.lvl .st{flex:none;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px 0 7px;border-radius:999px;background:var(--gold);color:#3a2a00;font:800 15px/1 var(--display);box-shadow:0 3px 0 var(--gold-d);white-space:nowrap}
+.lvl .bar{flex:1;min-width:36px;max-width:190px;height:12px;border-radius:99px;background:var(--night-3);overflow:hidden;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.lvl .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffd75e,#ffb020);transition:width .6s}
+.lvl small{flex:none;font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.coins{flex:none;display:flex;align-items:center;gap:5px;background:var(--night-3);border-radius:999px;padding:7px 12px;font-family:var(--display);font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 var(--face)}
+.lang-btn{flex:none;border:0;width:40px;height:40px;border-radius:14px;background:var(--night-3);font-size:20px;box-shadow:0 4px 0 var(--face)}
+@media (max-width:380px){#avatar{width:50px;height:50px}.coins{font-size:17px;padding:6px 9px}.lvl small{display:none}}
+.fr-badge{position:absolute;top:-6px;inset-inline-end:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff3b4e;color:#fff;font:800 12px/20px var(--display);font-style:normal;
   box-shadow:0 0 0 3px var(--night);animation:pop 1.6s ease-in-out infinite}
 @keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
-@media (max-width:420px){.top{gap:8px}#avatar{width:62px;height:62px}.lang-btn{width:42px;height:42px}.coins{padding:8px 11px;font-size:20px}.brand span{display:none}}
 .fr-code{direction:ltr;font-family:var(--display);font-weight:800;font-size:46px;letter-spacing:.08em;color:var(--gold);line-height:1;text-shadow:0 0 22px rgba(255,205,77,.4)}
-.coins{flex:none;display:flex;align-items:center;gap:6px;background:var(--night-3);border-radius:999px;padding:8px 14px;font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;box-shadow:0 4px 0 var(--face)}
 
-.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pill-btn{border:0;border-radius:22px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;box-shadow:0 6px 0 var(--face);min-width:0}
-.pill-btn .ic{font-size:36px;line-height:1;flex:none}
-.pill-btn b{display:block;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.1}
-.pill-btn small{display:block;font-size:12.5px;opacity:.85;line-height:1.3}
-.pill-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--face)}
+/* quick buttons: gift, wardrobe, stickers, friends */
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{position:relative;border:0;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;min-width:0;box-shadow:0 4px 0 var(--face);text-align:start}
+.chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--face)}
+.chip .ic{font-size:24px;line-height:1;flex:none}
+.chip span.t{min-width:0}
+.chip b{display:block;font:800 13.5px/1.1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip small{display:block;font-size:10.5px;opacity:.88;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #giftBtn{background:var(--gold);color:#3a2a00}
 #giftBtn.done{background:var(--night-3);color:var(--ink)}
 #giftBtn:not(.done) .ic{animation:wiggle 1.2s ease-in-out infinite}
 @keyframes wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-6deg)}}
 #closetBtn{background:var(--bobo);color:#fff}
 #albumBtn{background:#2ec4b6;color:#fff}
-.tile{position:relative}
-.tile .badge{position:absolute;top:8px;inset-inline-start:8px;background:rgba(28,24,56,.75);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:700}
-.save-btn{border:0;border-radius:18px;background:var(--night-3);padding:14px;font-weight:700;font-size:16px;box-shadow:0 5px 0 var(--face)}
+#frBtn{background:#ff6b81;color:#fff}
+@media (max-width:480px){.chip{flex-direction:column;gap:2px;padding:6px 3px 5px;text-align:center}.chip small{display:none}.chip .ic{font-size:23px}.chip span.t{max-width:100%}.chip b{font-size:13px}}
+
+/* featured banner */
+.hero{margin-inline:calc(-1 * var(--gut))}
+.slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px var(--gut) 8px;scroll-padding-inline:var(--gut);overscroll-behavior-x:contain}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 calc(100% - 2 * var(--gut) - 26px);max-width:560px;scroll-snap-align:start;position:relative;height:136px;border-radius:26px;display:flex;align-items:center;gap:12px;padding:12px 16px;text-decoration:none;color:#fff;overflow:hidden;
+  background:linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),0 6px 0 var(--d)}
+.slide:active{transform:translateY(3px)}
+.slide::after{content:"";position:absolute;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.13);inset-inline-start:-60px;bottom:-80px;pointer-events:none}
+.slide .art{position:relative;z-index:1;flex:none;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.24);display:grid;place-items:center;font-size:64px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18))}
+.slide .tx{position:relative;z-index:1;min-width:0;flex:1;display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.slide b{font:800 23px/1.05 var(--display);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.slide small{font-size:13px;font-weight:700;opacity:.96;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.slide .play{margin-top:4px;background:#fff;color:var(--d);border-radius:999px;padding:3px 18px;font:800 17px/1.35 var(--display);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.slide .badge{position:absolute;z-index:1;top:9px;inset-inline-end:12px;background:#ff3b4e;color:#fff;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800}
+.slide.on .art{animation:featWob 2.4s ease-in-out infinite}
+@keyframes featWob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg) translateY(-3px)}}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots i{width:8px;height:8px;border-radius:99px;background:var(--night-3);transition:width .25s,background .25s}
+.dots i.on{width:22px;background:var(--gold)}
+
+/* rows of game cards */
+.row{display:flex;flex-direction:column;gap:4px;scroll-margin-top:10px}
+.row-h{display:flex;align-items:center;gap:8px;min-height:32px}
+.row-h h2{margin:0;font:800 20px/1.1 var(--display);white-space:nowrap}
+.row-h .n{color:var(--muted);font-size:12.5px;font-weight:700;white-space:nowrap}
+.row-h .all{margin-inline-start:auto;flex:none;border:0;background:var(--night-3);color:var(--gold);border-radius:999px;padding:4px 13px;font:800 14px/1.3 var(--display);box-shadow:0 3px 0 var(--face)}
+.row-h .all:active{transform:translateY(2px);box-shadow:0 1px 0 var(--face)}
+.strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:calc(-1 * var(--gut));padding:3px var(--gut) 10px;scroll-padding-inline:var(--gut);overscroll-behavior-x:contain}
+.strip::-webkit-scrollbar{display:none}
+.gc{flex:0 0 104px;height:124px;scroll-snap-align:start;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:#fff;border-radius:22px;padding:8px 6px 7px;
+  background:linear-gradient(150deg,var(--a),var(--b));box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 5px 0 var(--d)}
+.gc:active{transform:translateY(3px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.45),0 2px 0 var(--d)}
+.gc .art{flex:1;display:grid;place-items:center;font-size:48px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.22))}
+.gc .nm{font:800 13px/1.12 var(--display);text-align:center;text-shadow:0 2px 0 rgba(0,0,0,.3);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.24em;max-width:100%;display:-webkit-box}
+.gc .tag{position:absolute;top:6px;inset-inline-start:6px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;background:rgba(20,16,50,.55);color:#fff;border-radius:999px;padding:0 7px;font-size:10.5px;line-height:17px;font-weight:800;white-space:nowrap}
+.gc .tag.new{background:#ff3b4e}
+.row.big .gc{flex-basis:122px;height:144px;border-radius:24px}
+.row.big .gc .art{font-size:60px}
+.row.big .gc .nm{font-size:14.5px}
+.row.open .strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));overflow:visible;margin-inline:0;padding-inline:0}
+.row.open .gc{height:128px}
+@media (min-width:560px){.gc{flex-basis:120px;height:140px}.row.big .gc{flex-basis:140px;height:160px}.row.open .strip{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}}
+
+.save-btn{border:0;border-radius:18px;background:var(--night-3);padding:14px;font-weight:700;font-size:16px;box-shadow:0 5px 0 var(--face);margin-top:6px}
+.foot{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 0}
 .stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
 .stk{border:0;border-radius:16px;background:var(--night);padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:inset 0 0 0 3px var(--night-3)}
 .stk span{font-size:30px;line-height:1}
@@ -77,69 +130,13 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .small-btn{border:0;border-radius:14px;background:var(--night-3);padding:9px 16px;font-weight:700}
 .small-btn.gold{background:var(--gold);color:#3a2a00}
-
-.sec{display:flex;flex-direction:column;gap:10px}
-.sec-h{display:flex;align-items:baseline;gap:8px}
-.sec-h h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0;line-height:1.1}
-.sec-h span{color:var(--muted);font-size:14px;font-weight:700}
-.big{display:flex;gap:14px;align-items:center;text-decoration:none;border-radius:24px;padding:12px;background:var(--bg);box-shadow:inset 0 0 0 4px rgba(28,24,56,.85),0 6px 0 var(--face)}
-.big:active{transform:translateY(4px)}
-.big canvas{width:118px;height:96px;flex:none;border-radius:16px;background:rgba(28,24,56,.25)}
-.big div{min-width:0}
-.big b{display:block;font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
-.big small{display:block;color:rgba(255,255,255,.92);font-size:14px;line-height:1.4;font-weight:500}
-.feat{position:relative;display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;border-radius:24px;padding:14px 16px;margin-bottom:10px;min-height:96px;overflow:hidden;
-  background:linear-gradient(135deg,#7b3fd6,#ff8fb8);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #5a2aa6}
-.feat:active{transform:translateY(4px);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 2px 0 #5a2aa6}
-.feat .em{font-size:56px;line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25));animation:featWob 2.4s ease-in-out infinite}
-@keyframes featWob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-4px)}}
-.feat b{display:block;font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.3)}
-.feat small{display:block;font-weight:700;font-size:14px;opacity:.95;margin-top:3px}
-.feat.castle{background:linear-gradient(135deg,#e38a2e,#f6c453);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #a85f17}
-.feat.shop{background:linear-gradient(135deg,#5b3fd1,#a67bff);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #3b24a0}
-.feat.city{background:linear-gradient(135deg,#2d6fd6,#4fc1e8);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #1c4a96}
-.feat.rest{background:linear-gradient(135deg,#e2453c,#ff9a4d);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #a3271f}
-.feat.garden{background:linear-gradient(135deg,#e0a91e,#9fd44a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #8a7a12}
-.feat.pets{background:linear-gradient(135deg,#1fa37a,#7bd88f);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #137255}
-.feat.pets:active{box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 2px 0 #137255}
-.feat.hide{background:linear-gradient(135deg,#2b7be4,#58c4f0);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #1b56a8}
-.feat.surprise{background:linear-gradient(135deg,#18a6b8,#5fd6c9);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #0f6f7b}
-.feat.bees{background:linear-gradient(135deg,#f2a900,#ffd75e);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #a87400}
-.feat.fashion{background:linear-gradient(135deg,#b24bd6,#ff8ad8);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #7a2a96}
-.feat.park{background:linear-gradient(135deg,#ff5c8a,#ffb25c);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #b8325c}
-.feat.island{min-height:120px;background:linear-gradient(135deg,#0e9f8e,#37c8f0);box-shadow:inset 0 0 0 4px #ffcd4d,0 6px 0 #0a6e63}
-.feat.island b{font-size:28px}
-.feat.space{background:linear-gradient(135deg,#5b3fd6,#ff6fae);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #3a2390}
-.feat.desert{background:linear-gradient(135deg,#f29a2e,#ffd27a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #b8691a}
-.feat.prank3d{background:linear-gradient(135deg,#7bc47f,#3f8a4a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #2f6a38}
-.feat.prank2d{background:linear-gradient(135deg,#ff9a6b,#e8543a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #a83620}
-.feat.kart{background:linear-gradient(135deg,#ff9a6a,#f06a92);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #b23f6c}
-.feat.survive{background:linear-gradient(135deg,#5fd6c9,#2fb7c9);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #1b7f8f}
-.feat.warn{background:linear-gradient(135deg,#ffb347,#ff7a3d);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #b8501d}
-.feat.faq{background:linear-gradient(135deg,#5cc8ff,#3a7bff);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #2448a8}
-.feat.tiny{background:linear-gradient(135deg,#ffcf6a,#f0a640);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #b8741a}
-.feat.hara{background:linear-gradient(135deg,#8a63e8,#4b37b8);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #3a2a90}
-.feat.park2{background:linear-gradient(135deg,#6fcf6a,#2f9e55);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #1f6e3a}
-.feat.balls{background:linear-gradient(135deg,#6a6bff,#ff7fb6);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #3b2a9e}
-.feat.blocks{background:linear-gradient(135deg,#6fd052,#3fa0e0);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #2f6b22}
-.feat.booths{background:linear-gradient(135deg,#ff8a4a,#6a3fb8);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #4a2a80}
-.feat.piano{background:linear-gradient(135deg,#ff6fae,#7b5cff);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #4a2a8a}
-.feat.police{background:linear-gradient(135deg,#3f80ff,#1f3fae);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #14246b}
-.feat.tycoon{background:linear-gradient(135deg,#ff7aa6,#c2417a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #8a2a57}
-.feat.obby{background:linear-gradient(135deg,#4fb3f6,#2a78c2);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #1d4f86}
-.feat.snake{background:linear-gradient(135deg,#45d49a,#23946a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #1b6f50}
-.feat.town{background:linear-gradient(135deg,#ff9a5c,#ffc94d);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #c45a30}
-.feat.granny{background:linear-gradient(135deg,#d9488f,#ff9e7a);box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 6px 0 #a3306a}
-.feat.granny:active{box-shadow:inset 0 0 0 4px rgba(255,255,255,.85),0 2px 0 #a3306a}
-.feat .badge{position:absolute;top:10px;inset-inline-end:12px;background:#ff3b4e;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-@media (min-width:560px){.tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.tile{aspect-ratio:1;max-width:100%;text-decoration:none;border-radius:22px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;
-  box-shadow:inset 0 0 0 4px rgba(28,24,56,.85),0 6px 0 var(--face)}
-.tile:active{transform:translateY(4px);box-shadow:inset 0 0 0 4px rgba(28,24,56,.85),0 2px 0 var(--face)}
-.tile .em{font-size:clamp(34px,11vw,50px);line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
-.tile .nm{font-family:var(--display);font-weight:800;font-size:clamp(13px,3.6vw,16px);line-height:1.1;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);text-align:center}
-.foot{text-align:center;color:var(--muted);font-size:13px}
+/* level sheet */
+.lv-big{display:flex;align-items:center;gap:10px;font:800 46px/1 var(--display);color:var(--gold)}
+.lv-big span{font-size:54px}
+.lv-bar{width:100%;height:18px;border-radius:99px;background:var(--night);overflow:hidden;box-shadow:inset 0 0 0 3px var(--night-3)}
+.lv-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd75e,#ffb020);border-radius:inherit}
+.lv-how{display:flex;flex-direction:column;gap:6px;width:100%;text-align:start}
+.lv-how div{background:var(--night);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14.5px}
 
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(18,14,40,.92);display:grid;place-items:center;overflow-y:auto;
@@ -192,124 +189,44 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
 <div class="wrap">
   <header class="top">
     <canvas id="avatar" width="200" height="200" aria-label="بوبو" data-en-aria="Bobo" data-tr-aria="Bobo"></canvas>
-    <div class="brand"><h1 data-en="Bobo Land" data-tr="Bobo Land">بوبو لاند</h1><span data-en="Play, collect coins, dress up Bobo" data-tr="Oyna, jeton topla, Bobo'yu giydir">العب، اجمع عملات، ولبّس بوبو</span></div>
-    <button class="lang-btn" id="langBtn" aria-label="اللغة" data-en-aria="Language" data-tr-aria="Dil">🌐</button>
-    <button class="lang-btn fr-btn" id="frBtn" aria-label="أصحابي" data-en-aria="My friends" data-tr-aria="Arkadaşlarım">👫<i class="fr-badge" id="frBadge" hidden></i></button>
+    <div class="me">
+      <div class="kid" id="kidName"></div>
+      <button class="lvl" id="lvlBtn" aria-label="المستوى" data-en-aria="Level" data-tr-aria="Seviye"><span class="st">⭐ <span id="lvNum">1</span></span><span class="bar"><i id="lvFill"></i></span><small id="lvTxt"></small></button>
+    </div>
     <div class="coins" aria-label="العملات" data-en-aria="Coins" data-tr-aria="Jetonlar">🪙 <span id="coinCount">0</span></div>
+    <button class="lang-btn" id="langBtn" aria-label="اللغة" data-en-aria="Language" data-tr-aria="Dil">🌐</button>
   </header>
 
-  <div class="row3">
-    <button class="pill-btn" id="giftBtn"><span class="ic">🎁</span><b id="giftT">هدية اليوم</b><small id="giftS">افتحها!</small></button>
-    <button class="pill-btn" id="closetBtn"><span class="ic">👕</span><b data-en="Wardrobe" data-tr="Dolap">الخزانة</b><small data-en="Dress Bobo" data-tr="Bobo'yu giydir">لبّس بوبو</small></button>
-    <button class="pill-btn" id="albumBtn"><span class="ic">🏅</span><b data-en="Stickers" data-tr="Çıkartmalar">الملصقات</b><small id="albumS">0 من 16</small></button>
-  </div>
+  <nav class="chips">
+    <button class="chip" id="giftBtn"><span class="ic">🎁</span><span class="t"><b id="giftT">هدية اليوم</b><small id="giftS">افتحها!</small></span></button>
+    <button class="chip" id="closetBtn"><span class="ic">👕</span><span class="t"><b data-en="Wardrobe" data-tr="Dolap">الخزانة</b><small data-en="Dress Bobo" data-tr="Bobo'yu giydir">لبّس بوبو</small></span></button>
+    <button class="chip" id="albumBtn"><span class="ic">🏅</span><span class="t"><b data-en="Stickers" data-tr="Çıkartmalar">الملصقات</b><small id="albumS">0 من 16</small></span></button>
+    <button class="chip fr-btn" id="frBtn" aria-label="أصحابي" data-en-aria="My friends" data-tr-aria="Arkadaşlarım"><span class="ic">👫</span><span class="t"><b data-en="Friends" data-tr="Arkadaşlar">أصحابي</b><small data-en="Play together" data-tr="Birlikte oyna">العبوا سوا</small></span><i class="fr-badge" id="frBadge" hidden></i></button>
+  </nav>
 
-  <section class="sec" id="allSec">
-    <div class="sec-h"><h2 data-en="All games" data-tr="Tüm oyunlar">كل الألعاب</h2><span id="allCount"></span></div>
-    <div class="tiles" id="allTiles"></div>
+  <section class="hero" id="hero" aria-label="ألعاب مميّزة" data-en-aria="Featured games" data-tr-aria="Öne çıkan oyunlar">
+    <div class="slides" id="slides"></div>
+    <div class="dots" id="dots"></div>
   </section>
 
-  <section class="sec" id="infoSec">
-    <div class="sec-h"><h2 data-en="Questions" data-tr="Sorular">أسئلة</h2><span data-en="❓ common questions" data-tr="❓ sık sorulanlar">❓ الأسئلة اللي بتنسأل كتير</span></div>
-    <a class="feat faq" id="faqTile" href="info/"><span class="em">❓</span><span><b data-en="Questions" data-tr="Sorular">أسئلة</b><small data-en="Prophets' stories, Islam, brain teasers and safety tips" data-tr="Peygamber kıssaları, dini sorular, bilmeceler ve uyarılar">قصص الأنبياء، أسئلة دينية، أسئلة محيّرة وتحذيرات</small></span></a>
-    <a class="feat shop" id="shopTile" href="shop/"><span class="badge" data-en="🏰 Toy Castle" data-tr="🏰 Oyuncak Kalesi">🏰 قلعة الألعاب</span><span class="em">🛍️</span><span><b data-en="Bobo Shop 💰" data-tr="Bobo Mağazası 💰">متجر بوبو 💰</b><small data-en="Toy Castle and special maps — try 5 minutes free!" data-tr="Oyuncak Kalesi ve özel haritalar — 5 dakika ücretsiz dene!">قلعة الألعاب وخرايط مميّزة… جرّب 5 دقايق ببلاش!</small></span></a>
-  </section>
-
-  <section class="sec" id="tycoonSec">
-    <div class="sec-h"><h2 data-en="Bobo Star 🎬" data-tr="Ünlü Bobo 🎬">بوبو المشهور 🎬</h2><span data-en="📹 film, grow, collect trophies" data-tr="📹 çek, büyü, kupa topla">📹 صوّر وكبّر واجمع كؤوس</span></div>
-    <a class="feat tycoon" id="tycoonTile" href="tycoon/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🎬</span><span><b data-en="Bobo Star" data-tr="Ünlü Bobo">بوبو المشهور</b><small data-en="Film fun videos and grow your studio!" data-tr="Eğlenceli videolar çek, stüdyonu büyüt!">صوّر فيديوهات حلوة وكبّر الاستوديو!</small></span></a>
-    <div class="tiles" id="tycoonTiles">
-      <a class="tile" href="tycoon/?tab=studio" style="--bg:linear-gradient(135deg,#ff7aa6,#c2417a)"><span class="em">🎬</span><span class="nm" data-en="Studio" data-tr="Stüdyo">استوديو</span></a>
-      <a class="tile" href="tycoon/?tab=camera" style="--bg:linear-gradient(135deg,#4fb3f6,#2a78c2)"><span class="em">📷</span><span class="nm" data-en="Camera" data-tr="Kamera">كاميرا</span></a>
-      <a class="tile" href="tycoon/?tab=home" style="--bg:linear-gradient(135deg,#ff9f43,#c96a12)"><span class="em">🏠</span><span class="nm" data-en="Home" data-tr="Ev">البيت</span></a>
-      <a class="tile" href="tycoon/?tab=rides" style="--bg:linear-gradient(135deg,#2fae5a,#1a7a3c)"><span class="em">🚲</span><span class="nm" data-en="Rides" data-tr="Araçlar">مشاوير</span></a>
-      <a class="tile" href="tycoon/?tab=pets" style="--bg:linear-gradient(135deg,#b07a4f,#7a4f2c)"><span class="em">🐾</span><span class="nm" data-en="Pets" data-tr="Hayvanlar">حيوانات</span></a>
-      <a class="tile" href="tycoon/?tab=topics" style="--bg:linear-gradient(135deg,#e8a400,#a87400)"><span class="em">💡</span><span class="nm" data-en="Topics" data-tr="Konular">مواضيع</span></a>
-      <a class="tile" href="tycoon/?tab=trophies" style="--bg:linear-gradient(135deg,#7d4ff0,#4d26b0)"><span class="em">🏆</span><span class="nm" data-en="Trophies" data-tr="Kupalar">كؤوس</span></a>
-      <a class="tile" href="tycoon/?tab=gift" style="--bg:linear-gradient(135deg,#ff5c5c,#c22a2a)"><span class="em">🎁</span><span class="nm" data-en="Gift" data-tr="Hediye">هدية</span></a>
-    </div>
-  </section>
-
-  <section class="sec" id="obbySec">
-    <div class="sec-h"><h2 data-en="Bobo Obby 🧗" data-tr="Bobo Obby 🧗">أوبي بوبو 🧗</h2><span data-en="🏃 jump, climb, reach the flag" data-tr="🏃 zıpla, tırman, bayrağa ulaş">🏃 نطّ وتسلّق ووصل للعلم</span></div>
-    <a class="feat obby" id="obbyTile" href="obby/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🧗</span><span><b data-en="Bobo Obby" data-tr="Bobo Obby">أوبي بوبو</b><small data-en="8 jump courses in the sky. Play with everyone!" data-tr="Gökyüzünde 8 zıplama parkuru. Herkesle oyna!">8 مسارات نطّ بالسما… العب مع الكل!</small></span></a>
-    <div class="tiles" id="obbyTiles">
-      <a class="tile" href="obby/?c=clouds" style="--bg:linear-gradient(135deg,#4fb3f6,#2a78c2)"><span class="em">☁️</span><span class="nm" data-en="Cloud Stairs" data-tr="Bulut Merdiveni">درج الغيوم</span></a>
-      <a class="tile" href="obby/?c=sea" style="--bg:linear-gradient(135deg,#13a89e,#0b6f69)"><span class="em">🌊</span><span class="nm" data-en="Sea Tiles" data-tr="Deniz Taşları">بلاطات البحر</span></a>
-      <a class="tile" href="obby/?c=lava" style="--bg:linear-gradient(135deg,#ff7a1a,#c44a00)"><span class="em">🌋</span><span class="nm" data-en="Lava Floor" data-tr="Lav Zemini">أرض الحمم</span></a>
-      <a class="tile" href="obby/?c=spin" style="--bg:linear-gradient(135deg,#7d4ff0,#4d26b0)"><span class="em">🌀</span><span class="nm" data-en="Spinning Bars" data-tr="Dönen Çubuklar">العصي الدوّارة</span></a>
-      <a class="tile" href="obby/?c=fall" style="--bg:linear-gradient(135deg,#ff5c9d,#c22a6a)"><span class="em">💨</span><span class="nm" data-en="Vanishing Blocks" data-tr="Kaybolan Bloklar">البلاطات الهاربة</span></a>
-      <a class="tile" href="obby/?c=move" style="--bg:linear-gradient(135deg,#2fae5a,#1a7a3c)"><span class="em">🛸</span><span class="nm" data-en="Moving Platforms" data-tr="Hareketli Platformlar">المنصّات الطايرة</span></a>
-      <a class="tile" href="obby/?c=tower" style="--bg:linear-gradient(135deg,#e8a400,#a87400)"><span class="em">🗼</span><span class="nm" data-en="Sky Tower" data-tr="Gökyüzü Kulesi">برج السما</span></a>
-      <a class="tile" href="obby/?c=bounce" style="--bg:linear-gradient(135deg,#3f5cf0,#2236b0)"><span class="em">🦘</span><span class="nm" data-en="Jump Pads" data-tr="Zıplama Pedleri">النطّاطات</span></a>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2 data-en="Spooky World 👻" data-tr="Korkunç Dünya 👻">العالم المخيف 👻</h2><span data-en="🤫 sneak, hide & prank" data-tr="🤫 gizlen, saklan, şaka yap">🤫 تسلّل وتخبّى واعمل مقالب</span></div>
-    <a class="feat granny" id="grannyTile" href="granny/"><span class="badge" data-en="Spooky" data-tr="Korku">رعب 👻</span><span class="em">👻</span><span><b data-en="Spooky game: Grandma Nona's House" data-tr="Korku oyunu: Nona Ninenin Evi">لعبة الرعب: بيت الجدّة نونا</b><small data-en="Sneak out before Grandma catches you — shhh! 🤫" data-tr="Nine seni yakalamadan sessizce kaç — şşş! 🤫">اهرب من البيت قبل ما تمسكك الجدّة… هسّ! 🤫</small></span></a>
-    <a class="feat prank3d" id="prank3dTile" href="prank3d/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🎭</span><span><b data-en="Uncle Grumpy's House" data-tr="Somurtkan Amca'nın Evi">بيت عمّو زعلان</b><small data-en="Set up silly pranks without Uncle Grumpy seeing you! 🤭" data-tr="Somurtkan Amca'ya görünmeden komik şakalar hazırla! 🤭">حضّر مقالب مضحكة لعمّو زعلان بلا ما يشوفك! 🤭</small></span></a>
-    <a class="feat prank2d" id="prankTile" href="prank/"><span class="em">🎭</span><span><b data-en="Bobo's Pranks" data-tr="Bobo'nun Şakaları">مقالب بوبو</b><small data-en="Sneak in, set pranks, run! · 4 levels" data-tr="Gizlice gir, şaka yap, kaç! · 4 bölüm">تسلّل، اعمل مقالب، واهرب! · 4 مراحل</small></span></a>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2 data-en="Bobo Worlds 🌍" data-tr="Bobo Dünyaları 🌍">عوالم بوبو 🌍</h2><span data-en="🏃 3D obstacle courses" data-tr="🏃 3D engelli parkurlar">🏃 سباقات حواجز ثلاثية الأبعاد</span></div>
-    <a class="feat town" id="townTile" href="town/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🏡</span><span><b data-en="Bobo Town 🏡" data-tr="Bobo Kasabası 🏡">بلدة بوبو 🏡</b><small data-en="Move in, drive and play roles with friends" data-tr="Taşın, sür, arkadaşlarınla rol yap">اسكن، سوق، والعب أدوار مع أصحابك</small></span></a>
-    <a class="feat snake" id="snakeTile" href="snake/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🐍</span><span><b data-en="Bobo Snakes 🐍" data-tr="Bobo Yılanları 🐍">ثعابين بوبو 🐍</b><small data-en="Eat the dots and grow your snake!" data-tr="Noktaları ye, yılanını büyüt!">كُل النقاط وكبّر ثعبانك!</small></span></a>
-    <a class="feat police" id="policeTile" href="police/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">👮</span><span><b data-en="Police Call" data-tr="Polis Arıyor">اتصال من الشرطي</b><small data-en="A friendly officer calls to cheer you on" data-tr="Sevimli polis seni cesaretlendiriyor">الشرطي بيتّصل يشجّعك</small></span></a>
-    <a class="feat piano" id="pianoTile" href="piano/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🌙</span><span><b data-en="Bobo Kids 🌙" data-tr="Bobo Çocukları 🌙">أطفال بوبو 🌙</b><small data-en="Tap the tiles and chant lovely nasheeds!" data-tr="Karolara dokun, güzel neşideler söyle!">اضغط البلاطات وانشد أحلى الأناشيد!</small></span></a>
-    <a class="feat booths" id="boothsTile" href="booths/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🏪</span><span><b data-en="Bobo Booths" data-tr="Bobo Tezgahları">بسطات بوبو</b><small data-en="Take a booth, decorate it and give your friends hearts!" data-tr="Bir tezgah al, süsle, arkadaşlarına kalp ver!">احجز بسطة وزيّنها وأعطي أصحابك قلوب!</small></span></a>
-    <a class="feat hara" id="haraTile" href="hara/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🛝</span><span><b data-en="Neighbourhood Park" data-tr="Mahalle Parkı">حديقة الحارة</b><small data-en="Slide, swing and play with friends in our park" data-tr="Parkımızda kay, sallan, arkadaşlarınla oyna">تزحلق وتمرجح والعب مع أصحابك بحديقتنا</small></span></a>
-    <a class="feat park2" id="park2Tile" href="hara/?place=2"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🌳</span><span><b data-en="Big Tree Park" data-tr="Büyük Ağaç Parkı">حديقة الشجر الكبيرة</b><small data-en="Trees, slides, a bridge and squirrels. Play with everyone!" data-tr="Ağaçlar, kaydıraklar, köprü ve sincaplar. Herkesle oyna!">شجر وزحليطات وجسر وسناجب… العب مع الكل!</small></span></a>
-    <a class="feat tiny" id="tinyTile" href="tiny/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🧸</span><span><b data-en="Tiny Bobo 🧸" data-tr="Minik Bobo 🧸">بوبو الصغير 🧸</b><small data-en="Tiny in a giant house! Jump, find golden buttons, play with friends" data-tr="Dev bir evde minicik! Zıpla, altın düğmeleri bul, arkadaşlarınla oyna">صغير ببيت عملاق! نطّ، لمّ الأزرار الذهبية، والعب مع أصحابك</small></span></a>
-    <a class="feat island" id="islandTile" href="island/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🏝️</span><span><b data-en="Bobo Big Island 🏝️" data-tr="Bobo Büyük Ada 🏝️">جزيرة بوبو الكبيرة 🏝️</b><small data-en="All the maps in one place. Jump in and play with everyone!" data-tr="Tüm haritalar tek yerde. Gir ve herkesle oyna!">كل الخرايط بمكان واحد. فوت والعب مع الكل!</small></span></a>
-    <a class="feat survive" id="surviveTile" href="survive/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🪓</span><span><b data-en="Deserted Island Survival" data-tr="Issız Ada'da Hayatta Kalma">البقاء بالجزيرة المهجورة</b><small data-en="Chop, craft and build a raft with friends" data-tr="Kes, üret, arkadaşlarınla sal yap">اقطع، اصنع، وابني طوف مع أصحابك</small></span></a>
-    <a class="feat kart" id="kartTile" href="kart/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🏎️</span><span><b data-en="Bobo Kart" data-tr="Bobo Kart Yarışı">سباق بوبو</b><small data-en="Drift, grab a turbo and win the race!" data-tr="Drift yap, turbo al, yarışı kazan!">انزلق، خذ تيربو، وفوز بالسباق!</small></span></a>
-    <a class="feat desert" id="desertTile" href="desert/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🏜️</span><span><b data-en="Bobo Desert 🏜️" data-tr="Bobo Çölü 🏜️">صحرا بوبو 🏜️</b><small data-en="Drive a sand buggy, find treasure and race with friends!" data-tr="Kum arabası sür, hazine bul ve arkadaşlarınla yarış!">سوق سيارة الرمل، لاقي الكنوز، وتسابق مع أصحابك!</small></span></a>
-    <a class="feat blocks" id="blocksTile" href="blocks/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🧱</span><span><b data-en="Bobo Blocks" data-tr="Bobo Blokları">عالم مكعّبات بوبو</b><small data-en="Build houses and castles, ride the horse and grow your village with friends!" data-tr="Ev ve kale yap, ata bin, köyünü arkadaşlarınla büyüt!">ابني بيوت وقلاع، اركب الحصان، وعمّر قريتك مع أصحابك!</small></span></a>
-    <a class="feat balls" id="ballsTile" href="balls/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🔵</span><span><b data-en="Bobo Balls 🔵" data-tr="Bobo Topları 🔵">طابات بوبو 🔵</b><small data-en="Aim and fire a stream of balls at the numbered blocks!" data-tr="Nişan al, numaralı bloklara top yağmuru gönder!">صوّب وأطلق سيل طابات على المكعبات المرقّمة!</small></span></a>
-    <a class="feat space" id="spaceTile" href="space/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🚀</span><span><b data-en="Bobo Space 🚀" data-tr="Bobo Uzay 🚀">فضاء بوبو 🚀</b><small data-en="Pop the grumpy space blobs with sparkly bubbles!" data-tr="Huysuz uzay yaratıklarını parlak baloncuklarla patlat!">فرقع الكائنات الزعلانة بفقاعاتك اللامعة!</small></span></a>
-    <a class="feat city" id="cityTile" href="city/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🏙️</span><span><b data-en="Bobo City 🏙️" data-tr="Bobo Şehri 🏙️">مدينة بوبو 🏙️</b><small data-en="Your house, cars, jobs and the whole town with friends!" data-tr="Evin, arabalar, meslekler ve tüm şehir arkadaşlarınla!">بيتك، سيارات، شغلات، ومدينة كاملة مع أصحابك!</small></span></a>
-    <a class="feat rest" id="restTile" href="restaurant/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🍕</span><span><b data-en="Bobo Restaurant 🍕" data-tr="Bobo Restoranı 🍕">مطعم بوبو 🍕</b><small data-en="Cashier, cook or delivery: run the restaurant with friends!" data-tr="Kasiyer, aşçı ya da kurye: restoranı arkadaşlarınla işlet!">كاشير، طبّاخ أو توصيل: شغّلوا المطعم سوا!</small></span></a>
-    <a class="feat garden" id="gardenTile" href="garden/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🌻</span><span><b data-en="Bobo Garden 🌻" data-tr="Bobo Bahçesi 🌻">جنينة بوبو 🌻</b><small data-en="Plant, water, pick and sell. Friends help you water!" data-tr="Ek, sula, topla ve sat. Arkadaşların sulamana yardım eder!">ازرع، اسقي، اقطف وبيع. وأصحابك بيساعدوك!</small></span></a>
-    <a class="feat fashion" id="fashionTile" href="fashion/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">👗</span><span><b data-en="Bobo Fashion Show 👗" data-tr="Bobo Moda Şovu 👗">عرض أزياء بوبو 👗</b><small data-en="Dress for the theme, walk the runway, everyone votes!" data-tr="Temaya göre giyin, podyumda yürü, herkes oy versin!">البس على الموضوع، امشي عالمنصة، والكل بيصوّت!</small></span></a>
-    <a class="feat park" id="parkTile" href="park/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🎡</span><span><b data-en="Bobo Theme Park 🎡" data-tr="Bobo Lunaparkı 🎡">ملاهي بوبو 🎡</b><small data-en="Build a theme park, ride the rides, keep visitors happy!" data-tr="Lunapark kur, oyuncaklara bin, ziyaretçileri mutlu et!">ابني ملاهي، اركب الألعاب، وخلّي الزوار مبسوطين!</small></span></a>
-    <a class="feat bees" id="beesTile" href="bees/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🐝</span><span><b data-en="Bobo Bees 🐝" data-tr="Bobo Arıları 🐝">نحلات بوبو 🐝</b><small data-en="Collect pollen, make honey and grow your hive!" data-tr="Polen topla, bal yap ve kovanını büyüt!">اجمع حبوب الزهور، اعمل عسل، وكبّر قفيرك!</small></span></a>
-    <a class="feat pets" id="petsTile" href="pets/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🐾</span><span><b data-en="Bobo Pets 🐾" data-tr="Bobo Hayvanları 🐾">حيوانات بوبو 🐾</b><small data-en="Hatch an egg, raise your pet and visit friends!" data-tr="Yumurtayı çatlat, hayvanını büyüt, arkadaşlarını ziyaret et!">فقّس بيضة، ربّي حيوانك وزور أصحابك!</small></span></a>
-    <a class="feat" id="heistTile" href="heist/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🥚</span><span><b data-en="Egg Heist 🥚" data-tr="Yumurta Soygunu 🥚">اسرق البيضة 🥚</b><small data-en="Buy eggs, collect coins, grab eggs from your friends!" data-tr="Yumurta al, para topla, arkadaşlarından yumurta kap!">اشتري بيض، اجمع قروش، واسرق من أصحابك!</small></span></a>
-    <div class="tiles" id="worldTiles"></div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2 data-en="Adventures" data-tr="Maceralar">مغامرات</h2><span data-en="🏃 1 player" data-tr="🏃 1 oyuncu">🏃 لاعب واحد</span></div>
-    <a class="feat hide" id="hideTile" href="hide/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🙈</span><span><b data-en="Bobo Hide & Seek 🙈" data-tr="Bobo Saklambaç 🙈">غميضة بوبو 🙈</b><small data-en="You're tiny in a giant house! Hide or seek with friends" data-tr="Dev bir evde minicik oldun! Arkadaşlarınla saklan ya da ara">صرت صغير ببيت ضخم! تخبّى أو دوّر مع أصحابك</small></span></a>
-    <a class="feat surprise" id="surpriseTile" href="surprise/"><span class="badge" data-en="New" data-tr="Yeni">جديد</span><span class="em">🌪️</span><span><b data-en="Surprise Island 🌪️" data-tr="Sürpriz Adası 🌪️">جزيرة المفاجآت 🌪️</b><small data-en="Rising water, wind, snowballs… survive to the end!" data-tr="Yükselen su, rüzgar, kar topları… sonuna kadar dayan!">مي طالعة، ريح، كرات تلج… اصمد للآخر!</small></span></a>
-    <div class="tiles" id="advTiles"></div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2 data-en="Learn & play" data-tr="Öğren ve oyna">تعلّم والعب</h2><span data-en="🧠 letters, numbers, colours" data-tr="🧠 harfler, sayılar, renkler">🧠 حروف وأرقام وألوان</span></div>
-    <div class="tiles" id="learnTiles"></div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2 data-en="Quick games" data-tr="Hızlı oyunlar">ألعاب خفيفة</h2><span data-en="⚡ quick fun" data-tr="⚡ hızlı eğlence">⚡ لعبة سريعة</span></div>
-    <div class="tiles" id="quickTiles"></div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2 data-en="Friends Party" data-tr="Arkadaş Partisi">حفلة الأصحاب</h2><span data-en="🎉 2–4 players, one phone" data-tr="🎉 2–4 oyuncu, tek telefon">🎉 2–4 لاعبين على نفس الجوال</span></div>
-    <div class="tiles" id="partyTiles"></div>
-  </section>
-
-  <section class="sec">
-    <div class="sec-h"><h2 data-en="Two-Player Challenge" data-tr="İki Kişilik Düello">تحدّي الاثنين</h2><span data-en="⚔️ one vs one" data-tr="⚔️ bire bir">⚔️ واحد ضد واحد</span></div>
-    <div class="tiles" id="duelTiles"></div>
-  </section>
+  <main id="rows"></main>
 
   <button class="save-btn" id="saveBtn" data-en="💾 Save progress / move to another phone" data-tr="💾 İlerlemeyi kaydet / başka telefona taşı">💾 حفظ اللعب ونقله لجوال تاني</button>
-  <p class="foot"><span data-en="No ads · Works offline · " data-tr="Reklam yok · İnternetsiz çalışır · ">بدون إعلانات · بيشتغل بدون إنترنت · </span><a href="privacy.html" data-en="Privacy" data-tr="Gizlilik">الخصوصية</a></p>
+  <p class="foot"><span id="gameCount"></span> · <span data-en="No ads · Works offline · " data-tr="Reklam yok · İnternetsiz çalışır · ">بدون إعلانات · بيشتغل بدون إنترنت · </span><a href="privacy.html" data-en="Privacy" data-tr="Gizlilik">الخصوصية</a></p>
 </div>
+
+<div class="sheet" id="levelSheet" hidden><div class="card">
+  <button class="x" data-close aria-label="سكّر" data-en-aria="Close" data-tr-aria="Kapat">✕</button>
+  <h2 data-en="My level" data-tr="Seviyem">مستواي</h2>
+  <div class="lv-big"><span>⭐</span><b id="lvBig">1</b></div>
+  <div class="lv-bar"><i id="lvBigFill"></i></div>
+  <p id="lvNext"></p>
+  <div class="lv-how">
+    <div data-en="🪙 Every coin you earn = 1 ⭐ point" data-tr="🪙 Kazandığın her jeton = 1 ⭐ puan">🪙 كل عملة بتجمعها = نقطة ⭐</div>
+    <div data-en="🎮 First time you open a game each day = 20 ⭐" data-tr="🎮 Her gün bir oyunu ilk açışın = 20 ⭐">🎮 أول مرة بتفتح كل لعبة باليوم = 20 ⭐</div>
+    <div data-en="🏆 Levels go up to 100. Keep playing!" data-tr="🏆 Seviyeler 100'e kadar. Oynamaya devam!">🏆 المستويات لحد 100. كمّل لعب!</div>
+  </div>
+</div></div>
 
 <div class="sheet" id="giftSheet" hidden><div class="card">
   <button class="x" data-close aria-label="سكّر" data-en-aria="Close" data-tr-aria="Kapat">✕</button>
@@ -444,25 +361,182 @@ function drawBobo(c, cx, cy, r, t, look, state, pal){
   c.restore();
 }
 
-/* tiles */
-function tile(box, href, g, badge){
-  const a = document.createElement('a'); a.className = 'tile'; a.href = href; a.style.setProperty('--bg', g.bg);
-  const title = typeof g.title === 'object' ? (g.title[I18N.lang] || g.title.en) : g.title;
-  a.innerHTML = (badge ? '<span class="badge">' + badge + '</span>' : '') + '<span class="em">' + g.emoji + '</span><span class="nm">' + title + '</span>'; box.appendChild(a);
-}
+/* ---------- game catalogue: every game once (id → link, art, name, two colours, online?, new?) ---------- */
 const $id = id => document.getElementById(id);
-const SOLO_BY = Object.fromEntries(SOLO.map(g => [g.id, g]));
-tile($id('worldTiles'), 'worlds/', { title:L('كل العوالم','All worlds','Tüm dünyalar'), emoji:'🌍', bg:'#5b4bd6' }, L('جديد ✨','New ✨','Yeni ✨'));
-[['island','🏝️',L('جزيرة القفز','Hop Island','Zıplama Adası'),'#1b8fd6'],['candy','🧁',L('برج الحلوى','Candy Tower','Şeker Kulesi'),'#c56bff'],['lava','🌋',L('أرض الحمم','Lava Land','Lav Diyarı'),'#e8384f'],
- ['mushroom','🍄',L('غابة الفطر','Mushroom Forest','Mantar Ormanı'),'#2fa36b'],['clouds','☁️',L('مدينة الغيوم','Cloud City','Bulut Şehri'),'#5f8fff'],['ice','❄️',L('مملكة الثلج','Snow Kingdom','Kar Krallığı'),'#3f8fb8']]
-  .forEach(([id, emoji, title, bg]) => tile($id('worldTiles'), 'worlds/?w=' + id, { title, emoji, bg }, L('جديد','New','Yeni')));
-tile($id('advTiles'), 'bobo/', { title:L('بيت بوبو',"Bobo's House","Bobo'nun Evi"), emoji:'🏠', bg:'#7b52e6' }, L('6 مراحل','6 levels','6 bölüm'));
-tile($id('advTiles'), 'adventure3d/', { title:L('مغامرة بوبو 3D',"Bobo's Adventure 3D","Bobo'nun Macerası 3D"), emoji:'🏝️', bg:'#1fa2d6' }, L('جديد ✨','New ✨','Yeni ✨'));
-tile($id('advTiles'), 'adventure/', { title:L('مغامرة بوبو',"Bobo's Adventure","Bobo'nun Macerası"), emoji:'🏔️', bg:'#2fb36d' }, L('12 مرحلة','12 levels','12 bölüm'));
-['letters','math','colors','shapes','memory','puzzle'].forEach(id => SOLO_BY[id] && tile($id('learnTiles'), 'solo/#' + id, SOLO_BY[id]));
-['jumper','runner','stack','fishing','catch','peek'].forEach(id => SOLO_BY[id] && tile($id('quickTiles'), 'solo/#' + id, SOLO_BY[id]));
-tile($id('partyTiles'), 'party/', { title:L('حفلة الأصحاب','Friends Party','Arkadaş Partisi'), emoji:'🎉', bg:'#e8494e' }, L('16 لعبة','16 games','16 oyun'));
-DUEL.forEach(g => tile($id('duelTiles'), 'duel/#' + g.id, g, AR(2)));
+const ONLINE = L('أونلاين 🌐', 'Online 🌐', 'Online 🌐'), NEW = L('جديد', 'New', 'Yeni'), TWO = L('2 لاعبين', '2 players', '2 oyuncu');
+const G = {};
+function def(id, h, e, t, a, b, o){ G[id] = Object.assign({ id, h, e, t, a, b }, o || {}); }
+/* big 3D and online worlds */
+def('town', 'town/', '🏡', L('بلدة بوبو', 'Bobo Town', 'Bobo Kasabası'), '#ff9a5c', '#f2b230', { on:1, nw:1, s:L('اسكن، سوق، والعب أدوار مع أصحابك', 'Move in, drive and play roles with friends', 'Taşın, sür, arkadaşlarınla rol yap') });
+def('blocks', 'blocks/', '🧱', L('عالم مكعّبات بوبو', 'Bobo Blocks', 'Bobo Blokları'), '#5fc244', '#2f8f2a', { on:1 });
+def('heist', 'heist/', '🥚', L('اسرق البيضة', 'Egg Heist', 'Yumurta Soygunu'), '#8a4fe0', '#5a2aa6', { on:1, nw:1, s:L('اشتري بيض، اجمع قروش، واسرق من أصحابك!', 'Buy eggs, collect coins, grab eggs from your friends!', 'Yumurta al, para topla, arkadaşlarından yumurta kap!') });
+def('snake', 'snake/', '🐍', L('ثعابين بوبو', 'Bobo Snakes', 'Bobo Yılanları'), '#45d49a', '#23946a', { on:1, nw:1, s:L('كُل النقاط وكبّر ثعبانك!', 'Eat the dots and grow your snake!', 'Noktaları ye, yılanını büyüt!') });
+def('obby', 'obby/', '🧗', L('أوبي بوبو', 'Bobo Obby', 'Bobo Obby'), '#4fb3f6', '#2a78c2', { on:1, nw:1, s:L('8 مسارات نطّ بالسما… العب مع الكل!', '8 jump courses in the sky. Play with everyone!', 'Gökyüzünde 8 zıplama parkuru. Herkesle oyna!') });
+def('kart', 'kart/', '🏎️', L('سباق بوبو', 'Bobo Kart', 'Bobo Kart Yarışı'), '#ff8a6a', '#e0507e', { on:1 });
+def('adventure3d', 'adventure3d/', '⭐', L('مغامرة بوبو 3D', "Bobo's Adventure 3D", "Bobo'nun Macerası 3D"), '#1fa2d6', '#0d6fa8', { on:1 });
+def('worlds', 'worlds/', '🌍', L('عوالم بوبو', 'Bobo Worlds', 'Bobo Dünyaları'), '#6a5ae6', '#4332b0', { on:1 });
+def('island', 'island/', '🏝️', L('جزيرة بوبو الكبيرة', 'Bobo Big Island', 'Bobo Büyük Ada'), '#16b3a2', '#0a7f74', { on:1 });
+def('city', 'city/', '🏙️', L('مدينة بوبو', 'Bobo City', 'Bobo Şehri'), '#2d6fd6', '#4fa9e8', { on:1 });
+def('survive', 'survive/', '🪓', L('البقاء بالجزيرة المهجورة', 'Deserted Island Survival', 'Issız Ada\'da Hayatta Kalma'), '#2fb7c9', '#1b7f8f', { on:1 });
+def('hide', 'hide/', '🙈', L('غميضة بوبو', 'Bobo Hide & Seek', 'Bobo Saklambaç'), '#2b7be4', '#58b4f0', { on:1 });
+def('granny', 'granny/', '👻', L('بيت الجدّة نونا', "Grandma Nona's House", 'Nona Ninenin Evi'), '#d9488f', '#a3306a', { on:1, tg:L('رعب 👻', 'Spooky 👻', 'Korku 👻') });
+def('prank3d', 'prank3d/', '🎭', L('بيت عمّو زعلان', "Uncle Grumpy's House", "Somurtkan Amca'nın Evi"), '#6fbf73', '#3f8a4a', { on:1 });
+def('hara', 'hara/', '🛝', L('حديقة الحارة', 'Neighbourhood Park', 'Mahalle Parkı'), '#8a63e8', '#5b3fc4', { on:1 });
+def('park2', 'hara/?place=2', '🌳', L('حديقة الشجر الكبيرة', 'Big Tree Park', 'Büyük Ağaç Parkı'), '#6fcf6a', '#2f9e55', { on:1 });
+def('booths', 'booths/', '🏪', L('بسطات بوبو', 'Bobo Booths', 'Bobo Tezgahları'), '#ff8a4a', '#d0552a', { on:1 });
+def('tiny', 'tiny/', '🧸', L('بوبو الصغير', 'Tiny Bobo', 'Minik Bobo'), '#ffbf4a', '#e0901c', { on:1 });
+def('shop', 'shop/', '🏰', L('متجر بوبو', 'Bobo Shop', 'Bobo Mağazası'), '#6a4fe0', '#a67bff', { tg:L('قلعة الألعاب', 'Toy Castle', 'Oyuncak Kalesi') });
+/* medium games */
+def('tycoon', 'tycoon/', '🎬', L('بوبو المشهور', 'Bobo Star', 'Ünlü Bobo'), '#ff7aa6', '#c2417a', { nw:1, s:L('صوّر فيديوهات حلوة وكبّر الاستوديو!', 'Film fun videos and grow your studio!', 'Eğlenceli videolar çek, stüdyonu büyüt!') });
+def('desert', 'desert/', '🏜️', L('صحرا بوبو', 'Bobo Desert', 'Bobo Çölü'), '#f29a2e', '#d0741a', { on:1 });
+def('space', 'space/', '🚀', L('فضاء بوبو', 'Bobo Space', 'Bobo Uzay'), '#6a4fe6', '#3a2a9e', { on:1 });
+def('bees', 'bees/', '🐝', L('نحلات بوبو', 'Bobo Bees', 'Bobo Arıları'), '#f2a900', '#c98500', { on:1 });
+def('pets', 'pets/', '🐾', L('حيوانات بوبو', 'Bobo Pets', 'Bobo Hayvanları'), '#1fa37a', '#5cc97a', { on:1 });
+def('garden', 'garden/', '🌻', L('جنينة بوبو', 'Bobo Garden', 'Bobo Bahçesi'), '#8cc63f', '#4f9a2a', { on:1 });
+def('restaurant', 'restaurant/', '🍕', L('مطعم بوبو', 'Bobo Restaurant', 'Bobo Restoranı'), '#e2453c', '#ff8a4d', { on:1 });
+def('park', 'park/', '🎡', L('ملاهي بوبو', 'Bobo Theme Park', 'Bobo Lunaparkı'), '#ff5c8a', '#d63a6a', { on:1 });
+def('fashion', 'fashion/', '👗', L('عرض أزياء بوبو', 'Bobo Fashion Show', 'Bobo Moda Şovu'), '#b24bd6', '#e06ad0', { on:1 });
+def('surprise', 'surprise/', '🌪️', L('جزيرة المفاجآت', 'Surprise Island', 'Sürpriz Adası'), '#18a6b8', '#0f6f7b', { on:1 });
+def('balls', 'balls/', '🔵', L('طابات بوبو', 'Bobo Balls', 'Bobo Topları'), '#5b6cff', '#3a45c9');
+def('piano', 'piano/', '🌙', L('أطفال بوبو', 'Bobo Kids', 'Bobo Çocukları'), '#7b5cff', '#4a2fc0', { on:1 });
+def('prank', 'prank/', '🤭', L('مقالب بوبو', "Bobo's Pranks", "Bobo'nun Şakaları"), '#ff9a6b', '#e8543a', { tg:L('4 مراحل', '4 levels', '4 bölüm') });
+def('adventure', 'adventure/', '🏔️', L('مغامرة بوبو', "Bobo's Adventure", "Bobo'nun Macerası"), '#2fb36d', '#1d8048', { tg:L('12 مرحلة', '12 levels', '12 bölüm') });
+def('bobo', 'bobo/', '🏠', L('بيت بوبو', "Bobo's House", "Bobo'nun Evi"), '#7b52e6', '#5332b8', { tg:L('6 مراحل', '6 levels', '6 bölüm') });
+/* quick ones */
+def('police', 'police/', '👮', L('اتصال من الشرطي', 'Police Call', 'Polis Arıyor'), '#3f80ff', '#1f3fae');
+def('party', 'party/', '🎈', L('حفلة الأصحاب', 'Friends Party', 'Arkadaş Partisi'), '#ff5a5f', '#c23a40', { tg:L('2–4 👫', '2–4 👫', '2–4 👫') });
+/* learn + friends */
+def('info', 'info/', '❓', L('أسئلة', 'Questions', 'Sorular'), '#4fb8ff', '#3a6bff', { tg:L('قصص وأسئلة', 'Stories & quiz', 'Hikaye ve soru') });
+def('friends', 'friends/', '👫', L('أصحابي', 'My friends', 'Arkadaşlarım'), '#ff6b81', '#d63a5a', { tg:L('ضيف صاحب', 'Add a friend', 'Arkadaş ekle') });
+/* solo + duel games come from their own folders (the generator fills SOLO and DUEL) */
+const shade = (hex, k) => { const n = parseInt(String(hex).slice(1), 16); const f = c => Math.max(0, Math.min(255, Math.round(c * k))); return '#' + [n >> 16, n >> 8 & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join(''); };
+const title = t => typeof t === 'object' ? (t[I18N.lang] || t.en) : t;
+const EMOJI_FIX = { paint:'🖌️' };
+SOLO.forEach(g => def('solo:' + g.id, 'solo/#' + g.id, EMOJI_FIX[g.id] || g.emoji, title(g.title), g.bg, shade(g.bg, .72)));
+DUEL.forEach(g => def('duel:' + g.id, 'duel/#' + g.id, EMOJI_FIX[g.id] || g.emoji, title(g.title), g.bg, shade(g.bg, .72), { tg:TWO }));
+/* Bobo Star rooms and Obby courses and the Bobo Worlds maps */
+const sub = (pre, base, list) => list.map(([k, e, t, a, b]) => { def(pre + k, base + k, e, t, a, b); return pre + k; });
+const STAR = sub('star:', 'tycoon/?tab=', [
+  ['studio', '🎬', L('استوديو', 'Studio', 'Stüdyo'), '#ff7aa6', '#c2417a'], ['camera', '📷', L('كاميرا', 'Camera', 'Kamera'), '#4fb3f6', '#2a78c2'],
+  ['home', '🏠', L('البيت', 'Home', 'Ev'), '#ff9f43', '#c96a12'], ['rides', '🚲', L('مشاوير', 'Rides', 'Araçlar'), '#2fae5a', '#1a7a3c'],
+  ['pets', '🐾', L('حيوانات', 'Pets', 'Hayvanlar'), '#b07a4f', '#7a4f2c'], ['topics', '💡', L('مواضيع', 'Topics', 'Konular'), '#e8a400', '#a87400'],
+  ['trophies', '🏆', L('كؤوس', 'Trophies', 'Kupalar'), '#7d4ff0', '#4d26b0'], ['gift', '🎁', L('هدية', 'Gift', 'Hediye'), '#ff5c5c', '#c22a2a']]);
+const OBBY = sub('obby:', 'obby/?c=', [
+  ['clouds', '☁️', L('درج الغيوم', 'Cloud Stairs', 'Bulut Merdiveni'), '#4fb3f6', '#2a78c2'], ['sea', '🌊', L('بلاطات البحر', 'Sea Tiles', 'Deniz Taşları'), '#13a89e', '#0b6f69'],
+  ['lava', '🌋', L('أرض الحمم', 'Lava Floor', 'Lav Zemini'), '#ff7a1a', '#c44a00'], ['spin', '🌀', L('العصي الدوّارة', 'Spinning Bars', 'Dönen Çubuklar'), '#7d4ff0', '#4d26b0'],
+  ['fall', '💨', L('البلاطات الهاربة', 'Vanishing Blocks', 'Kaybolan Bloklar'), '#ff5c9d', '#c22a6a'], ['move', '🛸', L('المنصّات الطايرة', 'Moving Platforms', 'Hareketli Platformlar'), '#2fae5a', '#1a7a3c'],
+  ['tower', '🗼', L('برج السما', 'Sky Tower', 'Gökyüzü Kulesi'), '#e8a400', '#a87400'], ['bounce', '🦘', L('النطّاطات', 'Jump Pads', 'Zıplama Pedleri'), '#3f5cf0', '#2236b0']]);
+const WORLDS = sub('world:', 'worlds/?w=', [
+  ['island', '🏝️', L('جزيرة القفز', 'Hop Island', 'Zıplama Adası'), '#1b8fd6', '#12649a'], ['candy', '🧁', L('برج الحلوى', 'Candy Tower', 'Şeker Kulesi'), '#c56bff', '#8a3fd0'],
+  ['lava', '🌋', L('أرض الحمم', 'Lava Land', 'Lav Diyarı'), '#e8384f', '#a82235'], ['mushroom', '🍄', L('غابة الفطر', 'Mushroom Forest', 'Mantar Ormanı'), '#2fa36b', '#1d7048'],
+  ['clouds', '☁️', L('مدينة الغيوم', 'Cloud City', 'Bulut Şehri'), '#5f8fff', '#3a5fd0'], ['ice', '❄️', L('مملكة الثلج', 'Snow Kingdom', 'Kar Krallığı'), '#3f8fb8', '#2a6488']]);
+
+/* ---------- rows (kinds) ---------- */
+const S = ids => ids.map(i => 'solo:' + i);
+const ROWS = [
+  { id:'top', big:1, h:L('🔥 أقوى الألعاب', '🔥 Top games', '🔥 En güçlü oyunlar'),
+    ids:['town', 'blocks', 'heist', 'snake', 'obby', 'kart', 'adventure3d', 'worlds', 'island', 'city', 'survive', 'hide', 'granny', 'prank3d', 'hara', 'park2', 'booths', 'tiny', 'shop'] },
+  { id:'strong', h:L('💪 ألعاب قوية', '💪 Strong games', '💪 Güçlü oyunlar'),
+    ids:['tycoon', 'desert', 'space', 'bees', 'pets', 'garden', 'restaurant', 'park', 'fashion', 'surprise', 'balls', 'piano', 'prank', 'adventure', 'bobo'] },
+  { id:'light', h:L('⚡ ألعاب خفيفة', '⚡ Light & quick', '⚡ Hafif ve hızlı'),
+    ids:['police', 'party'].concat(S(['jumper', 'runner', 'stack', 'fishing', 'catch', 'peek']), DUEL.map(g => 'duel:' + g.id)) },
+  { id:'learn', h:L('🧠 تعلّم', '🧠 Learn', '🧠 Öğren'), ids:['info'].concat(S(['letters', 'math', 'colors', 'shapes', 'memory', 'puzzle'])) },
+  { id:'star', h:L('🎬 بوبو المشهور', '🎬 Bobo Star', '🎬 Ünlü Bobo'), ids:['tycoon'].concat(STAR) },
+  { id:'obbyRow', h:L('🧗 أوبي بوبو', '🧗 Bobo Obby', '🧗 Bobo Obby'), ids:['obby'].concat(OBBY) },
+  { id:'friendsRow', h:L('👫 العب مع أصحابك', '👫 Play with friends', '👫 Arkadaşlarınla oyna'),
+    ids:['friends', 'town', 'blocks', 'heist', 'snake', 'obby', 'kart', 'hara', 'park2', 'booths', 'tiny', 'city', 'survive', 'hide', 'granny', 'prank3d', 'island', 'worlds', 'adventure3d',
+      'desert', 'space', 'bees', 'pets', 'garden', 'restaurant', 'park', 'fashion', 'surprise', 'piano'] },
+  { id:'worldsRow', h:L('🌍 عوالم بوبو', '🌍 Bobo Worlds', '🌍 Bobo Dünyaları'), ids:['worlds'].concat(WORLDS) }
+];
+function card(g, tagMode){
+  const a = document.createElement('a'); a.className = 'gc'; a.href = g.h; a.dataset.g = g.id;
+  a.style.setProperty('--a', g.a); a.style.setProperty('--b', g.b); a.style.setProperty('--d', shade(g.b, .62));
+  const tag = g.tg || (g.nw ? NEW : g.on && tagMode !== 'noOnline' ? ONLINE : '');
+  if(tag){ const t = document.createElement('span'); t.className = 'tag' + (g.nw && !g.tg ? ' new' : ''); t.textContent = tag; a.appendChild(t); }
+  const e = document.createElement('span'); e.className = 'art'; e.textContent = g.e; e.setAttribute('aria-hidden', 'true');
+  const n = document.createElement('span'); n.className = 'nm'; n.textContent = g.t;
+  a.append(e, n); return a;
+}
+const LESS = L('أقل', 'Less', 'Daha az'), MORE = L('الكل ›', 'All ›', 'Tümü ›');   /* › is mirrored in Arabic, so it points to the end of the row there too */
+const rowsBox = $id('rows');
+ROWS.forEach(r => {
+  const sec = document.createElement('section'); sec.className = 'row' + (r.big ? ' big' : ''); sec.id = r.id;
+  const hd = document.createElement('div'); hd.className = 'row-h';
+  const h2 = document.createElement('h2'); h2.textContent = r.h;
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = AR(r.ids.length);
+  const all = document.createElement('button'); all.className = 'all'; all.type = 'button'; all.textContent = MORE; all.setAttribute('aria-expanded', 'false');
+  hd.append(h2, n, all);
+  const strip = document.createElement('div'); strip.className = 'strip';
+  r.ids.forEach(id => G[id] && strip.appendChild(card(G[id], r.id === 'friendsRow' ? 'noOnline' : '')));
+  all.onclick = () => {
+    const open = !sec.classList.contains('open'); sec.classList.toggle('open', open);
+    all.textContent = open ? LESS : MORE; all.setAttribute('aria-expanded', String(open)); tone(open ? 660 : 520, .07);
+    if(!open && sec.getBoundingClientRect().top < 0) sec.scrollIntoView({ block:'start' });
+  };
+  sec.append(hd, strip); rowsBox.appendChild(sec);
+});
+/* friends links open the test server in mock mode, like the 👫 button */
+if(window.Friends && Friends.MOCK) document.querySelectorAll('a.gc[href="friends/"]').forEach(a => { a.href = 'friends/?fr=mock'; });
+{ $id('gameCount').textContent = '🎮 ' + AR(Object.values(G).filter(g => !/^(friends|shop|info|star:|obby:|world:)/.test(g.id)).length) + ' ' + L('لعبة', 'games', 'oyun'); }
+
+/* ---------- featured banner: the newest big games ---------- */
+const FEAT = ['town', 'tycoon', 'snake', 'obby', 'heist'];
+const slides = $id('slides'), dots = $id('dots');
+FEAT.forEach((id, i) => {
+  const g = G[id], a = document.createElement('a'); a.className = 'slide'; a.href = g.h; a.dataset.g = id;
+  a.style.setProperty('--a', g.a); a.style.setProperty('--b', g.b); a.style.setProperty('--d', shade(g.b, .62));
+  a.innerHTML = '<span class="badge"></span><span class="art" aria-hidden="true"></span><span class="tx"><b></b><small></small><span class="play"></span></span>';
+  a.querySelector('.badge').textContent = NEW; a.querySelector('.art').textContent = g.e; a.querySelector('b').textContent = g.t;
+  a.querySelector('small').textContent = g.s || ''; a.querySelector('.play').textContent = L('العب ▶', 'Play ▶', 'Oyna ▶');
+  slides.appendChild(a); const d = document.createElement('i'); dots.appendChild(d);
+});
+let cur = -1, touched = false;
+function curSlide(){
+  const box = slides.getBoundingClientRect(), mid = box.left + box.width / 2; let best = 0, bd = 1e9;
+  [...slides.children].forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if(d < bd){ bd = d; best = i; } });
+  return best;
+}
+function markSlide(){ const i = curSlide(); if(i === cur) return; cur = i; [...slides.children].forEach((s, k) => s.classList.toggle('on', k === i)); [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i)); }
+function goSlide(i){
+  const s = slides.children[i]; if(!s) return;
+  const box = slides.getBoundingClientRect(), r = s.getBoundingClientRect(), pad = parseFloat(getComputedStyle(slides).paddingLeft) || 14;
+  const dx = I18N.dir === 'rtl' ? r.right - (box.right - pad) : r.left - (box.left + pad);
+  slides.scrollBy({ left:dx, behavior:'smooth' });
+}
+slides.addEventListener('scroll', () => requestAnimationFrame(markSlide), { passive:true });
+['pointerdown', 'touchstart', 'wheel'].forEach(ev => slides.addEventListener(ev, () => { touched = true; }, { passive:true }));
+[...dots.children].forEach((d, i) => d.addEventListener('click', () => { touched = true; goSlide(i); }));
+markSlide();
+let heroSeen = true;
+try{ new IntersectionObserver(es => { heroSeen = es[0].isIntersecting; }).observe(slides); }catch(e){}
+if(!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
+  setInterval(() => { if(!touched && heroSeen && document.visibilityState === 'visible' && document.querySelector('.sheet:not([hidden])') == null) goSlide((cur + 1) % FEAT.length); }, 4500);
+
+/* ---------- level badge ---------- */
+function renderLevel(){
+  if(!W.level) return;
+  const r = W.level();
+  $id('lvNum').textContent = AR(r.lv); $id('lvFill').style.width = r.pct + '%';
+  $id('lvTxt').textContent = r.need ? AR(r.xp) + '/' + AR(r.need) : L('القمّة!', 'Max!', 'Zirve!');
+  $id('lvlBtn').setAttribute('aria-label', L('المستوى ', 'Level ', 'Seviye ') + r.lv);
+  $id('lvBig').textContent = AR(r.lv); $id('lvBigFill').style.width = r.pct + '%';
+  $id('lvNext').textContent = r.need ? L('كمان ' + AR(r.need - r.xp) + ' ⭐ وبتوصل للمستوى ' + AR(r.lv + 1), (r.need - r.xp) + ' ⭐ more to reach level ' + (r.lv + 1), 'Seviye ' + (r.lv + 1) + ' için ' + (r.need - r.xp) + ' ⭐ daha') : L('وصلت لأعلى مستوى! إنت بطل 🏆', 'You reached the top level! Champion 🏆', 'En yüksek seviyeye ulaştın! Şampiyon 🏆');
+}
+addEventListener('bobo-level', renderLevel);
+$id('lvlBtn').onclick = () => { renderLevel(); open('levelSheet'); };
+
+/* ---------- the kid's name (the friends nickname, if the kid made a friend code) ---------- */
+function setKid(n){ $id('kidName').textContent = n || L('بوبو لاند', 'Bobo Land', 'Bobo Land'); }
+setKid('');
+try{ setKid(localStorage.getItem('bobo_home_name')); }catch(e){}
+(function(){
+  const FRX = window.Friends; if(!FRX || !FRX.me || !FRX.nick) return;
+  let has = null; try{ has = FRX.MOCK ? sessionStorage.getItem('bobo_fr_secret_mock') : localStorage.getItem('bobo_fr_secret'); }catch(e){}
+  if(!has) return;
+  FRX.me().then(me => { const n = FRX.nick(me); if(n){ setKid(n); try{ localStorage.setItem('bobo_home_name', n); }catch(e){} } }, () => {});
+})();
+$id('kidName').onclick = () => $id('frBtn').click();
+$id('avatar').onclick = () => $id('closetBtn').click();
 
 addEventListener('bobo-coins', () => refresh());
 function refresh(){
@@ -470,10 +544,11 @@ function refresh(){
   document.getElementById('coinCount2').textContent = AR(W.coins);
   const gb = document.getElementById('giftBtn'), ready = W.giftReady();
   gb.classList.toggle('done', !ready);
-  document.getElementById('giftT').textContent = ready ? L('هدية اليوم',"Today's gift",'Günün hediyesi') : L('أخدت هدية اليوم','Gift opened','Hediye alındı');
-  document.getElementById('giftS').textContent = ready ? L('اكبس وافتحها!','Tap to open!','Aç!') : L('ارجع بكرا لهدية جديدة','New gift tomorrow','Yarın yeni hediye');
+  document.getElementById('giftT').textContent = ready ? L('هدية اليوم',"Today's gift",'Günün hediyesi') : L('أخدت الهدية','Gift opened','Hediye alındı');
+  document.getElementById('giftS').textContent = ready ? L('اكبس وافتحها!','Tap to open!','Aç!') : L('ارجع بكرا','Tomorrow','Yarın');
+  renderLevel();
 }
-addEventListener('pageshow', refresh); addEventListener('focus', refresh); refresh();
+addEventListener('pageshow', e => { if(e.persisted && W.reload) W.reload(); refresh(); }); addEventListener('focus', refresh); refresh();
 
 /* sound */
 let actx = null;
@@ -502,7 +577,7 @@ document.getElementById('giftBox').onclick = () => {
   const n = W.openGift(); if(!n) return;
   document.getElementById('giftBox').hidden = true;
   const amt = document.getElementById('gAmt'); amt.hidden = false; amt.textContent = '+' + AR(n) + ' 🪙';
-  document.getElementById('gH').textContent = L('يا سلام! 🎉','Hooray! 🎉','Yaşasın! 🎉');
+  document.getElementById('gH').textContent = L('يا سلام! ⭐','Hooray! ⭐','Yaşasın! ⭐');
   document.getElementById('gP').textContent = W.streak > 1 ? L('يوم ' + AR(W.streak) + ' ورا بعض! الهدية كبرت', 'Day ' + W.streak + ' in a row! Bigger gift', 'Art arda ' + W.streak + '. gün! Hediye büyüdü') : L('ارجع بكرا والهدية بتكبر','Come back tomorrow for a bigger gift','Yarın gel, hediye büyüsün');
   drawStreak(W.streak); ding(); refresh();
 };
@@ -524,7 +599,7 @@ function renderItems(){
       const msg = document.getElementById('closetMsg');
       if(!owned){
         if(!W.buy(id, it.price)){ nope(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); msg.textContent = L('بدك كمان ' + AR(it.price - W.coins) + ' 🪙. العب لتجمع!', 'You need ' + (it.price - W.coins) + ' more 🪙. Play to collect!', (it.price - W.coins) + ' 🪙 daha lazım. Oynayıp topla!'); return; }
-        msg.textContent = L('اشتريت ' + it.name + '! 🎉', 'You got the ' + it.name + '! 🎉', it.name + ' senin! 🎉');
+        msg.textContent = L('اشتريت ' + it.name + '! ✨', 'You got the ' + it.name + '! ✨', it.name + ' senin! ✨');
       } else msg.textContent = L('بوبو لابس ' + it.name, 'Bobo is wearing: ' + it.name, 'Bobo giydi: ' + it.name);
       W.wear(tab, key === 'none' ? null : key); ding(); renderItems(); refresh();
     };
@@ -565,7 +640,7 @@ function meSec(title, list){
       const msg = $id('closetMsg');
       if(!owned){
         if(!W.buy(o.id, o.price)){ nope(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); msg.textContent = L('بدك كمان ' + AR(o.price - W.coins) + ' 🪙. العب لتجمع!', 'You need ' + (o.price - W.coins) + ' more 🪙. Play to collect!', (o.price - W.coins) + ' 🪙 daha lazım. Oynayıp topla!'); return; }
-        msg.textContent = L('اشتريت ' + o.name + '! 🎉', 'You got: ' + o.name + '! 🎉', o.name + ' senin! 🎉'); ding(); refresh();
+        msg.textContent = L('اشتريت ' + o.name + '! ✨', 'You got: ' + o.name + '! ✨', o.name + ' senin! ✨'); ding(); refresh();
       } else tone(700, .07);
       o.set(); dirty = true; renderMe();
     };
@@ -654,7 +729,7 @@ function stickers(){
     ['🌍',L('جرّب الكل','Try them all','Hepsini dene'), kinds.length >= 30, L('العب 30 لعبة مختلفة','Play 30 different games','30 farklı oyun oyna')],
     ['🏠',L('هربت!','Escaped!','Kaçtın!'), (g.bobo || 0) >= 1, L('اهرب من بيت بوبو',"Escape Bobo's House","Bobo'nun Evi'nden kaç")],
     ['🔦',L('القبو المعتم','Dark basement','Karanlık bodrum'), bestOf('bobo_best', 5) > 0, L('خلّص المرحلة 6','Finish level 6','6. bölümü bitir')],
-    ['🎉',L('حفلة','Party','Parti'), (g.party || 0) >= 1, L('خلّص حفلة الأصحاب','Finish a Friends Party','Bir Arkadaş Partisi bitir')],
+    ['🎈',L('حفلة','Party','Parti'), (g.party || 0) >= 1, L('خلّص حفلة الأصحاب','Finish a Friends Party','Bir Arkadaş Partisi bitir')],
     ['⚔️',L('بطل التحدي','Duel champ','Düello şampiyonu'), duel >= 5, L('خلّص 5 تحديات','Finish 5 duels','5 düello bitir')]
   ];
 }
@@ -686,7 +761,7 @@ document.getElementById('restoreBtn').onclick = () => {
   if(!code.trim()){ msg.textContent = L('حط الرمز أول','Paste the code first','Önce kodu yapıştır'); return; }
   if(!confirmRestore){ confirmRestore = true; btn.textContent = L('متأكد؟ اكبس كمان مرة','Sure? Tap again','Emin misin? Tekrar dokun'); msg.textContent = L('التقدم اللي على هالجوال رح يتبدّل','Progress on this phone will be replaced','Bu telefondaki ilerleme değişecek'); return; }
   confirmRestore = false; btn.textContent = L('رجّع اللعب','Restore','Geri yükle');
-  if(W.importCode(code)){ msg.textContent = L('رجع كل شي! 🎉','Everything is back! 🎉','Her şey geri geldi! 🎉'); ding(); refresh(); renderAlbum(); } else { msg.textContent = L('الرمز مش صحيح. تأكد إنك نسخته كامل','That code is not right. Copy all of it','Kod hatalı. Tamamını kopyala'); nope(); }
+  if(W.importCode(code)){ msg.textContent = L('رجع كل شي! ✨','Everything is back! ✨','Her şey geri geldi! ✨'); ding(); refresh(); renderAlbum(); } else { msg.textContent = L('الرمز مش صحيح. تأكد إنك نسخته كامل','That code is not right. Copy all of it','Kod hatalı. Tamamını kopyala'); nope(); }
 };
 
 /* friends: 👫 button with a badge (requests + invites), heartbeat while the app is open, ?friend=CODE links */
@@ -741,23 +816,6 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
   // a newer version took over: refresh once so the new games show right away
   navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadSW && !reloaded){ reloaded = true; location.reload(); } });
 }
-})();
-/* owner: show every game as small squares near the top, so people see how many games there are */
-(function(){
-  const $id = id => document.getElementById(id); const box = $id('allTiles'); if(!box) return;
-  const lg = (window.I18N && I18N.lang) || 'ar';
-  const txt = el => el ? (lg !== 'ar' && el.getAttribute('data-' + lg)) || el.textContent : '';
-  const feats = [...document.querySelectorAll('a.feat')].filter(a => a.id !== 'faqTile' && a.id !== 'shopTile');
-  for(const f of feats){
-    const em = f.querySelector('.em'), b = f.querySelector('b');
-    const a = document.createElement('a'); a.className = 'tile'; a.href = f.getAttribute('href');
-    const bg = getComputedStyle(f).backgroundImage; a.style.background = (bg && bg !== 'none') ? bg : '#5b4bd6';
-    const e = document.createElement('span'); e.className = 'em'; e.textContent = em ? em.textContent : '🎮';
-    const n = document.createElement('span'); n.className = 'nm'; n.textContent = txt(b).replace(/\s*[\u{1F300}-\u{1FAFF}☀-➿]️?\s*$/u, '');
-    a.append(e, n); box.appendChild(a);
-  }
-  const total = feats.length + document.querySelectorAll('.tiles:not(#allTiles) .tile').length;
-  $id('allCount').textContent = '🎮 ' + total + ' ' + L('لعبة', 'games', 'oyun');
 })();
 
 </script>
