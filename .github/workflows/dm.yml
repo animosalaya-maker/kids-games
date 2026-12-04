@@ -1,0 +1,16 @@
+name: demucs
+on: {push: {branches: [relay-tr], paths: ['dm/go.txt']}}
+permissions: {contents: write}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install -q demucs soundfile torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
+          for f in $(cat dm/go.txt); do python -m demucs --two-stems=vocals -n htdemucs -o dm/out "dm/$f.wav"; done
+          git config user.name relay-bot; git config user.email relay@users.noreply.github.com
+          git add dm/out; git commit -qm "relayed demucs"
+          for i in 1 2 3; do git pull -q --rebase origin relay-tr && git push && break; sleep 5; done
