@@ -11,6 +11,12 @@ const TILE_NAMES = ['grassTop', 'grassSide', 'dirt', 'stone', 'cobble', 'sand', 
   'timber', 'plaster', 'stoneBrick', 'wWhite', 'wRed', 'wOrange', 'wYellow', 'wGreen', 'wBlue', 'wPurple', 'wPink', 'wBrown', 'wSky',
   'torch', 'doorLo', 'doorHi', 'flowerRed', 'flowerYellow', 'flowerBlue', 'tallGrass', 'water', 'haySide', 'hayTop', 'books',
   'sapling', 'gold', 'bedrock', 'pathTop', 'lamp', 'logBirchTop', 'logPineTop', 'timberX', 'mossy', 'crate'];
+/* plain colour tiles for the little food & toy models (natural colours only) */
+export const KCOL = { kRed:'#d63a31', kRedD:'#a5261f', kLeaf:'#5aa83a', kRind:'#2f7a2a', kMelon:'#ef5a5f', kYellow:'#f4d03f',
+  kStem:'#6b4426', kOrange:'#f08a1c', kGrape:'#6a3a86', kGlass:'#d9eef6', kLemon:'#f6eaa0', kMilk:'#f7f5ef', kBread:'#e9c98e',
+  kPink:'#f3b3c6', kSponge:'#d29a5c', kTeddy:'#a8703f', kTeddyL:'#e2bb8c', kBlack:'#26221f', kSilver:'#c3c8cd', kBlue:'#3f70c4',
+  kSkin:'#f0c8a2', kHair:'#5a3a22', kDress:'#b65b7d', kBox:'#8cc65a', kBowl:'#9a6a3c', kCheese:'#f6c744', kSky:'#a9d8f0', kBeak:'#f2871e' };
+TILE_NAMES.push(...Object.keys(KCOL));
 export const T = {}; TILE_NAMES.forEach((n, i) => { T[n] = i; });
 
 function rng(seed){ let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -96,6 +102,7 @@ export function drawAtlas(){
   tile('books', () => { for(let py = 0; py < 16; py++) for(let px = 0; px < 16; px++) put(px, py, hex('#a8723f')); rect(0, 0, 16, 1, '#6b4426'); rect(0, 7, 16, 2, '#6b4426'); rect(0, 15, 16, 1, '#6b4426');
     for(const row of [1, 9]){ let px = 1; while(px < 15){ const w = 1 + Math.floor(R() * 2), c = ['#c0392b', '#2e86de', '#27ae60', '#f39c12', '#8e44ad', '#e8e2d0'][Math.floor(R() * 6)]; rect(px, row, w, 6, c); put(px, row + 1, shadeC(hex(c), 1.3)); px += w + (R() < .3 ? 1 : 0); } } });
   tile('gold', () => { noise(['#f6c531', '#f3bb22', '#fbd24c'], .04); for(let i = 0; i < 16; i++){ put(i, 0, hex('#ffe68a')); put(0, i, hex('#ffe68a')); put(i, 15, hex('#c98f12')); put(15, i, hex('#c98f12')); } for(const [a, b] of [[3, 3], [4, 3], [3, 4], [10, 9], [11, 9]]) put(a, b, hex('#fff6cc')); });
+  for(const k in KCOL) tile(k, () => noise([KCOL[k]], .035));
   x.putImageData(img, 0, 0);
   // copies: mossy = cobble with moss, crate = planks with a frame
   const copy = (from, to, after) => { const f = T[from], t = T[to]; x.drawImage(cv, (f % PER) * TS, Math.floor(f / PER) * TS, TS, TS, (t % PER) * TS, Math.floor(t / PER) * TS, TS, TS); if(after) after((t % PER) * TS, Math.floor(t / PER) * TS); };
@@ -109,8 +116,9 @@ export const CATS = [
   { id:'nature', e:'🌱', n:['طبيعة', 'Nature', 'Doğa'] },
   { id:'wood', e:'🪵', n:['خشب', 'Wood', 'Ahşap'] },
   { id:'build', e:'🧱', n:['بناء', 'Building', 'Yapı'] },
-  { id:'color', e:'🎨', n:['ألوان', 'Colours', 'Renkler'] },
-  { id:'deco', e:'💡', n:['زينة', 'Decor', 'Süs'] }
+  { id:'color', e:'🖍️', n:['ألوان', 'Colours', 'Renkler'] },
+  { id:'deco', e:'💡', n:['زينة', 'Decor', 'Süs'] },
+  { id:'food', e:'🍎', n:['أكل وألعاب', 'Food & Toys', 'Yiyecek & Oyuncak'] }
 ];
 export const BL = [];
 export const ID = {};
@@ -173,10 +181,53 @@ B(56, 'timberX', ['حيط بخشب مايل', 'Timber cross', 'Çapraz ahşap'],
 B(57, 'mossy', ['حجارة خضرا', 'Mossy stones', 'Yosunlu taş'], 'mossy', { cat:'build' });
 B(58, 'crate', ['صندوق', 'Crate', 'Sandık'], 'crate', { cat:'deco' });
 B(59, 'wWhiteBig', ['غيمة', 'Cloud', 'Bulut'], 'wWhite', { hide:true });
-export const NB = 64;
+
+/* ---------- food, drinks, toys and tables: small models made of a few boxes (in 1/16 of a block) ----------
+   MODEL[id] = [[x0, y0, z0, x1, y1, z1, tile], ...]. Items (item:true) sit on top of the block below (lower on a half
+   block), are not solid, and food / drinks (eat:'eat' | 'drink') get eaten when tapped. Ids 60+ are new (old saves load). */
+export const MODEL = {};
+const k = n => T[n];
+/* a rounded lump: three crossed boxes */
+const lump = (cx, cy, cz, rx, ry, rz, t, f = .62) => [[cx - rx, cy - ry * f, cz - rz * f, cx + rx, cy + ry * f, cz + rz * f, t], [cx - rx * f, cy - ry, cz - rz * f, cx + rx * f, cy + ry, cz + rz * f, t], [cx - rx * f, cy - ry * f, cz - rz, cx + rx * f, cy + ry * f, cz + rz, t]];
+/* a glass with a drink: base, the drink, a pale rim */
+const glass = (drink, extra = []) => [[5.5, 0, 5.5, 10.5, .6, 10.5, k('kGlass')], [5.6, .6, 5.6, 10.4, 6.6, 10.4, k(drink)], [5.3, 6.6, 5.3, 10.7, 7.6, 10.7, k('kGlass')], ...extra];
+function M(id, key, n, main, boxes, o = {}){
+  B(id, key, n, main, Object.assign({ cat:'food', shape:'model', solid:false, item:true }, o));
+  MODEL[id] = boxes.map(b => b.slice(0, 6).map(v => v / 16).concat(b[6]));
+}
+/* tables (solid, full height: the top is flush with the next block, so items sit right on it) */
+B(60, 'table', ['طاولة خشب', 'Wooden table', 'Ahşap masa'], 'plankOak', { cat:'food', shape:'model', solid:true });
+MODEL[60] = [[0, 13, 0, 16, 16, 16, k('plankOak')], [1, 0, 1, 3, 13, 3, k('logOak')], [13, 0, 1, 15, 13, 3, k('logOak')], [1, 0, 13, 3, 13, 15, k('logOak')], [13, 0, 13, 15, 13, 15, k('logOak')]].map(b => b.slice(0, 6).map(v => v / 16).concat(b[6]));
+B(61, 'tableRound', ['طاولة مدوّرة', 'Round table', 'Yuvarlak masa'], 'plankBirch', { cat:'food', shape:'model', solid:true });
+MODEL[61] = [[1, 14, 4, 15, 16, 12, k('plankBirch')], [4, 14, 1, 12, 16, 15, k('plankBirch')], [2.5, 14, 2.5, 13.5, 16, 13.5, k('plankBirch')], [7, 1, 7, 9, 14, 9, k('logBirch')], [4, 0, 4, 12, 1, 12, k('plankBirch')]].map(b => b.slice(0, 6).map(v => v / 16).concat(b[6]));
+/* fruits */
+M(62, 'apple', ['تفاحة', 'Apple', 'Elma'], 'kRed', [...lump(8, 3, 8, 3, 3, 3, k('kRed')), [7.5, 6, 7.5, 8.5, 7.6, 8.5, k('kStem')], [8.5, 6.6, 7.6, 10.4, 7.2, 8.6, k('kLeaf')]], { eat:'eat' });
+M(63, 'banana', ['موزة', 'Banana', 'Muz'], 'kYellow', [[2.5, 1.5, 7, 5.5, 3.5, 9, k('kYellow')], [5, 0, 7, 11, 2.2, 9, k('kYellow')], [10.5, 1.5, 7, 13.5, 3.5, 9, k('kYellow')], [2, 3.2, 7.5, 3, 4.2, 8.5, k('kStem')], [13, 3.2, 7.5, 14, 4, 8.5, k('kStem')]], { eat:'eat' });
+M(64, 'orange', ['برتقانة', 'Orange', 'Portakal'], 'kOrange', [...lump(8, 3, 8, 3.2, 3, 3.2, k('kOrange')), [7.5, 6, 7.5, 8.5, 6.6, 8.5, k('kStem')], [8.3, 6, 7.4, 10, 6.6, 8.4, k('kLeaf')]], { eat:'eat' });
+M(65, 'grapes', ['عنب', 'Grapes', 'Üzüm'], 'kGrape', [[4, 0, 6, 7, 2.6, 9, k('kGrape')], [7, 0, 6.5, 10, 2.6, 9.5, k('kGrape')], [10, 0, 6, 12.5, 2.4, 9, k('kGrape')], [5.5, 0, 8.8, 8.5, 2.4, 11, k('kGrape')], [8.5, 0, 4.5, 11, 2.4, 6.8, k('kGrape')], [5.5, 2.2, 6.5, 8.5, 4.6, 9.2, k('kGrape')], [8.2, 2.2, 6, 11, 4.4, 8.8, k('kGrape')], [3, 1.6, 7.2, 4.4, 2.6, 8.2, k('kStem')], [2.4, 2.4, 7, 4, 3.2, 8.8, k('kLeaf')]], { eat:'eat' });
+M(66, 'melon', ['شقفة بطّيخ', 'Watermelon slice', 'Karpuz dilimi'], 'kMelon', [[2.5, 0, 7, 13.5, 1.2, 9, k('kRind')], [3, 1.2, 7.1, 13, 1.8, 8.9, k('kLeaf')], [3.5, 1.8, 7.1, 12.5, 3.4, 8.9, k('kMelon')], [4.8, 3.4, 7.1, 11.2, 5, 8.9, k('kMelon')], [6.4, 5, 7.1, 9.6, 6.6, 8.9, k('kMelon')], [5, 2.4, 6.9, 5.8, 3.1, 9.1, k('kBlack')], [9.6, 2.4, 6.9, 10.4, 3.1, 9.1, k('kBlack')], [7.6, 4, 6.9, 8.4, 4.7, 9.1, k('kBlack')]], { eat:'eat' });
+M(67, 'fruitBowl', ['صحن فواكه', 'Fruit bowl', 'Meyve kâsesi'], 'kBowl', [[4, 0, 4, 12, 1, 12, k('kBowl')], [2.5, 1, 2.5, 13.5, 4, 13.5, k('kBowl')], ...lump(6, 5, 6.5, 2.2, 2.2, 2.2, k('kRed')), ...lump(10, 5, 7, 2.2, 2.2, 2.2, k('kOrange')), [4.5, 4, 9.5, 11, 5.6, 11.2, k('kYellow')], [8, 5.2, 9.5, 10.5, 7.2, 11.5, k('kGrape')]], { eat:'eat' });
+/* drinks (juice, cola, milk, lemonade only) */
+M(68, 'ojuice', ['كاسة عصير برتقان', 'Orange juice', 'Portakal suyu'], 'kOrange', glass('kOrange', [[9.5, 6.4, 7.3, 12, 8.8, 8.7, k('kOrange')]]), { eat:'drink' });
+M(69, 'lemonade', ['ليموناضة', 'Lemonade', 'Limonata'], 'kLemon', glass('kLemon', [[9.6, 6.2, 7.4, 11.8, 8.6, 8.6, k('kYellow')], [7.4, 7.6, 7.4, 8.4, 11, 8.4, k('kMilk')]]), { eat:'drink' });
+M(70, 'cola', ['كولا', 'Cola', 'Kola'], 'kRed', [[5.6, 0, 6.4, 10.4, 8, 9.6, k('kRed')], [6.4, 0, 5.6, 9.6, 8, 10.4, k('kRed')], [6, 8, 6, 10, 8.8, 10, k('kSilver')], [7.6, 8.8, 7, 8.6, 9, 8.6, k('kSilver')]], { eat:'drink' });
+M(71, 'juiceBox', ['علبة عصير', 'Juice box', 'Meyve suyu kutusu'], 'kBox', [[5.5, 0, 6.5, 10.5, 8.5, 9.5, k('kBox')], [6.8, 3, 9.5, 9.2, 5.6, 9.7, k('kOrange')], [8.6, 8.5, 7.6, 9.4, 11.5, 8.4, k('kMilk')], [8.6, 11, 7.6, 10.6, 11.8, 8.4, k('kMilk')]], { eat:'drink' });
+M(72, 'milk', ['كاسة حليب', 'Glass of milk', 'Bir bardak süt'], 'kMilk', glass('kMilk'), { eat:'drink' });
+/* foods */
+M(73, 'cake', ['كيكة', 'Cake', 'Pasta'], 'kSponge', [[2, 0, 2, 14, .8, 14, k('kMilk')], [3.5, .8, 4.5, 12.5, 5.4, 11.5, k('kSponge')], [4.5, .8, 3.5, 11.5, 5.4, 12.5, k('kSponge')], [3.3, 5.4, 4.3, 12.7, 6.6, 11.7, k('kPink')], [4.3, 5.4, 3.3, 11.7, 6.6, 12.7, k('kPink')], [3.4, 3, 4.4, 12.6, 3.6, 11.6, k('kMilk')], [4.4, 3, 3.4, 11.6, 3.6, 12.6, k('kMilk')], ...lump(8, 7.6, 8, 1.2, 1.1, 1.2, k('kRed')), [7.7, 8.6, 7.7, 8.3, 9.2, 8.3, k('kLeaf')]], { eat:'eat' });
+M(74, 'sandwich', ['صحن سندويشة', 'Sandwich plate', 'Sandviç tabağı'], 'kBread', [[2, 0, 2, 14, .8, 14, k('kMilk')], [4, .8, 4.5, 12, 1.8, 11.5, k('kBread')], [3.6, 1.8, 4.1, 12.4, 2.4, 11.9, k('kLeaf')], [4.2, 2.4, 4.6, 11.8, 2.9, 11.4, k('kCheese')], [4.6, 2.9, 5, 11.4, 3.4, 11, k('kRed')], [4, 3.4, 4.5, 12, 4.6, 11.5, k('kBread')]], { eat:'eat' });
+/* toys */
+M(75, 'teddy', ['دبدوب', 'Teddy bear', 'Oyuncak ayı'], 'kTeddy', [[5, 0, 6, 11, 6, 11, k('kTeddy')], [6, 1.5, 10.9, 10, 5, 11.3, k('kTeddyL')], [3.6, 2, 7.5, 5, 5.5, 10, k('kTeddy')], [11, 2, 7.5, 12.4, 5.5, 10, k('kTeddy')], [5, 0, 10.8, 7.4, 2, 13, k('kTeddy')], [8.6, 0, 10.8, 11, 2, 13, k('kTeddy')], [5.4, 6, 6.4, 10.6, 10.6, 10.6, k('kTeddy')], [5, 9.6, 7.6, 6.6, 11.4, 9, k('kTeddy')], [9.4, 9.6, 7.6, 11, 11.4, 9, k('kTeddy')], [6.8, 6.6, 10.6, 9.2, 8.4, 11.6, k('kTeddyL')], [7.6, 7.8, 11.6, 8.4, 8.4, 11.8, k('kBlack')], [6.2, 8.8, 10.6, 7, 9.6, 10.75, k('kBlack')], [9, 8.8, 10.6, 9.8, 9.6, 10.75, k('kBlack')]], { toy:true });
+M(76, 'toyCar', ['سيارة لعبة', 'Toy car', 'Oyuncak araba'], 'kRed', [[3, 1, 5.5, 13, 4, 10.5, k('kRed')], [5, 4, 6, 10, 6.8, 10, k('kRed')], [5.6, 4.4, 5.9, 9.4, 6.2, 10.1, k('kSky')], [4.9, 4.4, 6.6, 5.1, 6.2, 9.4, k('kSky')], [9.9, 4.4, 6.6, 10.1, 6.2, 9.4, k('kSky')], [12.9, 2.2, 6.3, 13.1, 3, 7.3, k('kLemon')], [12.9, 2.2, 8.7, 13.1, 3, 9.7, k('kLemon')], [4, 0, 4.8, 6.4, 2.4, 11.2, k('kBlack')], [9.6, 0, 4.8, 12, 2.4, 11.2, k('kBlack')]], { toy:true });
+M(77, 'ball', ['طابة', 'Ball', 'Top'], 'kBlue', [...lump(8, 3.6, 8, 3.6, 3.6, 3.6, k('kBlue')), [4.3, 3.2, 5.8, 11.7, 4, 10.2, k('kMilk')], [5.8, 3.2, 4.3, 10.2, 4, 11.7, k('kMilk')]], { toy:true });
+M(78, 'toyBlocks', ['مكعبات لعب', 'Toy blocks', 'Oyuncak küpler'], 'kRed', [[3, 0, 5, 7.5, 4.5, 9.5, k('plankBirch')], [8, 0, 5.5, 12.5, 4.5, 10, k('kRed')], [5.2, 4.5, 6.2, 9.7, 9, 10.7, k('plankOak')]], { toy:true });
+M(79, 'duck', ['بطة مطاط', 'Rubber duck', 'Lastik ördek'], 'kYellow', [[4, 0, 5, 11, 4, 11, k('kYellow')], [3, 2, 6.5, 4.5, 4.6, 9.5, k('kYellow')], [8, 4, 6, 12, 8, 10, k('kYellow')], [12, 5, 7, 14, 6.4, 9, k('kBeak')], [11, 6.4, 5.8, 11.8, 7.2, 6.1, k('kBlack')], [11, 6.4, 9.9, 11.8, 7.2, 10.2, k('kBlack')]], { toy:true });
+M(80, 'doll', ['دمية', 'Doll', 'Bebek'], 'kDress', [[5, 0, 6, 11, 3, 10, k('kDress')], [5.8, 3, 6.6, 10.2, 7.4, 9.4, k('kDress')], [4.4, 4, 7, 5.8, 7.2, 9, k('kDress')], [10.2, 4, 7, 11.6, 7.2, 9, k('kDress')], [4.5, 3.2, 7.3, 5.7, 4, 8.7, k('kSkin')], [10.3, 3.2, 7.3, 11.5, 4, 8.7, k('kSkin')], [6.2, 7.4, 6.4, 9.8, 11, 9.6, k('kSkin')], [5.9, 10.2, 6.1, 10.1, 11.8, 9.9, k('kHair')], [5.9, 7.2, 6.1, 10.1, 11, 6.9, k('kHair')], [5.9, 8.4, 6.1, 6.3, 11, 9.4, k('kHair')], [9.7, 8.4, 6.1, 10.1, 11, 9.4, k('kHair')], [6.9, 8.9, 9.6, 7.6, 9.6, 9.7, k('kBlack')], [8.4, 8.9, 9.6, 9.1, 9.6, 9.7, k('kBlack')], [7.4, 7.9, 9.6, 8.6, 8.3, 9.7, k('kRedD')]], { toy:true });
+export const NB = 81;
 /* fast lookup tables for the mesher and the physics */
 export const OPAQUE = new Uint8Array(256), SOLID = new Uint8Array(256), SHAPE = new Uint8Array(256), LIGHT = new Uint8Array(256), CUT = new Uint8Array(256), TOP = new Uint8Array(256), SIDE = new Uint8Array(256), BOT = new Uint8Array(256), VALID = new Uint8Array(256);
-export const SH = { cube:1, cross:2, torch:3, slab:4, fence:5, door:6, water:7 };
+export const SH = { cube:1, cross:2, torch:3, slab:4, fence:5, door:6, water:7, model:8 };
+export const ITEM = new Uint8Array(256); BL.forEach(b => { if(b && b.item) ITEM[b.id] = 1; });
 BL.forEach(b => { if(!b) return; VALID[b.id] = 1; OPAQUE[b.id] = b.opaque ? 1 : 0; SOLID[b.id] = b.solid ? 1 : 0; SHAPE[b.id] = SH[b.shape]; LIGHT[b.id] = b.light; CUT[b.id] = b.cut ? 1 : 0; TOP[b.id] = b.tile.t; SIDE[b.id] = b.tile.s; BOT[b.id] = b.tile.b; });
 export const isDoor = id => SHAPE[id] === SH.door;
 export const isLeaf = id => id === 13 || id === 14 || id === 15;
@@ -188,6 +239,8 @@ export function makeIcons(atlas){
   const out = {};
   const S = 64;
   const src = i => [(i % PER) * TS, Math.floor(i / PER) * TS];
+  const ax = atlas.getContext('2d'), avg = new Map();
+  const tcol = t => { if(!avg.has(t)){ const [sx, sy] = src(t), d = ax.getImageData(sx, sy, 16, 16).data; let r = 0, g = 0, bb = 0, n = 0; for(let i = 0; i < d.length; i += 4) if(d[i + 3] > 100){ r += d[i]; g += d[i + 1]; bb += d[i + 2]; n++; } avg.set(t, n ? [r / n, g / n, bb / n] : [200, 200, 200]); } return avg.get(t); };
   for(const b of BL){
     if(!b) continue;
     const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
@@ -207,6 +260,20 @@ export function makeIcons(atlas){
     } else if(sh === 'door'){
       const a = src(T.doorHi), l = src(T.doorLo);
       x.drawImage(atlas, a[0], a[1], 16, 16, 16, 0, 32, 32); x.drawImage(atlas, l[0], l[1], 16, 16, 16, 32, 32, 32);
+    } else if(sh === 'model'){
+      /* a little isometric drawing of the model's boxes (back to front), fitted to the icon */
+      const P = (px, py, pz) => [px - pz, (px + pz) * .5 - py];
+      const bx = MODEL[b.id].slice().sort((p, q) => ((p[0] + p[3] + p[2] + p[5]) / 2 + p[4]) - ((q[0] + q[3] + q[2] + q[5]) / 2 + q[4]));
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for(const q of bx) for(const px of [q[0], q[3]]) for(const py of [q[1], q[4]]) for(const pz of [q[2], q[5]]){ const [u, v] = P(px, py, pz); x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); }
+      const sc = Math.min(56 / (x1 - x0), 56 / (y1 - y0), 60), ox = 32 - (x0 + x1) / 2 * sc, oy = 32 - (y0 + y1) / 2 * sc;
+      const poly = (pts, c, kk) => { x.beginPath(); pts.forEach((p, i) => { const [u, v] = P(...p); x[i ? 'lineTo' : 'moveTo'](ox + u * sc, oy + v * sc); }); x.closePath(); x.fillStyle = 'rgb(' + c.map(v => Math.round(Math.min(255, v * kk))).join(',') + ')'; x.fill(); x.strokeStyle = x.fillStyle; x.lineWidth = .6; x.stroke(); };
+      for(const [a0, b0, c0, a1, b1, c1, t] of bx){
+        const c = tcol(t);
+        poly([[a0, b1, c0], [a1, b1, c0], [a1, b1, c1], [a0, b1, c1]], c, 1.08);
+        poly([[a0, b0, c1], [a1, b0, c1], [a1, b1, c1], [a0, b1, c1]], c, .8);
+        poly([[a1, b0, c0], [a1, b0, c1], [a1, b1, c1], [a1, b1, c0]], c, .64);
+      }
     } else {
       const [sx, sy] = src(b.tile.s); x.drawImage(atlas, sx, sy, 16, 16, 4, 4, 56, 56);
     }
