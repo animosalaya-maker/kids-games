@@ -54,7 +54,10 @@ export function makeAudio(){
     sheep(){ for(let i = 0; i < 4; i++) tone(410 + (i % 2) * 30, .09, 'sawtooth', .03, i * .08); },
     chicken(){ tone(900, .06, 'square', .03); tone(1200, .09, 'square', .03, .08, 800); tone(1000, .06, 'square', .025, .2); },
     cat(){ tone(700, .35, 'triangle', .07, 0, 1000); tone(1000, .2, 'sine', .04, .25, 600); },
-    dog(){ tone(300, .08, 'square', .06, 0, 220); noise(.06, .06, 600, 1, 'bandpass'); tone(320, .08, 'square', .05, .2, 230); }
+    dog(){ tone(300, .08, 'square', .06, 0, 220); noise(.06, .06, 600, 1, 'bandpass'); tone(320, .08, 'square', .05, .2, 230); },
+    yum(){ for(let i = 0; i < 3; i++) noise(.06, .09, 900 + i * 150, 1.4, 'bandpass', i * .13); tone(520, .12, 'sine', .07, .42, 780); tone(780, .16, 'sine', .06, .54, 1040); },
+    sip(){ noise(.38, .07, 600, 2.5, 'bandpass', 0, 2200); for(let i = 0; i < 3; i++) tone(700 + i * 160, .05, 'sine', .05, .1 + i * .08, 1100 + i * 160); tone(620, .14, 'sine', .06, .45, 940); },
+    squeak(){ tone(1100, .09, 'triangle', .07, 0, 1600); tone(1500, .1, 'triangle', .05, .1, 1000); }
   };
   /* music box: pentatonic arpeggios over soft chords */
   const CH = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]];

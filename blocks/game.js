@@ -11,7 +11,7 @@
    Names over heads come from the server (BoboRT.who); nothing is typed, there is no chat. */
 import * as THREE from '../adventure3d/three.module.min.js';
 import { makeKit } from '../worlds/kit.js';
-import { BL, ID, CATS, PALETTE, OPAQUE, SOLID, SHAPE, LIGHT, TOP, SIDE, BOT, VALID, SH, PER, drawAtlas, makeIcons, isDoor } from './blocks.js';
+import { BL, ID, CATS, PALETTE, OPAQUE, SOLID, SHAPE, LIGHT, TOP, SIDE, BOT, VALID, SH, PER, drawAtlas, makeIcons, isDoor, ITEM } from './blocks.js';
 import { makeWorld, meshChunk, raycast, unpackEdits, WX, WZ, WH, CS, NCX, NCZ, SEA, VH, PLOTS, SPAWN, VX0, VZ0, VW, VD, PLOT, rng } from './world.js';
 import { BLUEPRINTS, BP, bpCells, treeCells } from './blueprints.js';
 import { KINDS, makeAnimal, poseAnimal } from './models.js';
@@ -82,7 +82,7 @@ const TASKS = [
   { id:'break', k:'break', n:10, e:'⛏️', t:['كسّر {n} مكعّبات', 'Break {n} blocks', '{n} blok kır'], c:15, x:12 },
   { id:'fly', k:'flyHigh', n:1, e:'✈️', t:['طير لفوق عالي', 'Fly up high', 'Yükseğe uç'], c:15, x:10 },
   { id:'pet', k:'pet', n:3, e:'💕', t:['ملّس {n} حيوانات', 'Pet {n} animals', '{n} hayvan sev'], c:20, x:15 },
-  { id:'wool', k:'wool', n:8, e:'🎨', t:['ابني {n} مكعّبات صوف ملوّنة', 'Build {n} colour wool blocks', '{n} renkli yün koy'], c:20, x:15 },
+  { id:'wool', k:'wool', n:8, e:'🧶', t:['ابني {n} مكعّبات صوف ملوّنة', 'Build {n} colour wool blocks', '{n} renkli yün koy'], c:20, x:15 },
   { id:'place2', k:'place', n:40, e:'🏗️', t:['ابني {n} مكعّب', 'Build {n} blocks', '{n} blok koy'], c:40, x:30 },
   { id:'bp2', k:'bp', n:2, e:'🏘️', t:['ابني {n} بنايات جاهزة', 'Build {n} ready buildings', '{n} hazır bina yap'], c:45, x:40 }
 ];
@@ -587,6 +587,7 @@ function placeTarget(hit, id){
   if(!replaceable(W.get(x, y, z))) return null;
   if(isDoor(id) && !replaceable(W.get(x, y + 1, z))) return null;
   if(BL[id].sapling){ const b = W.get(x, y - 1, z); if(b !== ID.grass && b !== ID.dirt && b !== ID.path) return null; }
+  if(ITEM[id] && !SOLID[W.get(x, y - 1, z)]) return null; // food and toys sit on top of a block (a table!)
   return { x, y, z };
 }
 function tapAt(lx, ly, force){
@@ -599,6 +600,8 @@ function tapAt(lx, ly, force){
   if(!hit) return;
   if(hit.far){ toast(L('قرّب شوي 👣', 'Come a bit closer 👣', 'Biraz yaklaş 👣'), 1200); return; }
   if((force || G.mode) === 'break') breakBlock(hit.x, hit.y, hit.z);
+  else if(BL[hit.id] && BL[hit.id].eat) eatItem(hit.x, hit.y, hit.z, hit.id);
+  else if(BL[hit.id] && BL[hit.id].toy) playToy(hit.x, hit.y, hit.z, hit.id);
   else placeBlock(hit, PRO.hot[PRO.sel]);
 }
 function placeBlock(hit, id){
@@ -620,6 +623,7 @@ function breakBlock(x, y, z){
   const id = W.get(x, y, z);
   if(!id || id === ID.water || (y === 0)){ SFX.nope(); return false; }
   setBlock(x, y, z, 0);
+  if(ITEM[W.get(x, y + 1, z)]){ puff(x + .5, y + 1.2, z + .5, W.get(x, y + 1, z), 5); setBlock(x, y + 1, z, 0); } // what stood on it goes too
   if(isDoor(id)){ const up = BL[id].upper; const oy = up ? y - 1 : y + 1; if(isDoor(W.get(x, oy, z))) setBlock(x, oy, z, 0); }
   // water next to it flows in (one block), so lakes don't get holes
   if(y <= SEA && [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]].some(([a, b, c]) => W.get(x + a, y + b, z + c) === ID.water)) setBlock(x, y, z, ID.water);
@@ -628,6 +632,22 @@ function breakBlock(x, y, z){
   return true;
 }
 function heroAct(){ P.act = .28; }
+/* tap a food or a drink (build mode): it gets eaten / drunk — munch or sip, a few crumbs, sparkles and a 😋 */
+const itemY = (x, y, z) => y + (SHAPE[W.get(x, y - 1, z)] === SH.slab ? -.5 : 0);
+function eatItem(x, y, z, id){
+  const drink = BL[id].eat === 'drink', yy = itemY(x, y, z);
+  setBlock(x, y, z, 0);
+  if(drink) SFX.sip(); else SFX.yum();
+  heroAct(); puff(x + .5, yy + .3, z + .5, id, drink ? 4 : 8);
+  fx(FX_YUM, x + .5, yy + .7, z + .5, 1); fx(FX_SPARK, x + .5, yy + .5, z + .5, 3);
+  pop('😋 ' + (drink ? L('يمّ! شربتها', 'Slurp! All gone', 'Höpür! Bitti') : L('يمّ! أكلتها', 'Yum! All gone', 'Ham! Bitti')));
+  addXp(1);
+}
+/* tap a toy: it squeaks and sends hearts (it stays) */
+function playToy(x, y, z, id){
+  SFX.squeak(); heroAct();
+  hearts(x + .5, itemY(x, y, z) + .8, z + .5, 2); fx(FX_SPARK, x + .5, itemY(x, y, z) + .5, z + .5, 2);
+}
 /* ghost: where the next block goes (or the block the pickaxe would take) */
 const ghostMat = new THREE.MeshLambertMaterial({ map:atlasS, transparent:true, opacity:.62, depthWrite:false, alphaTest:.05, emissive:0x444444 });
 const ghost = new THREE.Mesh(tileBoxGeo(ID.plankOak), ghostMat); ghost.scale.setScalar(1.002); ghost.renderOrder = 3; ghost.visible = false; scene.add(ghost);
@@ -656,6 +676,7 @@ function updateGhost(){
   ghost.position.set(t.x + .5, t.y + .5, t.z + .5); ghostEdge.position.copy(ghost.position); ghostEdge.material.color.setHex(0xffffff);
   ghost.scale.set(sh === SH.torch ? .2 : 1.002, sh === SH.slab ? .5 : sh === SH.torch ? .7 : 1.002, sh === SH.torch ? .2 : 1.002);
   if(sh === SH.slab) ghost.position.y = t.y + .25; if(sh === SH.torch) ghost.position.y = t.y + .35;
+  if(ITEM[id]){ ghost.scale.setScalar(.42); ghost.position.y = itemY(t.x, t.y, t.z) + .21; }
   ghostInfo = { k:'place', x:t.x, y:t.y, z:t.z };
   const pz = .5 + Math.sin(performance.now() / 160) * .5; ghostMat.opacity = .62 + pz * .28; ghostEdge.material.color.setRGB(1, 1, .6 + pz * .4);
 }
@@ -685,6 +706,13 @@ function updateBits(dt){
 const heartTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '52px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('❤️', 32, 36); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
 const HEARTS = []; for(let i = 0; i < 16; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:heartTex, transparent:true, depthWrite:false })); s.visible = false; s.scale.setScalar(.6); scene.add(s); HEARTS.push({ s, t:0 }); }
 let heartI = 0;
+/* emoji bursts: 😋 when something is eaten, ✨ sparkles */
+const emojiTex = ch => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, 32, 36); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const FX_YUM = emojiTex('😋'), FX_SPARK = emojiTex('✨');
+const FXS = []; for(let i = 0; i < 10; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:FX_SPARK, transparent:true, depthWrite:false })); s.visible = false; scene.add(s); FXS.push({ s, t:0, d:0, vx:0, vz:0, big:0 }); }
+let fxI = 0;
+function fx(tex, x, y, z, n){ for(let k = 0; k < n; k++){ const f = FXS[fxI]; fxI = (fxI + 1) % FXS.length; f.s.material.map = tex; f.s.material.needsUpdate = true; f.big = tex === FX_YUM ? 1 : 0; f.t = 1.1; f.d = k * .08; f.s.visible = true; f.vx = f.big ? 0 : (Math.random() - .5) * 1.4; f.vz = f.big ? 0 : (Math.random() - .5) * 1.4; f.s.position.set(x, y, z); } }
+function updateFx(dt){ for(const f of FXS){ if(f.t <= 0) continue; if(f.d > 0){ f.d -= dt; f.s.material.opacity = 0; continue; } f.t -= dt; const s = f.s; s.position.y += dt * (f.big ? .9 : 1.6); s.position.x += f.vx * dt; s.position.z += f.vz * dt; s.material.opacity = Math.min(1, f.t * 2); const age = 1.1 - f.t; s.scale.setScalar(f.big ? .55 + Math.min(age * 3, 1) * .25 : .3 + Math.sin(age * 9) * .06); if(f.t <= 0) s.visible = false; } }
 function hearts(x, y, z, n = 4){ for(let k = 0; k < n; k++){ const h = HEARTS[heartI]; heartI = (heartI + 1) % HEARTS.length; h.t = 1.4; h.s.visible = true; h.s.position.set(x + (Math.random() - .5) * .8, y + Math.random() * .3, z + (Math.random() - .5) * .8); h.d = k * .15; } }
 function updateHearts(dt){ for(const h of HEARTS){ if(h.t <= 0) continue; if(h.d > 0){ h.d -= dt; h.s.material.opacity = 0; continue; } h.t -= dt; h.s.position.y += dt * 1.1; h.s.material.opacity = Math.min(1, h.t * 1.6); h.s.scale.setScalar(.5 + (1.4 - h.t) * .2); if(h.t <= 0) h.s.visible = false; } }
 
@@ -948,7 +976,7 @@ function runJobs(dt){
       const b = BP[j.id];
       hearts(j.x + j.w / 2, j.y + j.h + 1, j.z + j.d / 2, 6);
       if(j.id === 'barn'){ barnScanT = 0; if(j.mine) setTimeout(() => toast && toast('🐴 ' + L('الحصان رايح عالاسطبل!', 'The horses are going to the barn!', 'Atlar ahıra gidiyor!')), 1500); }
-      if(j.mine){ SFX.built(); banner('🎉 ' + b.e + ' ' + L(...b.n) + '!'); addXp(Math.round(b.cost / 2)); track('bp'); bobo(4); }
+      if(j.mine){ SFX.built(); banner('✨ ' + b.e + ' ' + L(...b.n) + '!'); addXp(Math.round(b.cost / 2)); track('bp'); bobo(4); }
     }
   }
 }
@@ -1239,6 +1267,7 @@ function showPalette(){
     card.innerHTML = `<h2>▦ ${L('كل المكعّبات', 'All blocks', 'Tüm bloklar')}</h2>
       <div class="tabs">${CATS.map(c => `<button data-c="${c.id}" class="${c.id === palCat ? 'on' : ''}">${c.e} ${L(...c.n)}</button>`).join('')}</div>
       <div class="pal">${list.map(b => `<button class="pb${PRO.hot[PRO.sel] === b.id ? ' on' : ''}" data-b="${b.id}"><img src="${ICONS[b.id]}" alt=""><b>${bname(b.id)}</b></button>`).join('')}</div>
+      ${palCat === 'food' ? `<p style="font-size:14px;margin:0">🍽️ ${L('حط الأكل والألعاب على الطاولة، واضغط على الأكل لتاكله 😋', 'Put food and toys on a table, tap the food to eat it 😋', 'Yiyecek ve oyuncakları masaya koy, yemek için yiyeceğe dokun 😋')}</p>` : ''}
       <p style="font-size:14px">${L('اختار مكعّب ليصير بالخانة رقم', 'Pick a block for slot', 'Bir blok seç, yuva')} ${N(PRO.sel + 1)} ✋</p>
       <div class="row"><button class="ghost-btn" id="bClose">✖️ ${L('سكّر', 'Close', 'Kapat')}</button></div>`;
     card.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { palCat = b.dataset.c; SFX.tap(); draw(); });
@@ -1793,7 +1822,7 @@ function frame(now){
       heroM.blob.position.set(P.x, floorShadowY(), P.z);
     }
     drawRemotes(dt, t);
-    updateBits(dt); updateHearts(dt);
+    updateBits(dt); updateHearts(dt); updateFx(dt);
     for(const j of jobs){ tmpV.set(j.x + j.w / 2, j.y + j.h + 1.5, j.z + j.d / 2).project(camera); const on = tmpV.z < 1 && state === 'play'; j.lbl.hidden = !on; if(on){ j.lbl.textContent = '🔨 ' + BP[j.id].e + ' ' + N(Math.round(j.i / j.cells.length * 100)) + '%'; j.lbl.style.transform = `translate(${(tmpV.x + 1) / 2 * SW}px,${(1 - tmpV.y) / 2 * SHh}px) translate(-50%,-100%)`; } }
     mpFrame(dt);
   }

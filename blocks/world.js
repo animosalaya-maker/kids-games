@@ -4,7 +4,7 @@
    changed blocks (edits). Torch / lamp light spreads 14–15 blocks (flood fill, redone only around a change).
    meshChunk() builds one chunk: greedy-merged cube faces (only faces next to air / see-through blocks) with corner shade
    and torch light per corner, plus the small shapes (torches, flowers, fences, doors, half blocks) and the water. */
-import { OPAQUE, SOLID, SHAPE, LIGHT, CUT, TOP, SIDE, BOT, VALID, SH, ID, isLeaf } from './blocks.js';
+import { OPAQUE, SOLID, SHAPE, LIGHT, CUT, TOP, SIDE, BOT, VALID, SH, ID, isLeaf, MODEL, ITEM } from './blocks.js';
 import { bpCells, treeCells } from './blueprints.js';
 
 export const WX = 160, WZ = 160, WH = 48, CS = 16, NCX = WX / CS, NCZ = WZ / CS, SEA = 11, VH = 16;
@@ -344,6 +344,11 @@ export function meshChunk(W, cx, cz){
       const sk = lo ? 4 : 8;
       if(ax === 0) box(O, x, y, z + 6.5 / 16, x + 1, y + 1, z + 9.5 / 16, ID.plankDark && 9, t, 9, tl, sk);
       else box(O, x + 6.5 / 16, y, z, x + 9.5 / 16, y + 1, z + 1, 9, t, 9, tl, sk);
+    } else if(sh === SH.model){
+      /* food, drinks, toys, tables: a few small boxes; an item on a half block sits half a block lower */
+      const md = MODEL[id]; if(!md) continue;
+      const oy = ITEM[id] && SHAPE[G(x, y - 1, z)] === SH.slab ? y - .5 : y, lt = Math.max(tl, LG(x, y + 1, z) / 15 * .9);
+      for(const b of md) box(O, x + b[0], oy + b[1], z + b[2], x + b[3], oy + b[4], z + b[5], b[6], b[6], b[6], lt, b[1] === 0 ? 8 : 0);
     } else if(sh === SH.water){
       const above = G(x, y + 1, z), topY = above === id ? y + 1 : y + .875, t = SIDE[id];
       const L4 = [tl, tl, tl, tl];
