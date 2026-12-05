@@ -82,7 +82,7 @@ const TASKS = [
   { id:'break', k:'break', n:10, e:'⛏️', t:['كسّر {n} مكعّبات', 'Break {n} blocks', '{n} blok kır'], c:15, x:12 },
   { id:'fly', k:'flyHigh', n:1, e:'✈️', t:['طير لفوق عالي', 'Fly up high', 'Yükseğe uç'], c:15, x:10 },
   { id:'pet', k:'pet', n:3, e:'💕', t:['ملّس {n} حيوانات', 'Pet {n} animals', '{n} hayvan sev'], c:20, x:15 },
-  { id:'wool', k:'wool', n:8, e:'🎨', t:['ابني {n} مكعّبات صوف ملوّنة', 'Build {n} colour wool blocks', '{n} renkli yün koy'], c:20, x:15 },
+  { id:'wool', k:'wool', n:8, e:'🧶', t:['ابني {n} مكعّبات صوف ملوّنة', 'Build {n} colour wool blocks', '{n} renkli yün koy'], c:20, x:15 },
   { id:'place2', k:'place', n:40, e:'🏗️', t:['ابني {n} مكعّب', 'Build {n} blocks', '{n} blok koy'], c:40, x:30 },
   { id:'bp2', k:'bp', n:2, e:'🏘️', t:['ابني {n} بنايات جاهزة', 'Build {n} ready buildings', '{n} hazır bina yap'], c:45, x:40 }
 ];
@@ -976,7 +976,7 @@ function runJobs(dt){
       const b = BP[j.id];
       hearts(j.x + j.w / 2, j.y + j.h + 1, j.z + j.d / 2, 6);
       if(j.id === 'barn'){ barnScanT = 0; if(j.mine) setTimeout(() => toast && toast('🐴 ' + L('الحصان رايح عالاسطبل!', 'The horses are going to the barn!', 'Atlar ahıra gidiyor!')), 1500); }
-      if(j.mine){ SFX.built(); banner('🎉 ' + b.e + ' ' + L(...b.n) + '!'); addXp(Math.round(b.cost / 2)); track('bp'); bobo(4); }
+      if(j.mine){ SFX.built(); banner('✨ ' + b.e + ' ' + L(...b.n) + '!'); addXp(Math.round(b.cost / 2)); track('bp'); bobo(4); }
     }
   }
 }

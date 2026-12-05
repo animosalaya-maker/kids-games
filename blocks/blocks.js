@@ -116,7 +116,7 @@ export const CATS = [
   { id:'nature', e:'🌱', n:['طبيعة', 'Nature', 'Doğa'] },
   { id:'wood', e:'🪵', n:['خشب', 'Wood', 'Ahşap'] },
   { id:'build', e:'🧱', n:['بناء', 'Building', 'Yapı'] },
-  { id:'color', e:'🎨', n:['ألوان', 'Colours', 'Renkler'] },
+  { id:'color', e:'🖍️', n:['ألوان', 'Colours', 'Renkler'] },
   { id:'deco', e:'💡', n:['زينة', 'Decor', 'Süs'] },
   { id:'food', e:'🍎', n:['أكل وألعاب', 'Food & Toys', 'Yiyecek & Oyuncak'] }
 ];
