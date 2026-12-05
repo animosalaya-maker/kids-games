@@ -387,6 +387,7 @@ def('booths', 'booths/', '🏪', L('بسطات بوبو', 'Bobo Booths', 'Bobo T
 def('tiny', 'tiny/', '🧸', L('بوبو الصغير', 'Tiny Bobo', 'Minik Bobo'), '#ffbf4a', '#e0901c', { on:1 });
 def('shop', 'shop/', '🏰', L('متجر بوبو', 'Bobo Shop', 'Bobo Mağazası'), '#6a4fe0', '#a67bff', { tg:L('قلعة الألعاب', 'Toy Castle', 'Oyuncak Kalesi') });
 /* medium games */
+def('match', 'match/', '🍓', L('حلويات بوبو', 'Bobo Sweets', 'Bobo Tatlıları'), '#ff6fa3', '#d6457f', { nw:1, s:L('بدّل الحلويات وصفّ 3 من نفس النوع… 60 مرحلة!', 'Swap the sweets and line up 3 of a kind. 60 levels!', 'Tatlıları değiştir, aynısından 3 tane diz. 60 bölüm!') });
 def('tycoon', 'tycoon/', '🎬', L('بوبو المشهور', 'Bobo Star', 'Ünlü Bobo'), '#ff7aa6', '#c2417a', { nw:1, s:L('صوّر فيديوهات حلوة وكبّر الاستوديو!', 'Film fun videos and grow your studio!', 'Eğlenceli videolar çek, stüdyonu büyüt!') });
 def('desert', 'desert/', '🏜️', L('صحرا بوبو', 'Bobo Desert', 'Bobo Çölü'), '#f29a2e', '#d0741a', { on:1 });
 def('space', 'space/', '🚀', L('فضاء بوبو', 'Bobo Space', 'Bobo Uzay'), '#6a4fe6', '#3a2a9e', { on:1 });
@@ -437,9 +438,9 @@ const ROWS = [
   { id:'top', big:1, h:L('🔥 أقوى الألعاب', '🔥 Top games', '🔥 En güçlü oyunlar'),
     ids:['town', 'blocks', 'heist', 'snake', 'obby', 'kart', 'adventure3d', 'worlds', 'island', 'city', 'survive', 'hide', 'granny', 'prank3d', 'hara', 'park2', 'booths', 'tiny', 'shop'] },
   { id:'strong', h:L('💪 ألعاب قوية', '💪 Strong games', '💪 Güçlü oyunlar'),
-    ids:['tycoon', 'desert', 'space', 'bees', 'pets', 'garden', 'restaurant', 'park', 'fashion', 'surprise', 'balls', 'piano', 'prank', 'adventure', 'bobo'] },
+    ids:['match', 'tycoon', 'desert', 'space', 'bees', 'pets', 'garden', 'restaurant', 'park', 'fashion', 'surprise', 'balls', 'piano', 'prank', 'adventure', 'bobo'] },
   { id:'light', h:L('⚡ ألعاب خفيفة', '⚡ Light & quick', '⚡ Hafif ve hızlı'),
-    ids:['police', 'party'].concat(S(['jumper', 'runner', 'stack', 'fishing', 'catch', 'peek']), DUEL.map(g => 'duel:' + g.id)) },
+    ids:['match', 'police', 'party'].concat(S(['jumper', 'runner', 'stack', 'fishing', 'catch', 'peek']), DUEL.map(g => 'duel:' + g.id)) },
   { id:'learn', h:L('🧠 تعلّم', '🧠 Learn', '🧠 Öğren'), ids:['info'].concat(S(['letters', 'math', 'colors', 'shapes', 'memory', 'puzzle'])) },
   { id:'star', h:L('🎬 بوبو المشهور', '🎬 Bobo Star', '🎬 Ünlü Bobo'), ids:['tycoon'].concat(STAR) },
   { id:'obbyRow', h:L('🧗 أوبي بوبو', '🧗 Bobo Obby', '🧗 Bobo Obby'), ids:['obby'].concat(OBBY) },
@@ -480,7 +481,7 @@ if(window.Friends && Friends.MOCK) document.querySelectorAll('a.gc[href="friends
 { $id('gameCount').textContent = '🎮 ' + AR(Object.values(G).filter(g => !/^(friends|shop|info|star:|obby:|world:)/.test(g.id)).length) + ' ' + L('لعبة', 'games', 'oyun'); }
 
 /* ---------- featured banner: the newest big games ---------- */
-const FEAT = ['town', 'tycoon', 'snake', 'obby', 'heist'];
+const FEAT = ['match', 'town', 'tycoon', 'snake', 'obby', 'heist'];
 const slides = $id('slides'), dots = $id('dots');
 FEAT.forEach((id, i) => {
   const g = G[id], a = document.createElement('a'); a.className = 'slide'; a.href = g.h; a.dataset.g = id;
