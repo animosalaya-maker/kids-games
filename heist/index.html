@@ -85,8 +85,21 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   background:#8d6bff;font-size:30px;display:grid;place-items:center;box-shadow:0 5px 0 rgba(0,0,0,.28);padding:0}
 .upbtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 .upbtn.can::after{content:"";position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#ff4d6d;border:3px solid #fff7e8}
-.upg{position:absolute;z-index:8;inset:0;display:grid;place-items:center;background:rgba(18,14,40,.45);padding:12px}
+.upg{position:absolute;z-index:8;inset:0;display:grid;place-items:center;background:rgba(18,14,40,.45);padding:12px;overflow-y:auto}
 .upg .card{max-width:560px}
+.upg .card.shop{max-width:900px}
+.shopbtn{right:max(94px,calc(var(--sa-r) + 84px));background:#ffcd4d}
+.eggshop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
+.shop-top{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.shop-top span{background:var(--night);border-radius:16px;padding:5px 14px;font-weight:800;font-size:18px;direction:ltr;font-family:var(--display)}
+.egg-it{background:var(--night);border-radius:18px;padding:6px 8px 8px;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-areas:"i t" "b b";align-items:center;gap:2px 6px;text-align:start;box-shadow:inset 0 0 0 3px var(--c)}
+.egg-it.top{background:radial-gradient(circle at 25% 30%,rgba(255,231,150,.2),var(--night) 70%)}
+.egg-it img{grid-area:i;width:46px;height:54px;display:block;object-fit:contain}
+.egg-it .tx{grid-area:t;min-width:0}
+.egg-it b{display:block;font-family:var(--display);font-weight:800;font-size:15px;line-height:1.15}
+.egg-it small{display:block;color:var(--mint);font-weight:800;font-size:14px;direction:ltr;text-align:start}
+.egg-it .big-btn{grid-area:b;min-width:0;width:100%;font-size:16px;padding:5px 4px;margin-top:3px;direction:ltr;box-shadow:0 4px 0 #c48f12}
+#stage.short .upg .card.shop{gap:7px;padding:10px 12px} #stage.short .upg .card.shop > p{display:none} #stage.short .egg-it img{width:40px;height:46px}
 .uprow{display:flex;align-items:center;gap:12px;width:100%;background:var(--night);border-radius:20px;padding:10px 12px;text-align:start}
 .uprow .ic{font-size:40px;flex:none}
 .uprow .tx{flex:1;min-width:0}
@@ -226,6 +239,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div class="joy" id="joy" hidden><div class="knob" id="knob"></div></div>
 <button class="act" id="btnAct" hidden><i id="actI">🛒</i><b id="actB"></b><small id="actS"></small></button>
 <button class="upbtn" id="btnUp" hidden aria-label="كبّر بيتك" data-en-aria="Upgrades" data-tr-aria="Geliştirmeler">⬆️</button>
+<button class="upbtn shopbtn" id="btnShop" hidden aria-label="بيض فخم" data-en-aria="Luxury eggs" data-tr-aria="Lüks yumurtalar">💎</button>
 <div class="upg" id="upg" hidden><div class="card" id="upgCard"></div></div>
 <div class="guide" id="guide" hidden><img src="../worlds/chars/laila.png" alt=""><p id="guideT"></p></div>
 <div class="pop" id="pop"></div>
@@ -265,17 +279,34 @@ const TIERS = [
   { id:'crystal', price:600,  inc:20, w:6,  col:'#9ff3ff', name:L('بيضة كريستال', 'Crystal egg', 'Kristal yumurta') },
   { id:'cosmic',  price:1500, inc:45, w:2,  col:'#9b6bff', name:L('بيضة النجوم', 'Starry egg', 'Yıldızlı yumurta') },
   { id:'moon',    price:6000, inc:130, w:1, col:'#dfe3f5', name:L('بيضة القمر', 'Moon egg', 'Ay yumurtası') },
-  { id:'ruby',    price:20000, inc:330, w:.5, col:'#ff3b5c', name:L('بيضة الياقوت', 'Ruby egg', 'Yakut yumurta') }
+  { id:'ruby',    price:20000, inc:330, w:.5, col:'#ff3b5c', name:L('بيضة الياقوت', 'Ruby egg', 'Yakut yumurta') },
+  /* luxury eggs (💎 shop only, never on the belt): one main colour each, gold / white accents, richer look every step */
+  { id:'royal',    price:75000,    inc:1000,   w:0, lux:1, col:'#ffb81c', name:L('بيضة الذهب الملكي', 'Royal gold egg', 'Kraliyet altın yumurta') },
+  { id:'pearl',    price:200000,   inc:2400,   w:0, lux:1, col:'#f3ebde', name:L('بيضة اللؤلؤ', 'Pearl egg', 'İnci yumurta') },
+  { id:'emerald',  price:600000,   inc:6500,   w:0, lux:1, col:'#19c37d', name:L('بيضة الزمرد', 'Emerald egg', 'Zümrüt yumurta') },
+  { id:'diamond',  price:1500000,  inc:15000,  w:0, lux:1, col:'#dff6ff', name:L('بيضة الألماس', 'Diamond egg', 'Elmas yumurta') },
+  { id:'platinum', price:4000000,  inc:36000,  w:0, lux:1, col:'#c3ccd8', name:L('بيضة البلاتين', 'Platinum egg', 'Platin yumurta') },
+  { id:'crown',    price:10000000, inc:80000,  w:0, lux:1, col:'#3a5bd9', name:L('بيضة التاج', 'Crown egg', 'Taç yumurta') },
+  { id:'sun',      price:25000000, inc:180000, w:0, lux:1, col:'#ff8a1f', name:L('بيضة الشمس', 'Sun egg', 'Güneş yumurtası') },
+  { id:'star',     price:50000000, inc:330000, w:0, lux:1, col:'#ffe46b', name:L('بيضة النجمة المضيئة', 'Shining star egg', 'Parlayan yıldız yumurtası') }
 ];
 const NT = TIERS.length, OLD_NT = 5;    // OLD_NT: tiers an older game version knows (online messages stay readable for it)
-/* nests: up to 30 per yard (6 columns × 5 rows). Each upgrade adds nests and the nest bed in the yard grows. */
+const SHOP0 = TIERS.findIndex(T => T.lux);   // first egg of the 💎 shop
+/* nests: up to 30 per yard on the ground (6 columns × 5 rows). Each upgrade adds nests and the nest bed in the yard grows. */
 const NMAX = 30;
 const SLOT_STEPS = [6, 8, 10, 14, 18, 22, 26, 30];
 const SLOT_UP = [120, 400, 3000, 15000, 60000, 250000, 1000000];   // price of each step above
+/* floors: 5 glass storeys stacked on the yard, bought one by one; each one holds more nests. Lift pads go up and down. */
+const NFLOOR = 5, FLOOR_N = [12, 18, 24, 30, 36], FLOOR_UP = [1500000, 5000000, 15000000, 50000000, 150000000], FH = 4.2;
+const NALL = NMAX + FLOOR_N.reduce((a, n) => a + n, 0);   // every nest a yard can have (150)
+const SLOT_FL = []; for(let s = 0; s < NMAX; s++) SLOT_FL.push(0); FLOOR_N.forEach((n, k) => { for(let j = 0; j < n; j++) SLOT_FL.push(k + 1); });
+const slotOk = (b, s) => s < NMAX ? s < b.slots : SLOT_FL[s] <= (b.floors | 0);
+const floorCost = b => (b.floors | 0) < NFLOOR ? FLOOR_UP[b.floors | 0] : null;
 const snapSlots = n => { n = clamp(Math.floor(+n || 0), 6, NMAX); let r = 6; for(const v of SLOT_STEPS) if(v <= n) r = v; return r; };
 const slotLv = b => Math.max(0, SLOT_STEPS.indexOf(b.slots));
 const slotCost = b => { const lv = slotLv(b); return lv < SLOT_UP.length ? SLOT_UP[lv] : null; };
-const fitNests = a => { const r = []; for(let s = 0; s < NMAX; s++){ const t = Array.isArray(a) ? a[s] : -1; r.push(Number.isInteger(t) && t >= 0 && t < NT ? t : -1); } return r; };
+const fitNests = a => { const r = []; for(let s = 0; s < NALL; s++){ const t = Array.isArray(a) ? a[s] : -1; r.push(Number.isInteger(t) && t >= 0 && t < NT ? t : -1); } return r; };
+const NB = n => N(Math.floor(+n || 0).toLocaleString('en-US'));   // big numbers with commas: 50,000,000
 const LOCK_UP = [100, 350];          // lock wait 60 → 40 → 25 s
 const LOCK_CD = [60, 40, 25], LOCK_TIME = 30;
 const ROUND = 300;
@@ -294,20 +325,26 @@ const lxOf = (B, x, z) => (x - B.cx) * B.uz - (z - B.cz) * B.ux;
 const lzOf = (B, x, z) => (x - B.cx) * B.ux + (z - B.cz) * B.uz;
 const NCOLS = 6, NROW_Z = [-6, -4, -2, 0, 2], NCOL_ORDER = [2, 3, 1, 4, 0, 5];   // rows fill from the back, middle nests first
 const NEST_L = []; for(let s = 0; s < NMAX; s++) NEST_L.push([(NCOL_ORDER[s % NCOLS] - 2.5) * 2, NROW_Z[Math.floor(s / NCOLS)]]);
+const NROW_UP = [-6, -4, -2, 0, 2, 4];     // nest rows on a floor (no gate up there, so one more row)
+FLOOR_N.forEach(n => { for(let j = 0; j < n; j++) NEST_L.push([(NCOL_ORDER[j % NCOLS] - 2.5) * 2, NROW_UP[Math.floor(j / NCOLS)]]); });
+/* lift pads (yard-local): green ⬆ goes one floor up, pink ⬇ one floor down; you land between them */
+const LIFT_UP = [-6.4, 3.0], LIFT_DN = [-6.4, 5.3], LIFT_OUT = [-6.3, 4.15], LIFT_T = .9;
+const FL_X = 7.4, FL_Z0 = -7.4, FL_Z1 = 6.75;           // a floor's walkable glass (yard-local)
+const levelY = k => k * FH + .16;
 const PAD_COIN = [-4.7, 4.7], PAD_LOCK = [4.7, 4.7], SPAWN = [0, 4.4];
 const GATE_IN = [0, H - 1.3], GATE_OUT = [0, H + 1.6];
 const WALLS = [[-H, -H, H, -H], [-H, -H, -H, H], [H, -H, H, H], [-H, H, -GATE, H], [GATE, H, H, H]];
 function inYard(i, x, z, m = 0){ const B = BASES[i]; return Math.abs(lxOf(B, x, z)) < H - m && Math.abs(lzOf(B, x, z)) < H - m; }
 function yardOf(x, z){ for(let i = 0; i < 4; i++) if(inYard(i, x, z)) return i; return -1; }
-const nestX = (i, s) => wx(BASES[i], NEST_L[s][0], NEST_L[s][1]), nestZ = (i, s) => wz(BASES[i], NEST_L[s][0], NEST_L[s][1]);
+const nestX = (i, s) => wx(BASES[i], NEST_L[s][0], NEST_L[s][1]), nestZ = (i, s) => wz(BASES[i], NEST_L[s][0], NEST_L[s][1]), nestY = s => levelY(SLOT_FL[s]);
 const padX = (i, p) => wx(BASES[i], p[0], p[1]), padZ = (i, p) => wz(BASES[i], p[0], p[1]);
 function beltAng(s){ return A0 + s * SPAN; }
 const TREES = [];            // collision circles for trees and rocks
 
 /* ---------- save (single player base, this device) ---------- */
 const SAVE_KEY = 'bobo_heist';
-function freshBaseData(){ const nests = fitNests([]); nests[0] = 0; return { coins:START_COINS, slots:6, lockLv:0, nests }; }
-/* old saves (10 nests, up to 10 slots) load as they are: the nest list is padded to 30, coins and eggs are kept.
+function freshBaseData(){ const nests = fitNests([]); nests[0] = 0; return { coins:START_COINS, slots:6, lockLv:0, floors:0, nests }; }
+/* old saves (10 or 30 nests, no floors) load as they are: the nest list is padded to every nest of every floor (150), coins and eggs are kept.
    Coins are never dropped, even if the rest of a save looks broken. */
 function loadSave(){
   try{
@@ -315,7 +352,7 @@ function loadSave(){
     if(v && typeof v === 'object'){
       const coins = Math.max(0, Math.floor(+v.coins || 0)), d = freshBaseData();
       if(!Array.isArray(v.nests)) return Object.assign(v, d, { coins:Math.max(coins, START_COINS) });
-      v.coins = isFinite(coins) ? coins : 0; v.slots = snapSlots(v.slots); v.lockLv = clamp(v.lockLv | 0, 0, 2);
+      v.coins = isFinite(coins) ? coins : 0; v.slots = snapSlots(v.slots); v.lockLv = clamp(v.lockLv | 0, 0, 2); v.floors = clamp(v.floors | 0, 0, NFLOOR);
       v.nests = fitNests(v.nests);
       return v;
     }
@@ -370,7 +407,8 @@ const SFX = {
   up(){ [523, 659, 784, 1046].forEach((f, i) => tone(f, .14, 'triangle', .12, i * .07)); },
   win(){ [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, .2, 'triangle', .14, i * .11)); },
   go(){ [440, 440, 880].forEach((f, i) => tone(f, .14, 'square', .07, i * .16)); },
-  flag(){ [523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .12, i * .08)); }
+  flag(){ [523, 659, 784].forEach((f, i) => tone(f, .16, 'triangle', .12, i * .08)); },
+  lift(up){ tone(up ? 330 : 660, .7, 'sine', .08, 0, up ? 660 : 330); tone(up ? 990 : 495, .12, 'triangle', .05, .6); }
 };
 
 /* ---------- Renderer ---------- */
@@ -459,6 +497,42 @@ function eggFace(x, cx, cy){
     x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + s * 12 - 2, cy - 3, 2.4, 0, 6.3); x.fill(); }
   x.strokeStyle = '#5a1a2a'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy + 6, 6, .25, Math.PI - .25); x.stroke();
 }
+/* luxury eggs: one main colour each, only gold and white accents (a band, gems, sparkles) */
+const avoidFace = (px, py, m) => Math.abs(px - 64) < 34 + (m || 0) && Math.abs(py - 66) < 22 + (m || 0);
+function sparkle(x, px, py, s){ x.beginPath(); x.moveTo(px, py - s * 2); x.lineTo(px + s * .45, py - s * .45); x.lineTo(px + s * 2, py); x.lineTo(px + s * .45, py + s * .45); x.lineTo(px, py + s * 2); x.lineTo(px - s * .45, py + s * .45); x.lineTo(px - s * 2, py); x.lineTo(px - s * .45, py - s * .45); x.closePath(); x.fill(); }
+function star5(x, px, py, ro, ri){ x.beginPath(); for(let k = 0; k < 10; k++){ const a = k / 10 * 6.283 - 1.571, rr = k % 2 ? ri : ro; x.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+function luxTexture(x, w, h, t, r){
+  const grad = (a, b) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+  const band = (y, c, lw) => { x.strokeStyle = c; x.lineWidth = lw; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); };
+  if(t === 7){ grad('#fff1a6', '#e39a08');                                   // royal gold: white-gold band with little diamonds
+    band(24, '#fff8dc', 3); band(40, '#fff8dc', 3); x.fillStyle = '#fffdf0'; for(let px = 8; px < w; px += 16) sparkle(x, px, 32, 2.4);
+    x.fillStyle = 'rgba(255,253,230,.8)'; for(let i = 0; i < 14; i++){ const px = r() * w, py = 50 + r() * (h - 56); if(avoidFace(px, py)) continue; sparkle(x, px, py, 1.6 + r() * 1.4); } }
+  if(t === 8){ grad('#fffdf8', '#e2d5c2');                                   // pearl: a string of pearls between two gold lines
+    band(20, '#e8b84a', 2.5); band(44, '#e8b84a', 2.5);
+    for(let px = 6; px < w; px += 12){ const g = x.createRadialGradient(px - 2, 30, 1, px, 32, 6); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#d8cab4'); x.fillStyle = g; x.beginPath(); x.arc(px, 32, 5.4, 0, 6.3); x.fill(); }
+    x.fillStyle = 'rgba(255,255,255,.55)'; for(let i = 0; i < 10; i++){ const px = r() * w, py = 54 + r() * (h - 60); if(avoidFace(px, py)) continue; x.beginPath(); x.ellipse(px, py, 7, 3, 0, 0, 6.3); x.fill(); } }
+  if(t === 9 || t === 10){                                                   // emerald / diamond: cut facets
+    if(t === 9) grad('#62f0b0', '#07804a'); else grad('#ffffff', '#c9ecfb');
+    x.strokeStyle = t === 9 ? 'rgba(220,255,236,.45)' : 'rgba(255,255,255,.95)'; x.lineWidth = 2;
+    for(let px = 0; px <= w; px += 32){ x.beginPath(); x.moveTo(px, 0); x.lineTo(px + 16, h / 2); x.lineTo(px, h); x.moveTo(px + 16, h / 2); x.lineTo(px + 32, 0); x.stroke(); }
+    if(t === 9){ band(26, '#ffd45a', 4); x.fillStyle = '#ffd45a'; for(let px = 16; px < w; px += 32){ x.beginPath(); x.arc(px, 26, 3.5, 0, 6.3); x.fill(); } }
+    else { x.fillStyle = '#ffffff'; for(let i = 0; i < 16; i++){ const px = r() * w, py = r() * h; if(avoidFace(px, py)) continue; sparkle(x, px, py, 2 + r() * 2.5); } } }
+  if(t === 11){ grad('#ffffff', '#8f9bb0');                                  // platinum: brushed silver, white stars
+    x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; for(let y = 2; y < h; y += 5){ x.beginPath(); x.moveTo(0, y); x.lineTo(w, y + (r() - .5) * 2); x.stroke(); }
+    band(28, '#ffffff', 4); x.fillStyle = '#ffffff'; for(let i = 0; i < 12; i++){ const px = r() * w, py = r() * h; if(avoidFace(px, py)) continue; sparkle(x, px, py, 2 + r() * 2); } }
+  if(t === 12){ grad('#5a78ff', '#16237a');                                  // crown: royal blue with a gold crown band and white gems
+    x.fillStyle = '#ffcd3a'; x.beginPath(); x.moveTo(0, 42);
+    for(let px = 0; px <= w; px += 32){ x.lineTo(px, 42); x.lineTo(px + 8, 20); x.lineTo(px + 16, 34); x.lineTo(px + 24, 14); x.lineTo(px + 32, 34); }
+    x.lineTo(w, 46); x.lineTo(0, 46); x.closePath(); x.fill();
+    x.fillStyle = '#ffffff'; for(let px = 0; px < w; px += 32){ x.beginPath(); x.arc(px + 24, 16, 3, 0, 6.3); x.fill(); x.beginPath(); x.arc(px + 16, 40, 2.5, 0, 6.3); x.fill(); }
+    x.fillStyle = 'rgba(255,215,90,.7)'; for(let i = 0; i < 10; i++){ const px = r() * w, py = 56 + r() * (h - 62); if(avoidFace(px, py)) continue; sparkle(x, px, py, 1.8); } }
+  if(t === 13){ grad('#ffd27a', '#ff6a00');                                  // sun: warm orange with gold rays
+    x.fillStyle = 'rgba(255,240,170,.9)'; for(let px = 0; px < w; px += 16){ x.beginPath(); x.moveTo(px, 8); x.lineTo(px + 8, 30); x.lineTo(px + 16, 8); x.closePath(); x.fill(); }
+    band(32, '#fff0b0', 3); x.fillStyle = 'rgba(255,245,200,.8)'; for(let i = 0; i < 12; i++){ const px = r() * w, py = 48 + r() * (h - 54); if(avoidFace(px, py)) continue; x.beginPath(); x.arc(px, py, 2 + r() * 2, 0, 6.3); x.fill(); } }
+  if(t === 14){ grad('#fffbe2', '#ffcf2e');                                  // shining star: pale gold with white stars
+    x.fillStyle = '#ffffff'; for(let px = 16; px < w; px += 32) star5(x, px, 26, 9, 4);
+    for(let i = 0; i < 12; i++){ const px = r() * w, py = 46 + r() * (h - 50); if(avoidFace(px, py, 4)) continue; sparkle(x, px, py, 1.6 + r() * 1.6); } }
+}
 function eggTexture(t){
   return canvasTex(256, 128, (x, w, h) => {
     let sd = 7 + t * 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
@@ -477,15 +551,28 @@ function eggTexture(t){
       for(let i = 0; i < 16; i++){ const px = r() * w, py = r() * h, rr = 3 + r() * 6; if(Math.abs(px - 64) < 38 && Math.abs(py - 66) < 26) continue; x.fillStyle = 'rgba(120,126,160,.45)'; x.beginPath(); x.arc(px, py, rr, 0, 6.3); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(px - rr * .25, py - rr * .25, rr * .55, 0, 6.3); x.fill(); } }
     if(t === 6){ const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#ff7a90'); g.addColorStop(1, '#b3122e'); x.fillStyle = g; x.fillRect(0, 0, w, h);
       x.fillStyle = 'rgba(255,235,240,.9)'; for(let i = 0; i < 14; i++){ const px = r() * w, py = 10 + r() * (h - 20), s = 2.5 + r() * 3.5; if(Math.abs(px - 64) < 34 && Math.abs(py - 66) < 22) continue; x.beginPath(); x.moveTo(px, py - s * 1.6); x.lineTo(px + s, py); x.lineTo(px, py + s * 1.6); x.lineTo(px - s, py); x.closePath(); x.fill(); } }
+    if(t >= 7) luxTexture(x, w, h, t, r);
     eggFace(x, 64, 64);
   });
 }
-const EGG_CAP = 4 * NMAX + 24;      // every nest of all 4 yards + belt + carried eggs, per tier
+const EGG_CAP = 4 * NALL + 24;      // every nest of all 4 yards + belt + carried eggs, per tier
 const eggGeoHi = eggGeo(16, 12);     // up to ~150 eggs on screen: keep them light for small phones
+const eggGeoCut = eggGeo(10, 8);     // cut-gem look (flat shading)
+const LUXMAT = {
+  7:{ shininess:170, specular:0xfff2c0, emissive:0x4a3000 },
+  8:{ shininess:230, specular:0xffffff, emissive:0x2c2822 },
+  9:{ shininess:190, specular:0xe0fff0, emissive:0x00301a, flatShading:true },
+  10:{ shininess:260, specular:0xffffff, emissive:0x1e2c38, flatShading:true, transparent:true, opacity:.94 },
+  11:{ shininess:210, specular:0xffffff, emissive:0x22283a },
+  12:{ shininess:180, specular:0xfff0c0, emissive:0x0c1650 },
+  13:{ shininess:130, specular:0xfff0c0, emissive:0x803000 },
+  14:{ shininess:150, specular:0xffffff, emissive:0x8a6a10 }
+};
 const eggMeshes = TIERS.map((T, t) => {
   const map = eggTexture(t);
-  const geo = t === 3 ? eggGeo(9, 7) : eggGeoHi;
-  const mat = t === 0 ? new THREE.MeshLambertMaterial({ map }) :
+  const geo = t === 3 ? eggGeo(9, 7) : (t === 9 || t === 10) ? eggGeoCut : eggGeoHi;
+  const mat = LUXMAT[t] ? new THREE.MeshPhongMaterial(Object.assign({ map }, LUXMAT[t])) :
+    t === 0 ? new THREE.MeshLambertMaterial({ map }) :
     t === 1 ? new THREE.MeshPhongMaterial({ map, shininess:90, specular:0xffffff, emissive:0x0b2a40 }) :
     t === 2 ? new THREE.MeshPhongMaterial({ map, shininess:70, specular:0xfff2b0, emissive:0x3a2200 }) :
     t === 3 ? new THREE.MeshPhongMaterial({ map, shininess:120, specular:0xffffff, flatShading:true, transparent:true, opacity:.9, emissive:0x0a3a44 }) :
@@ -500,6 +587,59 @@ const priceMats = TIERS.map(T => new THREE.SpriteMaterial({ depthWrite:false, tr
   rrect(x, 6, 6, w - 12, h - 12, 24); x.fillStyle = 'rgba(28,24,56,.88)'; x.fill(); x.lineWidth = 5; x.strokeStyle = T.col; x.stroke();
   eggIcon(x, 38, 34, 13, T.col); x.font = '800 34px ' + FONT; x.fillStyle = '#fff7e8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(T.price), 100, 35, 104);
 }) }));
+/* luxury extras: a gold crown on the crown egg, a little floating gold star over the star egg,
+   a soft glow behind the top three, and gold / white twinkles around every luxury egg */
+const crownMesh = (() => {
+  const M = new Merge(), gold = 0xffcd3a;
+  M.add(new THREE.CylinderGeometry(1, 1, 1, 16, 1, true), 0, .05, 0, .2, .1, .2, 0, 0, 0, gold);
+  for(let k = 0; k < 5; k++){ const a = k / 5 * 6.283; M.add(GEO.cone, Math.cos(a) * .18, .17, Math.sin(a) * .18, .07, .16, .07, 0, 0, 0, gold); M.add(GEO.sph, Math.cos(a) * .18, .27, Math.sin(a) * .18, .035, .035, .035, 0, 0, 0, 0xffffff); }
+  const m = new THREE.InstancedMesh(M.geometry(), new THREE.MeshPhongMaterial({ vertexColors:true, shininess:160, specular:0xffffff, emissive:0x3a2600, side:THREE.DoubleSide }), EGG_CAP); m.count = 0; m.frustumCulled = false; scene.add(m); return m;
+})();
+const starTopMesh = (() => { const m = new THREE.InstancedMesh(K.starGeo, new THREE.MeshPhongMaterial({ color:0xffd84a, shininess:160, specular:0xffffff, emissive:0x806000 }), EGG_CAP); m.count = 0; m.frustumCulled = false; scene.add(m); return m; })();
+const LUX_GLOW = 48, luxGlow = []; for(let i = 0; i < LUX_GLOW; i++){ const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.55 })); s.visible = false; scene.add(s); luxGlow.push(s); }
+const SPK = 180, spk = [], spkMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(.07, 0).scale(1, 1.7, 1), new THREE.MeshBasicMaterial(), SPK);
+spkMesh.frustumCulled = false; scene.add(spkMesh);
+for(let i = 0; i < SPK; i++){ spk.push({ life:0, x:0, y:0, z:0 }); spkMesh.setColorAt(i, _c.set(0xffffff)); _m.makeScale(0, 0, 0); spkMesh.setMatrixAt(i, _m); }
+let spkNext = 0;
+function twinkle(x, y, z, col){
+  const p = spk[spkNext], i = spkNext; spkNext = (spkNext + 1) % SPK;
+  const a = Math.random() * 6.283, u = Math.random() * 2 - 1, rr = Math.sqrt(1 - u * u);
+  p.life = .7; p.x = x + Math.cos(a) * rr * .42; p.y = y + .45 + u * .5; p.z = z + Math.sin(a) * rr * .42;
+  spkMesh.setColorAt(i, _c.set(pick(['#ffffff', '#fff1b0', col]))); spkMesh.instanceColor.needsUpdate = true;
+}
+function updateSpk(dt){
+  for(let i = 0; i < SPK; i++){
+    const p = spk[i]; if(p.life <= 0) continue;
+    p.life -= dt; p.y += dt * .25; const s = p.life > 0 ? Math.sin(p.life / .7 * Math.PI) * 1.2 : 0;
+    _m.compose(_v.set(p.x, p.y, p.z), _q.setFromEuler(_e.set(0, p.life * 4, 0)), _s.set(s, s, s)); spkMesh.setMatrixAt(i, _m);
+  }
+  spkMesh.instanceMatrix.needsUpdate = true;
+}
+/* shop pictures (drawn once, no emoji in canvases) */
+const eggPics = {};
+function eggPic(t){
+  if(eggPics[t]) return eggPics[t];
+  const T = TIERS[t], c = document.createElement('canvas'); c.width = 120; c.height = 140; const x = c.getContext('2d');
+  const base = new THREE.Color(T.col), hi = '#' + base.clone().lerp(new THREE.Color(0xffffff), .6).getHexString(), lo = '#' + base.clone().lerp(new THREE.Color(0x000000), .35).getHexString();
+  if(t >= 12){ const g = x.createRadialGradient(60, 78, 10, 60, 78, 62); g.addColorStop(0, T.col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = .55; x.fillStyle = g; x.fillRect(0, 0, 120, 140); x.globalAlpha = 1; }
+  if(t === 13){ x.fillStyle = '#ffd45a'; for(let k = 0; k < 12; k++){ const a = k / 12 * 6.283; x.save(); x.translate(60, 80); x.rotate(a); x.beginPath(); x.moveTo(-6, -48); x.lineTo(0, -60); x.lineTo(6, -48); x.closePath(); x.fill(); x.restore(); } }
+  x.save(); x.translate(60, 84); const r = 34;
+  const egg = () => { x.beginPath(); x.moveTo(0, -r * 1.25); x.bezierCurveTo(r * .85, -r * 1.2, r * 1.05, r * .2, r * .95, r * .45); x.bezierCurveTo(r * .8, r * 1.1, -r * .8, r * 1.1, -r * .95, r * .45); x.bezierCurveTo(-r * 1.05, r * .2, -r * .85, -r * 1.2, 0, -r * 1.25); x.closePath(); };
+  const g = x.createLinearGradient(-r, -r * 1.2, r, r); g.addColorStop(0, hi); g.addColorStop(.5, T.col); g.addColorStop(1, lo);
+  egg(); x.fillStyle = g; x.fill(); x.save(); egg(); x.clip();
+  if(t === 9 || t === 10){ x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 2; for(let k = -3; k <= 3; k++){ x.beginPath(); x.moveTo(k * 18, -50); x.lineTo(k * 18 + 18, 0); x.lineTo(k * 18, 50); x.stroke(); } }
+  if(t === 7 || t === 8 || t === 9 || t === 11){ x.fillStyle = t === 11 ? '#ffffff' : '#ffd45a'; x.fillRect(-r * 1.2, -12, r * 2.4, 7); }
+  if(t === 8){ x.fillStyle = '#ffffff'; for(let k = -4; k <= 4; k++){ x.beginPath(); x.arc(k * 9, -8.5, 3.4, 0, 6.3); x.fill(); } }
+  if(t === 12){ x.fillStyle = '#ffcd3a'; x.beginPath(); x.moveTo(-r, -4); x.lineTo(-r, -14); for(let k = 0; k < 4; k++){ const x0 = -r + k * r / 2; x.lineTo(x0 + r / 8, -30); x.lineTo(x0 + r / 4, -18); x.lineTo(x0 + r * 3 / 8, -30); x.lineTo(x0 + r / 2, -14); } x.lineTo(r, -4); x.closePath(); x.fill(); }
+  if(t === 14){ x.fillStyle = '#ffffff'; star5(x, 0, 4, 15, 6.5); }
+  x.restore();
+  x.lineWidth = 4; x.strokeStyle = t === 8 || t === 10 || t === 11 ? '#e8b84a' : 'rgba(255,240,190,.9)'; egg(); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.75)'; x.beginPath(); x.ellipse(-r * .38, -r * .5, r * .16, r * .32, -.4, 0, 6.3); x.fill();
+  x.restore();
+  if(t >= 10){ x.fillStyle = '#ffffff'; sparkle(x, 96, 40, 4); sparkle(x, 22, 64, 3); }
+  if(t === 12){ x.fillStyle = '#ffcd3a'; x.beginPath(); x.moveTo(42, 40); x.lineTo(44, 22); x.lineTo(52, 32); x.lineTo(60, 16); x.lineTo(68, 32); x.lineTo(76, 22); x.lineTo(78, 40); x.closePath(); x.fill(); }
+  return (eggPics[t] = c.toDataURL());
+}
 const priceSpr = []; for(let i = 0; i < 12; i++){ const s = new THREE.Sprite(priceMats[0]); s.scale.set(1.6, .64, 1); s.visible = false; s.renderOrder = 5; scene.add(s); priceSpr.push(s); }
 
 /* ======================================================================
@@ -515,7 +655,7 @@ const nestMesh = (() => {
   M.add(new THREE.TorusGeometry(.6, .2, 5, 14), 0, .16, 0, 1, 1, 1, Math.PI / 2, 0, 0, 0x9a6a3c);
   M.add(new THREE.CylinderGeometry(1, 1, 1, 12), 0, .2, 0, .5, .12, .5, 0, 0, 0, 0xf0cf72);
   for(let k = 0; k < 6; k++){ const a = k * 1.05; M.add(GEO.box, Math.cos(a) * .6, .26, Math.sin(a) * .6, .5, .05, .07, 0, -a + .9, .2, 0xb07a44); }
-  const m = new THREE.InstancedMesh(M.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true }), 4 * NMAX); m.frustumCulled = false; scene.add(m); return m;
+  const m = new THREE.InstancedMesh(M.geometry(), new THREE.MeshLambertMaterial({ vertexColors:true }), 4 * NALL); m.frustumCulled = false; scene.add(m); return m;
 })();
 /* the nest bed in each yard: one instanced box per yard, it grows row by row with the nest upgrades */
 const bedMesh = (() => { const m = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .02, 1), new THREE.MeshLambertMaterial(), 4); m.frustumCulled = false; scene.add(m); return m; })();
@@ -611,7 +751,7 @@ function drawSign(i, n){
   const v = baseVis[i]; if(v.shown === n) return; v.shown = n;
   const x = v.cv.getContext('2d'), w = 192, h = 72; x.clearRect(0, 0, w, h);
   rrect(x, 6, 6, w - 12, h - 12, 26); x.fillStyle = 'rgba(28,24,56,.86)'; x.fill(); x.lineWidth = 5; x.strokeStyle = '#ffcd4d'; x.stroke();
-  eggIcon(x, 42, 37, 15, '#ffcd4d'); x.font = '800 36px ' + FONT; x.fillStyle = '#fff7e8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+' + n, 116, 39, 120);
+  eggIcon(x, 42, 37, 15, '#ffcd4d'); x.font = '800 36px ' + FONT; x.fillStyle = '#fff7e8'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('+' + (n >= 1e6 ? (n / 1e6).toFixed(n >= 1e8 ? 0 : 1) + 'M' : n >= 1e5 ? Math.floor(n / 1e3) + 'K' : n), 116, 39, 120);
   v.tex.needsUpdate = true;
 }
 function placeBed(i, len){
@@ -620,6 +760,100 @@ function placeBed(i, len){
   bedMesh.instanceMatrix.needsUpdate = true;
 }
 function groundY(x, z){ if(yardOf(x, z) >= 0) return .16; const r = Math.hypot(x, z); if(Math.abs(r - BELT_R) < .9) return .2; return 0; }
+
+/* ======================================================================
+   Floors: open-sided glass storeys on the yard (so the camera always sees through them).
+   Floors above you fade out while you are in or near that yard, and their nests hide.
+   ====================================================================== */
+const floorVis = [], groundLift = [], ghostLv = [99, 99, 99, 99];
+function arrowTex(up, col){
+  return canvasTex(128, 128, (x, w) => {
+    x.clearRect(0, 0, w, w); x.fillStyle = col; x.beginPath(); x.arc(64, 64, 58, 0, 6.3); x.fill(); x.lineWidth = 8; x.strokeStyle = '#fff7e8'; x.stroke();
+    x.fillStyle = '#fff7e8'; x.save(); x.translate(64, 64); if(!up) x.rotate(Math.PI);
+    x.beginPath(); x.moveTo(0, -38); x.lineTo(30, -4); x.lineTo(12, -4); x.lineTo(12, 34); x.lineTo(-12, 34); x.lineTo(-12, -4); x.lineTo(-30, -4); x.closePath(); x.fill(); x.restore();
+  });
+}
+function buildFloors(){
+  const upT = arrowTex(true, '#2fb487'), dnT = arrowTex(false, '#e0577f');
+  const padGeo = new THREE.CylinderGeometry(.62, .62, .08, 24), slabGeo = new THREE.BoxGeometry(1, 1, 1), shaftGeo = new THREE.CylinderGeometry(.78, .78, 1, 20, 1, true);
+  const mkPad = (B, p, y, up) => {
+    const g = new THREE.Group();
+    const disc = new THREE.Mesh(padGeo, new THREE.MeshLambertMaterial({ color:up ? 0x5fe3b1 : 0xff8fb8, emissive:up ? 0x0c4030 : 0x40101e })); disc.position.y = .04; g.add(disc);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:up ? upT : dnT, transparent:true, depthWrite:false })); sp.scale.set(.85, .85, 1); sp.position.y = 1.25; sp.renderOrder = 5; g.add(sp);
+    g.position.set(wx(B, p[0], p[1]), y, wz(B, p[0], p[1])); g.userData.sp = sp; scene.add(g); return g;
+  };
+  BASES.forEach(B => {
+    const col = BCOL[B.i], arr = [];
+    groundLift.push(mkPad(B, LIFT_UP, .16, true));
+    for(let k = 1; k <= NFLOOR; k++){
+      const y = k * FH, cz = (FL_Z0 + FL_Z1) / 2, d = FL_Z1 - FL_Z0 + .2, w = 2 * FL_X + .2;
+      const slabMat = new THREE.MeshPhongMaterial({ color:lighten(col, .6), transparent:true, opacity:.5, depthWrite:false, side:THREE.DoubleSide, shininess:90, specular:0xffffff });
+      const slab = new THREE.Mesh(slabGeo, slabMat); slab.position.set(wx(B, 0, cz), y + .04, wz(B, 0, cz)); slab.rotation.y = B.ry; slab.scale.set(w, .24, d); slab.renderOrder = 1; scene.add(slab);
+      const M = new Merge(), add = (geo, lx, yy, lz, sx, sy, sz, c) => M.add(geo, wx(B, lx, lz), yy, wz(B, lx, lz), sx, sy, sz, 0, B.ry, 0, c);
+      // edge beams in the yard colour, a low white railing with a gold top rail, corner pillars down to the floor below
+      add(GEO.box, 0, y + .04, FL_Z0 - .05, w + .1, .3, .24, darken(col, .1)); add(GEO.box, 0, y + .04, FL_Z1 + .05, w + .1, .3, .24, darken(col, .1));
+      add(GEO.box, -FL_X - .05, y + .04, cz, .24, .3, d, darken(col, .1)); add(GEO.box, FL_X + .05, y + .04, cz, .24, .3, d, darken(col, .1));
+      for(const [ax, az, bx, bz] of [[-FL_X, FL_Z0, FL_X, FL_Z0], [-FL_X, FL_Z1, FL_X, FL_Z1], [-FL_X, FL_Z0, -FL_X, FL_Z1], [FL_X, FL_Z0, FL_X, FL_Z1]]){
+        const L2 = Math.hypot(bx - ax, bz - az), n = Math.round(L2 / 1.6), horiz = az === bz;
+        for(let j = 0; j <= n; j++){ const t = j / n; add(GEO.cyl8, ax + (bx - ax) * t, y + .6, az + (bz - az) * t, .06, .9, .06, 0xfffaf0); }
+        add(GEO.box, (ax + bx) / 2, y + 1.07, (az + bz) / 2, horiz ? L2 : .12, .1, horiz ? .12 : L2, 0xffcd4d);
+      }
+      for(const [px, pz] of [[-FL_X, FL_Z0], [FL_X, FL_Z0], [-FL_X, FL_Z1], [FL_X, FL_Z1]]){ add(GEO.box, px, y - FH / 2, pz, .34, FH, .34, 0xfffaf0); add(GEO.box, px, y + .1, pz, .44, .16, .44, 0xffcd4d); }
+      const frameMat = new THREE.MeshLambertMaterial({ vertexColors:true, transparent:true, opacity:1 });
+      const frame = new THREE.Mesh(M.geometry(), frameMat); scene.add(frame);
+      const shaftMat = new THREE.MeshBasicMaterial({ color:lighten(col, .3), transparent:true, opacity:.22, side:THREE.DoubleSide, depthWrite:false });
+      const shaft = new THREE.Mesh(shaftGeo, shaftMat); shaft.position.set(wx(B, LIFT_UP[0], LIFT_UP[1]), y - FH / 2 + .1, wz(B, LIFT_UP[0], LIFT_UP[1])); shaft.scale.y = FH; scene.add(shaft);
+      const up = mkPad(B, LIFT_UP, y + .16, true), dn = mkPad(B, LIFT_DN, y + .16, false);
+      arr.push({ slab, slabMat, frame, frameMat, shaft, shaftMat, up, dn, ghost:-1 });
+    }
+    floorVis.push(arr);
+  });
+}
+/* which floors to fade: while you are in or next to a yard (or the camera is inside its tower), every floor above your feet */
+function floorsFrame(){
+  const play = state === 'play' && ME >= 0 && GS, py = play ? P.fl : 0;
+  for(let i = 0; i < 4; i++){
+    const B = BASES[i], nf = GS ? GS.bases[i].floors | 0 : 0;
+    let near = false;
+    if(play){
+      near = (P.fl > 0 && P.yd === i) || P.ride && P.ride.j === i || (Math.abs(lxOf(B, P.x, P.z)) < H + 2.5 && Math.abs(lzOf(B, P.x, P.z)) < H + 2.5);
+      if(!near && Math.abs(lxOf(B, camera.position.x, camera.position.z)) < H + .6 && Math.abs(lzOf(B, camera.position.x, camera.position.z)) < H + .6 && camera.position.y > FH - 1) near = true;
+    }
+    const lim = near ? (P.ride ? Math.min(P.ride.from, P.ride.to) : py) : 99;
+    ghostLv[i] = lim;
+    groundLift[i].visible = nf > 0 && !(near && lim > 0);
+    for(let k = 1; k <= NFLOOR; k++){
+      const v = floorVis[i][k - 1], on = k <= nf, gh = on && k > lim ? 1 : 0;
+      v.slab.visible = v.frame.visible = v.shaft.visible = on;
+      const below = near && k < lim;      // pads of the floors under you would only clutter the view through the glass
+      v.up.visible = on && !gh && !below && nf > k; v.dn.visible = on && !gh && !below;
+      if(v.ghost !== gh){ v.ghost = gh; v.slabMat.opacity = gh ? .06 : .5; v.frameMat.opacity = gh ? .14 : 1; v.frameMat.depthWrite = !gh; v.shaftMat.opacity = gh ? .05 : .22; }
+    }
+    if(nf > 0){ const bob = Math.sin(T * 3 + i) * .08; groundLift[i].userData.sp.position.y = 1.25 + bob; for(let k = 1; k <= nf; k++){ floorVis[i][k - 1].up.userData.sp.position.y = 1.25 + bob; floorVis[i][k - 1].dn.userData.sp.position.y = 1.25 - bob; } }
+  }
+}
+/* the lift: stand on a pad and it carries you (or a pal, or a friend) one floor up or down. Step off before riding again. */
+function liftStep(o, dt, want){
+  if(o.ride){
+    const r = o.ride; r.t += dt; if(r.t < LIFT_T) return 'ride';
+    const B = BASES[r.j]; o.fl = r.to; o.yd = r.to > 0 ? r.j : -1; o.x = wx(B, LIFT_OUT[0], LIFT_OUT[1]); o.z = wz(B, LIFT_OUT[0], LIFT_OUT[1]); o.ride = null; o.armed = false; return 'land';
+  }
+  if(!GS) return null;
+  const j = o.fl > 0 ? o.yd : yardOf(o.x, o.z); if(j < 0){ o.armed = true; return null; }
+  const B = BASES[j], lx = lxOf(B, o.x, o.z), lz = lzOf(B, o.x, o.z), nf = GS.bases[j].floors | 0;
+  const dU = Math.hypot(lx - LIFT_UP[0], lz - LIFT_UP[1]), dD = Math.hypot(lx - LIFT_DN[0], lz - LIFT_DN[1]);
+  if(!o.armed){ if(dU > .95 && (o.fl === 0 || dD > .95)) o.armed = true; return null; }
+  let to = -1, p = null;
+  if(dU < .62 && o.fl < nf && (want == null || want > o.fl)){ to = o.fl + 1; p = LIFT_UP; }
+  else if(o.fl > 0 && dD < .62 && (want == null || want < o.fl)){ to = o.fl - 1; p = LIFT_DN; }
+  if(to < 0) return null;
+  o.ride = { j, from:o.fl, to, t:0 }; o.x = wx(B, p[0], p[1]); o.z = wz(B, p[0], p[1]); return 'go';
+}
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+function actorY(o, rx, rz){
+  if(o.ride) return lerp(levelY(o.ride.from), levelY(o.ride.to), ease(clamp(o.ride.t / LIFT_T, 0, 1)));
+  return o.fl > 0 ? levelY(o.fl) : groundY(rx, rz);
+}
 
 /* ======================================================================
    Collisions: island edge, egg house, fences (one-way gate when locked), trees
@@ -634,6 +868,10 @@ function pushSeg(o, ax, az, bx, bz){
 }
 const _lo = { lx:0, lz:0 };
 function collide(o, who){
+  if(o.fl > 0 && o.yd >= 0){   // up on a floor: the railing keeps you on the glass
+    const B = BASES[o.yd], lx = clamp(lxOf(B, o.x, o.z), -FL_X + PR, FL_X - PR), lz = clamp(lzOf(B, o.x, o.z), FL_Z0 + PR, FL_Z1 - PR);
+    o.x = wx(B, lx, lz); o.z = wz(B, lx, lz); return;
+  }
   let r = Math.hypot(o.x, o.z);
   if(r > ISL_R){ o.x *= ISL_R / r; o.z *= ISL_R / r; r = ISL_R; }
   if(r < MACH_R + PR){ if(r < 1e-4){ o.x = MACH_R + PR; o.z = 0; } else { const k = (MACH_R + PR) / r; o.x *= k; o.z *= k; } }
@@ -650,17 +888,17 @@ function collide(o, who){
 
 /* ======================================================================
    Game state. The host (or the single-player game) owns it; online clients get copies.
-   GS.bases[i]: coins, pend (coins waiting on the collect pad), slots, lockLv, lockEnd, cdEnd, nests[NMAX] (tier or -1),
+   GS.bases[i]: coins, pend (coins waiting on the collect pad), slots (ground), floors (0–5), lockLv, lockEnd, cdEnd, nests[NALL] (tier or -1),
    carry {t:tier, f:from base or -1, s:slot, st:stolen?, gt:grab time} — base i is also actor i.
    ====================================================================== */
 let GS = null, ME = -1, mode = 'demo';
-function newBase(d){ return { coins:d.coins, pend:0, slots:d.slots, lockLv:d.lockLv, lockEnd:-1, cdEnd:0, nests:d.nests.slice(), carry:null }; }
+function newBase(d){ return { coins:d.coins, pend:0, slots:d.slots, lockLv:d.lockLv, floors:clamp(d.floors | 0, 0, NFLOOR), lockEnd:-1, cdEnd:0, nests:fitNests(d.nests), carry:null }; }
 function newGame(dur){ return { t:0, dur, nid:1, spawnT:.2, belt:[], bases:[0, 1, 2, 3].map(() => newBase(freshBaseData())), over:false }; }
 const eggValue = b => b.nests.reduce((a, t) => a + (t >= 0 ? TIERS[t].price : 0), 0);
 const eggCount = b => b.nests.reduce((a, t) => a + (t >= 0 ? 1 : 0), 0);
-const income = b => b.nests.reduce((a, t, s) => a + (t >= 0 && s < b.slots ? TIERS[t].inc : 0), 0);
-function freeSlot(b){ for(let s = 0; s < b.slots; s++) if(b.nests[s] < 0) return s; return -1; }
-function worstSlot(b){ let w = -1; for(let s = 0; s < b.slots; s++) if(b.nests[s] >= 0 && (w < 0 || b.nests[s] < b.nests[w])) w = s; return w; }
+const income = b => b.nests.reduce((a, t, s) => a + (t >= 0 && slotOk(b, s) ? TIERS[t].inc : 0), 0);
+function freeSlot(b){ for(let s = 0; s < NALL; s++) if(b.nests[s] < 0 && slotOk(b, s)) return s; return -1; }
+function worstSlot(b){ let w = -1; for(let s = 0; s < NALL; s++) if(b.nests[s] >= 0 && slotOk(b, s) && (w < 0 || b.nests[s] < b.nests[w])) w = s; return w; }
 function canPlace(i, t){ const b = GS.bases[i]; if(freeSlot(b) >= 0) return true; const w = worstSlot(b); return w >= 0 && b.nests[w] < t; }
 function beltEggPos(e){ const a = beltAng(e.s); return [Math.cos(a) * BELT_R, Math.sin(a) * BELT_R]; }
 function rollTier(){ let tot = 0; TIERS.forEach(T => tot += T.w); let r = Math.random() * tot; for(let t = 0; t < TIERS.length; t++){ r -= TIERS[t].w; if(r < 0) return t; } return 0; }
@@ -672,7 +910,7 @@ const actors = [0, 1, 2, 3].map(i => {
   ring.renderOrder = 3; ring.visible = false; scene.add(ring);
   const tag = new THREE.Sprite(new THREE.SpriteMaterial({ transparent:true, depthWrite:false, depthTest:false })); tag.scale.set(2.3, .65, 1); tag.renderOrder = 6; tag.visible = false; scene.add(tag);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map:blobTex, transparent:true, depthWrite:false })); shadow.renderOrder = 2; shadow.visible = false; scene.add(shadow);
-  return { i, kind:'bot', id:null, hero:'sara', h:null, x:0, z:0, f:0, m:0, rx:0, rz:0, rf:0, ring, tag, tagKey:'', shadow, bot:null, ph:Math.random() * 5, on:false };
+  return { i, kind:'bot', id:null, hero:'sara', h:null, x:0, z:0, f:0, m:0, rx:0, rz:0, rf:0, fl:0, yd:-1, ride:null, armed:true, ry:0, ring, tag, tagKey:'', shadow, bot:null, ph:Math.random() * 5, on:false };
 });
 const modelPool = {};
 function takeModel(type){ const p = modelPool[type] || (modelPool[type] = []); const h = p.pop() || HEROES[type](); if(!h.grp.parent) scene.add(h.grp); h.grp.visible = false; return h; }
@@ -686,7 +924,7 @@ function setActor(i, kind, hero, id, label){
   a.tag.visible = !!label;
   if(kind === 'bot') a.bot = a.bot || newBrain(); else a.bot = null;
 }
-function placeAtHome(i){ const a = actors[i], B = BASES[i]; a.x = a.rx = wx(B, SPAWN[0] + (Math.random() - .5), SPAWN[1]); a.z = a.rz = wz(B, SPAWN[0], SPAWN[1]); a.f = a.rf = B.ry; a.m = 0; }
+function placeAtHome(i){ const a = actors[i], B = BASES[i]; a.x = a.rx = wx(B, SPAWN[0] + (Math.random() - .5), SPAWN[1]); a.z = a.rz = wz(B, SPAWN[0], SPAWN[1]); a.f = a.rf = B.ry; a.m = 0; a.fl = 0; a.yd = -1; a.ride = null; a.armed = true; a.ry = .16; }
 
 /* ======================================================================
    Host rules (single player runs these too). Intents: buy, grab, lock, up, deliver.
@@ -704,7 +942,7 @@ function hostIntent(i, k, d){
   if(k === 'buy'){
     if(b.carry) return false;
     const e = GS.belt.find(e => e.id === d.e); if(!e) return false;
-    const [ex, ez] = beltEggPos(e); if(Math.hypot(ex - x, ez - z) > 3.4) return false;
+    const [ex, ez] = beltEggPos(e); if(a.fl > 0 || Math.hypot(ex - x, ez - z) > 3.4) return false;
     const T = TIERS[e.t];
     if(b.coins < T.price){ fx({ k:'poor', a:i }); return false; }
     if(!canPlace(i, e.t)){ fx({ k:'full', a:i }); return false; }
@@ -714,7 +952,8 @@ function hostIntent(i, k, d){
   }
   if(k === 'grab'){
     const j = d.b | 0, s = d.s | 0; if(j === i || j < 0 || j > 3 || b.carry) return false;
-    const o = GS.bases[j]; if(s < 0 || s >= o.slots || o.nests[s] < 0) return false;
+    const o = GS.bases[j]; if(s < 0 || s >= NALL || !slotOk(o, s) || o.nests[s] < 0) return false;
+    if(a.ride || (a.fl | 0) !== SLOT_FL[s] || (a.fl > 0 && a.yd !== j)) return false;     // same floor of the same yard only
     if(!inYard(j, x, z, -.8) || Math.hypot(nestX(j, s) - x, nestZ(j, s) - z) > 2.8) return false;
     const t = o.nests[s]; if(!canPlace(i, t)){ fx({ k:'full', a:i }); return false; }
     o.nests[s] = -1; b.carry = { t, f:j, s, st:1, gt:GS.t };
@@ -727,11 +966,22 @@ function hostIntent(i, k, d){
   }
   if(k === 'up'){
     if(d.w === 'slots'){ const cost = slotCost(b); if(cost == null || b.coins < cost) return false; b.coins -= cost; b.slots = SLOT_STEPS[slotLv(b) + 1]; }
+    else if(d.w === 'floor'){ const cost = floorCost(b); if(cost == null || b.coins < cost) return false; b.coins -= cost; b.floors = (b.floors | 0) + 1; }
     else if(d.w === 'lock'){ if(b.lockLv >= 2 || b.coins < LOCK_UP[b.lockLv]) return false; b.coins -= LOCK_UP[b.lockLv]; b.lockLv++; if(b.cdEnd > b.lockEnd) b.cdEnd = Math.max(GS.t, b.lockEnd) + LOCK_CD[b.lockLv] * Math.min(1, (b.cdEnd - Math.max(GS.t, b.lockEnd)) / LOCK_CD[b.lockLv - 1]); }
     else return false;
     fx({ k:'up', a:i, w:d.w }); return true;
   }
   if(k === 'deliver'){ if(b.carry && inYard(i, x, z, -.6)){ deliver(i); return true; } return false; }
+  if(k === 'shop'){   // 💎 luxury eggs: bought anywhere, they land in your hands (and straight in a nest when you are at home)
+    const t = d.t | 0; if(t < SHOP0 || t >= NT || b.carry) return false;
+    const T = TIERS[t];
+    if(b.coins < T.price){ fx({ k:'poor', a:i }); return false; }
+    if(!canPlace(i, t)){ fx({ k:'full', a:i }); return false; }
+    b.coins -= T.price; b.carry = { t, f:-1, s:-1, st:0, gt:GS.t };
+    fx({ k:'buy', a:i, t });
+    if(inYard(i, x, z, -.3)) deliver(i);
+    return true;
+  }
   return false;
 }
 function deliver(i){
@@ -744,7 +994,7 @@ function deliver(i){
   fx({ k:'place', a:i, t:c.t, st:c.st, f:c.f, sw:swap });
 }
 function returnEgg(i, c, quiet){
-  const o = GS.bases[c.f]; let s = c.s < o.slots && o.nests[c.s] < 0 ? c.s : freeSlot(o);
+  const o = GS.bases[c.f]; let s = c.s >= 0 && c.s < NALL && slotOk(o, c.s) && o.nests[c.s] < 0 ? c.s : freeSlot(o);
   if(s >= 0) o.nests[s] = c.t; else o.coins += Math.floor(TIERS[c.t].price / 2);
   if(!quiet) fx({ k:'caught', a:i, o:c.f, t:c.t });
 }
@@ -759,7 +1009,7 @@ function hostStep(dt){
     b.pend += income(b) * dt;
     if(!a.on) continue;
     if(b.carry && inYard(i, a.x, a.z, -.3)) deliver(i);
-    if(b.pend >= 1 && (a.kind === 'bot' ? inYard(i, a.x, a.z) : Math.hypot(padX(i, PAD_COIN) - a.x, padZ(i, PAD_COIN) - a.z) < 1.25)){
+    if(b.pend >= 1 && (a.kind === 'bot' ? inYard(i, a.x, a.z) : !a.fl && Math.hypot(padX(i, PAD_COIN) - a.x, padZ(i, PAD_COIN) - a.z) < 1.25)){
       const n = Math.floor(b.pend); b.coins += n; b.pend -= n; if(a.kind !== 'bot' || n >= 5) fx({ k:'coin', a:i, n });
     }
   }
@@ -767,7 +1017,7 @@ function hostStep(dt){
   for(let i = 0; i < 4; i++){
     const c = g.bases[i].carry; if(!c || !c.st || g.t - c.gt < GRACE) continue;
     const o = actors[c.f], a = actors[i];
-    if(o.on && Math.hypot(o.x - a.x, o.z - a.z) < CATCH_R){ g.bases[i].carry = null; returnEgg(i, c); }
+    if(o.on && !o.ride && !a.ride && (o.fl | 0) === (a.fl | 0) && Math.hypot(o.x - a.x, o.z - a.z) < CATCH_R){ g.bases[i].carry = null; returnEgg(i, c); }
   }
   for(let i = 0; i < 4; i++) if(actors[i].on && actors[i].kind === 'bot') botStep(i, dt);
   if(g.dur > 0 && g.t >= g.dur && !g.over) endRound();
@@ -777,7 +1027,7 @@ function hostStep(dt){
    Bots: friendly and a bit slow. Buy eggs, go home, sometimes sneak an egg, lock when someone comes near.
    ====================================================================== */
 let botsOn = true;
-function newBrain(){ return { st:'home', wp:[], think:1 + Math.random() * 2, stealCd:25 + Math.random() * 25, react:0, chaseT:0, e:-1, j:-1, s:-1, stuck:0, lx:0, lz:0, wander:0 }; }
+function newBrain(){ return { st:'home', wp:[], goal:null, wantFl:0, wantYd:-1, think:1 + Math.random() * 2, stealCd:25 + Math.random() * 25, react:0, chaseT:0, e:-1, j:-1, s:-1, stuck:0, lx:0, lz:0, wander:0 }; }
 function gatePt(i, p){ const B = BASES[i]; return [wx(B, p[0], p[1]), wz(B, p[0], p[1])]; }
 function route(i, tx, tz){
   const a = actors[i], from = yardOf(a.x, a.z), to = yardOf(tx, tz), wp = [];
@@ -792,12 +1042,15 @@ function route(i, tx, tz){
   wp.push([tx, tz]);
   return wp;
 }
-function botGo(i, st, tx, tz){ const br = actors[i].bot; br.st = st; br.wp = route(i, tx, tz); br.stuck = 0; }
+function botGo(i, st, tx, tz, fl, yd){ const br = actors[i].bot; br.st = st; br.wp = route(i, tx, tz); br.stuck = 0; br.goal = [tx, tz]; br.wantFl = fl || 0; br.wantYd = fl ? yd : -1; }
 function botHome(i){ const B = BASES[i], lx = (Math.random() - .5) * 5, lz = SPAWN[1] - .8 + Math.random() * 1.4; botGo(i, 'home', wx(B, lx, lz), wz(B, lx, lz)); }
 function intruderNear(i){ const B = BASES[i]; for(let j = 0; j < 4; j++){ if(j === i || !actors[j].on) continue; const a = actors[j]; if(Math.hypot(a.x - B.cx, a.z - B.cz) < H + 5.5 && !GS.bases[j].carry) return true; } return false; }
 function botStep(i, dt){
   const a = actors[i], br = a.bot, b = GS.bases[i], g = GS;
   if(!botsOn){ a.m = 0; return; }
+  const lr = liftStep(a, dt, br.wantFl);
+  if(lr === 'go' || lr === 'ride'){ a.m = 0; a.rx = a.x; a.rz = a.z; return; }
+  if(lr === 'land' && br.goal && br.st !== 'chase') br.wp = route(i, br.goal[0], br.goal[1]);
   br.stealCd -= dt;
   // someone is running away with one of my eggs → chase (after a short "oh no!" moment)
   let thief = -1; for(let j = 0; j < 4; j++){ const c = g.bases[j].carry; if(j !== i && c && c.st && c.f === i) thief = j; }
@@ -808,7 +1061,7 @@ function botStep(i, dt){
     br.chaseT += dt;
     const c = g.bases[br.j].carry;
     if(!c || !c.st || c.f !== i || br.chaseT > 9){ botHome(i); }
-    else { tx = actors[br.j].x; tz = actors[br.j].z; sp = BOT_CHASE; br.wp = []; }
+    else { const t = actors[br.j]; tx = t.x; tz = t.z; sp = BOT_CHASE; br.wp = []; br.wantFl = t.fl | 0; br.wantYd = t.fl > 0 ? t.yd : -1; }
   }
   if(br.st === 'buy'){
     const e = g.belt.find(e => e.id === br.e);
@@ -819,11 +1072,11 @@ function botStep(i, dt){
   if(br.st === 'steal'){
     const o = g.bases[br.j], locked = o.lockEnd > g.t && !inYard(br.j, a.x, a.z);
     if(locked || o.nests[br.s] < 0 || b.carry || !canPlace(i, o.nests[br.s])) botHome(i);
-    else if(Math.hypot(nestX(br.j, br.s) - a.x, nestZ(br.j, br.s) - a.z) < 1.3){ if(hostIntent(i, 'grab', { b:br.j, s:br.s })){ botHome(i); br.st = 'flee'; } else botHome(i); }
+    else if((a.fl | 0) === SLOT_FL[br.s] && Math.hypot(nestX(br.j, br.s) - a.x, nestZ(br.j, br.s) - a.z) < 1.3){ if(hostIntent(i, 'grab', { b:br.j, s:br.s })){ botHome(i); br.st = 'flee'; } else botHome(i); }
   }
   if((br.st === 'carry' || br.st === 'flee') && !b.carry) botHome(i);
   if(br.st === 'flee') sp = BOT_SPEED * THIEF_K;
-  if(br.st === 'home' && !br.wp.length && inYard(i, a.x, a.z, .5)){
+  if(br.st === 'home' && !br.wp.length && !a.fl && inYard(i, a.x, a.z, .5)){
     br.think -= dt;
     if(br.think <= 0){
       br.think = 1.2 + Math.random() * 2.2;
@@ -834,8 +1087,8 @@ function botStep(i, dt){
         for(const e of g.belt){ if(e.s > .8 || TIERS[e.t].price > b.coins || !canPlace(i, e.t)) continue; if(!best || e.t > best.t) best = e; }
         if(best && Math.random() < .8){ br.e = best.id; const [ex, ez] = beltEggPos(best); botGo(i, 'buy', ex, ez); }
         else if(br.stealCd <= 0 && Math.random() < .4){
-          const targets = []; for(let j = 0; j < 4; j++){ if(j === i || !actors[j].on) continue; const o = g.bases[j]; if(o.lockEnd > g.t) continue; for(let s = 0; s < o.slots; s++) if(o.nests[s] >= 0 && canPlace(i, o.nests[s])) targets.push([j, s, o.nests[s] + (j === ME ? .5 : 0) + Math.random()]); }
-          if(targets.length){ targets.sort((p, q) => q[2] - p[2]); const [j, s] = targets[0]; br.j = j; br.s = s; br.stealCd = 35 + Math.random() * 30; botGo(i, 'steal', nestX(j, s) + (Math.random() - .5) * .4, nestZ(j, s) + .1); }
+          const targets = []; for(let j = 0; j < 4; j++){ if(j === i || !actors[j].on) continue; const o = g.bases[j]; if(o.lockEnd > g.t) continue; for(let s = 0; s < NALL; s++) if(o.nests[s] >= 0 && slotOk(o, s) && canPlace(i, o.nests[s])) targets.push([j, s, o.nests[s] + (j === ME ? .5 : 0) + Math.random() - SLOT_FL[s] * .4]); }
+          if(targets.length){ targets.sort((p, q) => q[2] - p[2]); const [j, s] = targets[0]; br.j = j; br.s = s; br.stealCd = 35 + Math.random() * 30; botGo(i, 'steal', nestX(j, s) + (Math.random() - .5) * .4, nestZ(j, s) + .1, SLOT_FL[s], j); }
         }
         else if(Math.random() < .5){ botHome(i); }
       }
@@ -843,11 +1096,15 @@ function botStep(i, dt){
   }
   // steering along the waypoints
   if(tx == null && br.wp.length){ [tx, tz] = br.wp[0]; if(Math.hypot(tx - a.x, tz - a.z) < .55 && br.wp.length > 1){ br.wp.shift(); [tx, tz] = br.wp[0]; } }
+  // floors: walk onto a lift pad first when the goal is on another floor
+  { const wf = br.wantFl | 0, wy = br.wantYd;
+    if(a.fl > 0 && (wf < a.fl || wy !== a.yd)) [tx, tz] = gatePt(a.yd, LIFT_DN);
+    else if(tx != null && a.fl < wf && wy >= 0 && (a.fl > 0 ? a.yd === wy : inYard(wy, a.x, a.z, .3))) [tx, tz] = gatePt(wy, LIFT_UP); }
   let mv = 0;
   if(tx != null){
     const dx = tx - a.x, dz = tz - a.z, d = Math.hypot(dx, dz);
     if(d > .35){ const s = Math.min(sp, d / dt); const ox = a.x, oz = a.z; a.x += dx / d * s * dt; a.z += dz / d * s * dt; collide(a, i); mv = s / SPEED; a.f += angDiff(Math.atan2(dx, dz), a.f) * Math.min(1, 10 * dt);
-      const prog = Math.hypot(a.x - ox, a.z - oz); if(prog < s * dt * .3){ br.stuck += dt; if(br.stuck > 1.2){ br.stuck = 0; a.x += (Math.random() - .5) * 1.2; a.z += (Math.random() - .5) * 1.2; collide(a, i); if(br.st !== 'chase') br.wp = route(i, ...br.wp[br.wp.length - 1]); } } else br.stuck = 0; }
+      const prog = Math.hypot(a.x - ox, a.z - oz); if(prog < s * dt * .3){ br.stuck += dt; if(br.stuck > 1.2){ br.stuck = 0; a.x += (Math.random() - .5) * 1.2; a.z += (Math.random() - .5) * 1.2; collide(a, i); if(br.st !== 'chase' && br.wp.length) br.wp = route(i, ...br.wp[br.wp.length - 1]); } } else br.stuck = 0; }
     else if(br.wp.length === 1 && br.st === 'home') br.wp = [];
   }
   a.m = mv; a.rx = a.x; a.rz = a.z; a.rf = a.f;
@@ -856,7 +1113,7 @@ function botStep(i, dt){
 /* ======================================================================
    Player, input, camera
    ====================================================================== */
-const P = { x:0, z:0, vx:0, vz:0, face:0, move:0 };
+const P = { x:0, z:0, vx:0, vz:0, face:0, move:0, fl:0, yd:-1, ride:null, armed:true };
 let state = 'boot', T = 0, upOpen = false;
 const inp = { x:0, z:0, m:0 };
 let walkOverride = null;
@@ -905,7 +1162,7 @@ addEventListener('keyup', e => { if(KEYMAP[e.code]) keys[KEYMAP[e.code]] = false
 addEventListener('blur', () => { for(const k in keys) keys[k] = false; });
 document.addEventListener('visibilitychange', () => { if(document.hidden){ if(state === 'play' && !mpActive()) showPause(); saveSP(); } });
 function clearInput(){ joy.id = null; joy.x = joy.y = 0; look.id = null; knob.style.transform = ''; joyEl.classList.remove('on'); for(const k in keys) keys[k] = false; }
-const cam = { yaw:0, pitch:.62, dist:11.5, tx:0, tz:0 };
+const cam = { yaw:0, pitch:.62, dist:11.5, tx:0, tz:0, ty:.16 };
 let snapCam = true;
 const camPos = new THREE.Vector3();
 function readInput(dt){
@@ -916,21 +1173,26 @@ function readInput(dt){
   const fx = -Math.sin(cam.yaw), fz = -Math.cos(cam.yaw), rx = Math.cos(cam.yaw), rz = -Math.sin(cam.yaw);
   inp.x = rx * ix - fx * iy; inp.z = rz * ix - fz * iy; inp.m = m;
 }
+function syncMe(){ const a = actors[ME]; a.x = a.rx = P.x; a.z = a.rz = P.z; a.f = a.rf = P.face; a.m = P.move; a.fl = P.fl; a.yd = P.yd; a.ride = P.ride; }
 function stepPlayer(dt){
+  const lr = liftStep(P, dt, null);
+  if(lr === 'go') SFX.lift(P.ride.to > P.ride.from);
+  if(lr === 'go' || lr === 'ride'){ P.vx = P.vz = 0; P.move = 0; syncMe(); return; }
+  if(lr === 'land'){ SFX.place(); popText(P.fl > 0 ? '🏢 ' + N(P.fl) : '🏠'); }
   const c = GS.bases[ME].carry, sp = SPEED * (c && c.st ? THIEF_K : 1);
   P.vx += (inp.x * sp - P.vx) * Math.min(1, 14 * dt); P.vz += (inp.z * sp - P.vz) * Math.min(1, 14 * dt);
   P.x += P.vx * dt; P.z += P.vz * dt; collide(P, ME);
   if(inp.m > 0) P.face += angDiff(Math.atan2(inp.x, inp.z), P.face) * Math.min(1, 12 * dt);
   P.move = Math.min(1, Math.hypot(P.vx, P.vz) / SPEED);
-  const a = actors[ME]; a.x = a.rx = P.x; a.z = a.rz = P.z; a.f = a.rf = P.face; a.m = P.move;
+  syncMe();
 }
 function updateCamera(dt){
   const k = snapCam ? 1 : 1 - Math.exp(-8 * dt);
-  cam.tx = lerp(cam.tx, P.x, k); cam.tz = lerp(cam.tz, P.z, k);
+  cam.tx = lerp(cam.tx, P.x, k); cam.tz = lerp(cam.tz, P.z, k); cam.ty = lerp(cam.ty, actorY(P, P.x, P.z), snapCam ? 1 : 1 - Math.exp(-10 * dt));
   const dx = Math.sin(cam.yaw) * Math.cos(cam.pitch), dy = Math.sin(cam.pitch), dz = Math.cos(cam.yaw) * Math.cos(cam.pitch);
-  const x = cam.tx + dx * cam.dist, y = 1 + dy * cam.dist, z = cam.tz + dz * cam.dist;
+  const x = cam.tx + dx * cam.dist, y = cam.ty + .85 + dy * cam.dist, z = cam.tz + dz * cam.dist;
   if(snapCam){ camPos.set(x, y, z); snapCam = false; } else camPos.lerp(_v.set(x, y, z), 1 - Math.exp(-10 * dt));
-  camera.position.copy(camPos); camera.lookAt(cam.tx, 1.1, cam.tz);
+  camera.position.copy(camPos); camera.lookAt(cam.tx, cam.ty + .95, cam.tz);
 }
 
 /* ---------- what the action button does right now ---------- */
@@ -938,16 +1200,17 @@ let ctxNow = null;
 function context(){
   if(state !== 'play' || ME < 0 || !GS || GS.over || mpFrozen()) return null;
   const b = GS.bases[ME];
+  if(P.ride) return null;
   if(b.carry) return inYard(ME, P.x, P.z) ? { k:'deliver' } : { k:'carry' };
-  if(Math.hypot(padX(ME, PAD_LOCK) - P.x, padZ(ME, PAD_LOCK) - P.z) < 1.4) return { k:'lock', ready:GS.t >= b.cdEnd };
-  const y = yardOf(P.x, P.z);
+  if(!P.fl && Math.hypot(padX(ME, PAD_LOCK) - P.x, padZ(ME, PAD_LOCK) - P.z) < 1.4) return { k:'lock', ready:GS.t >= b.cdEnd };
+  const y = P.fl > 0 ? P.yd : yardOf(P.x, P.z);
   if(y >= 0 && y !== ME){
     const o = GS.bases[y]; let best = -1, bd = 1.9;
-    for(let s = 0; s < o.slots; s++){ if(o.nests[s] < 0) continue; const d = Math.hypot(nestX(y, s) - P.x, nestZ(y, s) - P.z); if(d < bd){ bd = d; best = s; } }
+    for(let s = 0; s < NALL; s++){ if(o.nests[s] < 0 || SLOT_FL[s] !== P.fl || !slotOk(o, s)) continue; const d = Math.hypot(nestX(y, s) - P.x, nestZ(y, s) - P.z); if(d < bd){ bd = d; best = s; } }
     if(best >= 0) return { k:'steal', j:y, s:best, t:o.nests[best], ok:canPlace(ME, o.nests[best]) };
   }
   let be = null, bd = 2.3;
-  for(const e of GS.belt){ const [ex, ez] = beltEggPos(e), d = Math.hypot(ex - P.x, ez - P.z); if(d < bd){ bd = d; be = e; } }
+  if(P.fl === 0) for(const e of GS.belt){ const [ex, ez] = beltEggPos(e), d = Math.hypot(ex - P.x, ez - P.z); if(d < bd){ bd = d; be = e; } }
   if(be) return { k:'buy', e:be.id, t:be.t, price:TIERS[be.t].price, ok:b.coins >= TIERS[be.t].price && canPlace(ME, be.t) };
   return null;
 }
@@ -1013,6 +1276,9 @@ const LINES = {
   minute:L('ضل دقيقة! 🏃', 'One minute left! 🏃', 'Bir dakika kaldı! 🏃'),
   end:L('خلصت الجولة! شوف مين ربح 🏆', 'Round over! See who won 🏆', 'Tur bitti! Kim kazandı bak 🏆'),
   up:L('بيتك صار أحلى! ⬆️', 'Your nest got better! ⬆️', 'Yuvan daha güzel oldu! ⬆️'),
+  floorUp:L('صار عندك طابق جديد! 🏢 وقف عالسهم الأخضر لتطلع ⬆️', 'A new floor! 🏢 Stand on the green arrow to go up ⬆️', 'Yeni kat! 🏢 Yukarı çıkmak için yeşil oka bas ⬆️'),
+  handsFull:L('إيديك مليانين! حط البيضة بعشّك أول 🪺', 'Your hands are full! Put the egg in your nest first 🪺', 'Ellerin dolu! Önce yumurtayı yuvana koy 🪺'),
+  lux:L('واو! بيضة فخمة 💎 روح حطها بعشّك 🏠', 'Wow, a luxury egg 💎 Take it to your nest 🏠', 'Vay, lüks yumurta 💎 Yuvana götür 🏠'),
   start:L('يلّا! اشتري بيض واجمع قروش 🥚', 'Go! Buy eggs and collect coins 🥚', 'Hadi! Yumurta al ve para topla 🥚')
 };
 let guideTimer = 0;
@@ -1030,7 +1296,7 @@ function tut(n){ if(mode !== 'sp' || tutStep !== n) return; tutStep = n + 1; con
 function fxLocal(ev){
   if(!GS) return;
   const a = actors[ev.a] || actors[0], mine = ev.a === ME && ME >= 0, y = 1.2;
-  if(ev.k === 'buy'){ burst(a.rx, y + .6, a.rz, 10, [TIERS[ev.t].col, '#ffffff'], 3); if(mine){ SFX.buy(); if(tutStep === 1) tut(1); } }
+  if(ev.k === 'buy'){ burst(a.rx, a.ry + y + .6, a.rz, 10, [TIERS[ev.t].col, '#ffffff', '#ffcd4d'], 3); if(mine){ SFX.buy(); if(tutStep === 1) tut(1); if(ev.t >= SHOP0){ renderUpg(); if(!inYard(ME, P.x, P.z)) say(LINES.lux); } } }
   else if(ev.k === 'place'){
     const B = BASES[ev.a]; burst(B.cx, 1, B.cz, 14, [TIERS[ev.t].col, '#ffcd4d', '#ffffff'], 4);
     if(mine){ SFX.place(); if(ev.st) { SFX.win(); say(LINES.gotIt); } else if(ev.sw >= 0) say(LINES.swap); else if(tutStep === 2) tut(2); saveSP(); }
@@ -1040,7 +1306,10 @@ function fxLocal(ev){
   else if(ev.k === 'caught'){ burst(a.rx, y + .8, a.rz, 16, ['#ffffff', '#ffcd4d', BCOL[ev.o]], 4); if(mine){ SFX.caught(); say(LINES.caughtMe); } else if(ev.o === ME && ME >= 0){ SFX.win(); say(LINES.saved); } }
   else if(ev.k === 'lock'){ if(mine){ SFX.lock(); say(LINES.locked); if(tutStep === 5) tutStep = 6; } else if(ME >= 0) tone(220, .15, 'square', .04); }
   else if(ev.k === 'coin'){ if(mine){ SFX.coin(); popText('+' + N(ev.n) + ' 🥚'); burst(a.rx, y, a.rz, 8, ['#ffcd4d', '#fff7e8'], 3, .8); if(tutStep === 3) tut(3); } }
-  else if(ev.k === 'up'){ if(ev.w === 'slots'){ const B = BASES[ev.a]; burst(wx(B, 0, NROW_Z[2]), .8, wz(B, 0, NROW_Z[2]), 18, [BCOL[ev.a], '#ffcd4d', '#ffffff'], 4); } if(mine){ SFX.up(); say(LINES.up); renderUpg(); } }
+  else if(ev.k === 'up'){ const B = BASES[ev.a];
+    if(ev.w === 'slots') burst(wx(B, 0, NROW_Z[2]), .8, wz(B, 0, NROW_Z[2]), 18, [BCOL[ev.a], '#ffcd4d', '#ffffff'], 4);
+    if(ev.w === 'floor'){ const fy = (GS.bases[ev.a].floors | 0) * FH; for(const [lx, lz] of [[-4, -3], [4, -3], [0, 2]]) burst(wx(B, lx, lz), fy + 1, wz(B, lx, lz), 12, [BCOL[ev.a], '#ffcd4d', '#ffffff'], 4); }
+    if(mine){ SFX.up(); say(ev.w === 'floor' ? LINES.floorUp : LINES.up, ev.w === 'floor' ? 5200 : 0); renderUpg(); } }
   else if(ev.k === 'poor' && mine){ SFX.bonk(); say(LINES.poor); }
   else if(ev.k === 'full' && mine){ SFX.bonk(); say(LINES.full); }
 }
@@ -1055,8 +1324,8 @@ let lastHud = 0;
 function hudFrame(){
   if(!GS || ME < 0) return;
   const b = GS.bases[ME];
-  setTxt('hudCoins', '🥚 ' + N(Math.floor(b.coins)));
-  setTxt('hudInc', '📈 +' + N(income(b)));
+  setTxt('hudCoins', '🥚 ' + NB(b.coins));
+  setTxt('hudInc', '📈 +' + NB(income(b)));
   const lk = $('#hudLock');
   if(b.lockEnd > GS.t){ setTxt('hudLock', '🔒 ' + fmtSec(b.lockEnd - GS.t)); lk.className = 'chip lk on'; }
   else if(GS.t < b.cdEnd){ setTxt('hudLock', '⏳ ' + fmtSec(b.cdEnd - GS.t)); lk.className = 'chip lk'; }
@@ -1065,7 +1334,7 @@ function hudFrame(){
   setTxt('timer', left < 0 ? '♾️' : '⏱️ ' + fmtSec(left));
   timerEl.classList.toggle('low', left >= 0 && left < 30);
   if(left >= 0 && left < 60 && !GS.saidMin && GS.dur >= 120){ GS.saidMin = true; say(LINES.minute); }
-  const sc = slotCost(b), can = (sc != null && b.coins >= sc) || (b.lockLv < 2 && b.coins >= LOCK_UP[b.lockLv]);
+  const sc = slotCost(b), fc = floorCost(b), can = (sc != null && b.coins >= sc) || (fc != null && b.coins >= fc) || (b.lockLv < 2 && b.coins >= LOCK_UP[b.lockLv]);
   $('#btnUp').classList.toggle('can', can);
   const now = performance.now(); if(now - lastHud > 100){ lastHud = now; drawMini(); if(upOpen) renderUpg(true); }
 }
@@ -1090,23 +1359,44 @@ function drawMini(){
   if(ME >= 0){ const [px, py] = map(P.x, P.z); x.save(); x.translate(px, py); const ang = Math.atan2(Math.sin(P.face) * rx + Math.cos(P.face) * rz, -(Math.sin(P.face) * fx + Math.cos(P.face) * fz));
     x.rotate(ang); x.fillStyle = '#fff7e8'; x.strokeStyle = '#1c1838'; x.lineWidth = 3; x.beginPath(); x.moveTo(0, -12); x.lineTo(9, 9); x.lineTo(0, 4); x.lineTo(-9, 9); x.closePath(); x.fill(); x.stroke(); x.restore(); }
 }
+let upTab = 'up';
 function renderUpg(soft){
   if(!upOpen || !GS || ME < 0) return;
-  const b = GS.bases[ME], sc = slotCost(b), lv = slotLv(b);
-  const key = [b.slots, b.lockLv, Math.floor(b.coins) >= (sc || 1e15), Math.floor(b.coins) >= (LOCK_UP[b.lockLv] || 1e9), Math.floor(b.coins)].join('|');
+  if(upTab === 'shop') return renderShop(soft);
+  const b = GS.bases[ME], sc = slotCost(b), lv = slotLv(b), fc = floorCost(b), nf = b.floors | 0;
+  const key = ['up', b.slots, b.lockLv, nf, Math.floor(b.coins) >= (sc || 1e15), Math.floor(b.coins) >= (LOCK_UP[b.lockLv] || 1e9), Math.floor(b.coins) >= (fc || 1e15), Math.floor(b.coins)].join('|');
   if(soft && renderUpg.key === key) return; renderUpg.key = key;
   const row = (ic, title, from, to, cost, w) => `<div class="uprow"><span class="ic">${ic}</span><span class="tx"><b>${title}</b><small>${from}${to != null ? ' ➜ ' + to : ' ✅'}</small></span>
-    ${cost != null ? `<button class="big-btn${b.coins >= cost ? '' : ''}" data-w="${w}"${b.coins >= cost ? '' : ' disabled'}>🥚 ${N(cost)}</button>` : ''}</div>`;
+    ${cost != null ? `<button class="big-btn" data-w="${w}"${b.coins >= cost ? '' : ' disabled'}>🥚 ${NB(cost)}</button>` : ''}</div>`;
+  $('#upgCard').className = 'card';
   $('#upgCard').innerHTML = `<h2>⬆️ ${L('كبّر بيتك', 'Upgrade your nest', 'Yuvanı geliştir')}</h2>
-    <div class="tally"><span>🥚 ${N(Math.floor(b.coins))}</span></div>
+    <div class="tally"><span>🥚 ${NB(b.coins)}</span></div>
     ${row('🪺', L('أعشاش أكتر', 'More nests', 'Daha çok yuva'), N(b.slots), sc != null ? N(SLOT_STEPS[lv + 1]) : null, sc, 'slots')}
+    ${row('🏢', L('طابق جديد', 'New floor', 'Yeni kat'), '🏢 ' + N(nf), fc != null ? '🏢 ' + N(nf + 1) + ' · +' + N(FLOOR_N[nf]) + ' 🪺' : null, fc, 'floor')}
     ${row('🔒', L('قفل أسرع', 'Faster lock', 'Daha hızlı kilit'), '⏳ ' + fmtSec(LOCK_CD[b.lockLv]), b.lockLv < 2 ? '⏳ ' + fmtSec(LOCK_CD[b.lockLv + 1]) : null, b.lockLv < 2 ? LOCK_UP[b.lockLv] : null, 'lock')}
     <button class="ghost-btn" id="bUpX">✅ ${L('تمام', 'OK', 'Tamam')}</button>`;
   $('#upgCard').querySelectorAll('button[data-w]').forEach(bt => bt.onclick = () => { ac(); intent('up', { w:bt.dataset.w }); });
   $('#bUpX').onclick = () => { SFX.tap(); toggleUpg(false); };
 }
-function toggleUpg(on){ upOpen = on; $('#upg').hidden = !on; if(on){ clearInput(); renderUpg.key = ''; renderUpg(); } }
-$('#btnUp').onclick = () => { ac(); SFX.tap(); toggleUpg(!upOpen); };
+/* 💎 the luxury egg shop: game coins only. The egg goes into your hands, or straight into a nest when you are at home. */
+function renderShop(soft){
+  const b = GS.bases[ME], coins = Math.floor(b.coins);
+  const key = ['shop', !!b.carry, freeSlot(b) >= 0, worstSlot(b) >= 0 ? b.nests[worstSlot(b)] : -1].concat(TIERS.map(T => coins >= T.price)).join('|');
+  if(soft && renderUpg.key === key){ const c = $('#shopCoins'); if(c) c.textContent = '🥚 ' + NB(coins); return; }
+  renderUpg.key = key;
+  const items = TIERS.map((T, t) => t < SHOP0 ? '' : `<div class="egg-it${t >= 12 ? ' top' : ''}" style="--c:${T.col}"><img src="${eggPic(t)}" alt=""><span class="tx"><b>${T.name}</b><small>📈 +${NB(T.inc)}</small></span>
+    <button class="big-btn" data-t="${t}"${coins >= T.price && !b.carry && canPlace(ME, t) ? '' : ' disabled'}>🥚 ${NB(T.price)}</button></div>`).join('');
+  $('#upgCard').className = 'card wide shop';
+  $('#upgCard').innerHTML = `<div class="shop-top"><h2>💎 ${L('بيض فخم', 'Luxury eggs', 'Lüks yumurtalar')}</h2><span id="shopCoins">🥚 ${NB(coins)}</span></div>
+    <div class="eggshop">${items}</div>
+    <p>${b.carry ? LINES.handsFull : L('كل ما غليت البيضة، بتلمع أكتر وبتجيب أكتر ✨', 'The pricier the egg, the more it shines and earns ✨', 'Yumurta pahalandıkça daha çok parlar ve kazandırır ✨')}</p>
+    <button class="ghost-btn" id="bUpX">✅ ${L('تمام', 'OK', 'Tamam')}</button>`;
+  $('#upgCard').querySelectorAll('button[data-t]').forEach(bt => bt.onclick = () => { ac(); intent('shop', { t:+bt.dataset.t }); });
+  $('#bUpX').onclick = () => { SFX.tap(); toggleUpg(false); };
+}
+function toggleUpg(on, tab){ if(tab) upTab = tab; upOpen = on; $('#upg').hidden = !on; if(on){ clearInput(); renderUpg.key = ''; renderUpg(); } }
+$('#btnUp').onclick = () => { ac(); SFX.tap(); toggleUpg(!(upOpen && upTab === 'up'), 'up'); };
+$('#btnShop').onclick = () => { ac(); SFX.tap(); toggleUpg(!(upOpen && upTab === 'shop'), 'shop'); };
 $('#upg').addEventListener('pointerdown', e => { if(e.target.id === 'upg') toggleUpg(false); });
 
 /* ======================================================================
@@ -1122,16 +1412,29 @@ function animActors(dt){
       const d = Math.hypot(a.x - a.rx, a.z - a.rz), k = d > 6 ? 1 : 1 - Math.exp(-10 * dt);
       a.rx = lerp(a.rx, a.x, k); a.rz = lerp(a.rz, a.z, k); a.rf += angDiff(a.f, a.rf) * k;
     }
-    const y = groundY(a.rx, a.rz);
+    // height: exact for the ones this device moves, smoothed for friends and the host's pals (their floor comes by message)
+    const ty = actorY(a, a.rx, a.rz), local = a.kind === 'me' || (a.kind === 'bot' && (!MP.match || MP.isHost));
+    const y = a.ry = local || Math.abs(ty - a.ry) > FH * 2.5 ? ty : lerp(a.ry, ty, 1 - Math.exp(-7 * dt));
     a.h.grp.position.set(a.rx, y, a.rz); a.h.grp.rotation.y = a.rf;
     poseHero(a.h, { t:T + a.ph, dt, run:clamp(a.m, 0, 1), grounded:true, vy:0, sq:0, flip:0 });
     a.ring.position.set(a.rx, y + .04, a.rz); a.shadow.position.set(a.rx, y + .03, a.rz);
     a.tag.position.set(a.rx, y + 2.05, a.rz);
   }
 }
-function renderEggs(){
-  const cnt = TIERS.map(() => 0); let feet = 0, pi = 0;
-  const put = (t, x, y, z, yaw, s, roll) => { const m = eggMeshes[t]; if(cnt[t] >= EGG_CAP) return; _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, yaw, roll || 0)), _s.set(s, s, s)); m.setMatrixAt(cnt[t]++, _m); };
+let luxN = 0, crownN = 0, starN = 0;
+function renderEggs(dt){
+  const cnt = TIERS.map(() => 0); let feet = 0, pi = 0; luxN = crownN = starN = 0;
+  const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+  const put = (t, x, y, z, yaw, s, roll) => {
+    const m = eggMeshes[t]; if(cnt[t] >= EGG_CAP) return; _m.compose(_v.set(x, y, z), _q.setFromEuler(_e.set(0, yaw, roll || 0)), _s.set(s, s, s)); m.setMatrixAt(cnt[t]++, _m);
+    if(t < SHOP0) return;
+    // luxury extras: crown / floating star, glow for the top three, gold and white twinkles nearby
+    if(t === 12){ _m.compose(_v.set(x, y + 1.17 * s, z), _q.setFromEuler(_e.set(0, yaw, 0)), _s.set(s, s, s)); crownMesh.setMatrixAt(crownN++, _m); }
+    if(t === 14){ _m.compose(_v.set(x, y + (1.55 + Math.sin(T * 2.4 + x) * .1) * s, z), _q.setFromEuler(_e.set(0, T * 1.8 + z, 0)), _s.set(.2 * s, .2 * s, .2 * s)); starTopMesh.setMatrixAt(starN++, _m); }
+    const d2 = (x - cx) * (x - cx) + (y - cy) * (y - cy) + (z - cz) * (z - cz);
+    if(t >= 12 && luxN < LUX_GLOW && d2 < 2200){ const g = luxGlow[luxN++], k = (t === 14 ? 2.1 : 1.6) * s / .66 + Math.sin(T * 3 + x) * .12; g.visible = true; g.position.set(x, y + .5 * s / .66, z); g.scale.set(k, k, 1); g.material.color.set(TIERS[t].col); }
+    if(dt && d2 < 900 && Math.random() < dt * (.6 + (t - SHOP0) * .45)) twinkle(x, y, z, TIERS[t].col);
+  };
   if(GS){
     for(const e of GS.belt){
       const a = beltAng(e.s), x = Math.cos(a) * BELT_R, z = Math.sin(a) * BELT_R, yaw = Math.atan2(-Math.sin(a), Math.cos(a));
@@ -1148,16 +1451,19 @@ function renderEggs(){
       // the nest bed grows smoothly to the rows in use; the next upgrade's nests show grey, later ones are hidden
       const bt = bedTarget(b.slots); if(bedLen[i] !== bt){ bedLen[i] = Math.abs(bt - bedLen[i]) < .02 || !bedLen[i] ? bt : lerp(bedLen[i], bt, .08); placeBed(i, bedLen[i]); }
       const next = SLOT_STEPS[slotLv(b) + 1] || b.slots, grow = (bedLen[i] - .4) / 2;   // rows the bed covers right now
-      for(let s = 0; s < NMAX; s++){
-        const t = b.nests[s], nx = nestX(i, s), nz = nestZ(i, s), row = Math.floor(s / NCOLS);
-        const k = s < b.slots ? clamp(grow - row, 0, 1) : s < next ? .85 : 0, sk = t >= 0 ? 1 : k;
-        _m.compose(_v.set(nx, .16, nz), _q.identity(), _s.set(sk, sk, sk)); nestMesh.setMatrixAt(i * NMAX + s, _m);
-        nestMesh.setColorAt(i * NMAX + s, _c.set(s < b.slots ? 0xffffff : 0x6a6480));
-        if(t >= 0) put(t, nx, .33, nz, B.ry + Math.sin(T * 1.3 + s) * .15, .66, Math.sin(T * 2.1 + s * 1.3) * .05);
+      for(let s = 0; s < NALL; s++){
+        const t = b.nests[s], nx = nestX(i, s), nz = nestZ(i, s), fl = SLOT_FL[s], ny = nestY(s);
+        let k;
+        if(fl === 0){ const row = Math.floor(s / NCOLS); k = s < b.slots ? clamp(grow - row, 0, 1) : s < next ? .85 : 0; if(t >= 0) k = 1; }
+        else k = fl <= (b.floors | 0) && fl <= ghostLv[i] ? 1 : 0;     // floors above you (while you are in this yard) hide their nests
+        _m.compose(_v.set(nx, ny, nz), _q.identity(), _s.set(k, k, k)); nestMesh.setMatrixAt(i * NALL + s, _m);
+        nestMesh.setColorAt(i * NALL + s, _c.set(slotOk(b, s) ? 0xffffff : 0x6a6480));
+        if(t >= 0 && k > 0){ if(t >= SHOP0) put(t, nx, ny + .17, nz, B.ry + T * .7 + s, .66, 0);          // luxury eggs turn slowly
+          else put(t, nx, ny + .17, nz, B.ry + Math.sin(T * 1.3 + s) * .15, .66, Math.sin(T * 2.1 + s * 1.3) * .05); }
       }
       const c = b.carry, a = actors[i], g = glowSpr[i];
-      if(c && a.on){ const bob = Math.sin(T * 6) * .07, s = c.st ? .62 : .55; put(c.t, a.rx, groundY(a.rx, a.rz) + 1.62 + bob, a.rz, a.rf, s, 0);
-        g.visible = !!c.st; if(c.st){ g.position.set(a.rx, groundY(a.rx, a.rz) + 2.05 + bob, a.rz); const k = 2.2 + Math.sin(T * 8) * .35; g.scale.set(k, k, 1); g.material.color.set(TIERS[c.t].col); } }
+      if(c && a.on){ const bob = Math.sin(T * 6) * .07, s = c.st ? .62 : .55; put(c.t, a.rx, a.ry + 1.62 + bob, a.rz, a.rf, s, 0);
+        g.visible = !!c.st; if(c.st){ g.position.set(a.rx, a.ry + 2.05 + bob, a.rz); const k = 2.2 + Math.sin(T * 8) * .35; g.scale.set(k, k, 1); g.material.color.set(TIERS[c.t].col); } }
       else g.visible = false;
       const v = baseVis[i], lockd = b.lockEnd > GS.t;
       v.shield.visible = lockd; if(lockd) v.shield.material.opacity = .45 + Math.sin(T * 5) * .15;
@@ -1168,6 +1474,9 @@ function renderEggs(){
     nestMesh.instanceMatrix.needsUpdate = true; nestMesh.instanceColor.needsUpdate = true;
   }
   eggMeshes.forEach((m, t) => { m.count = cnt[t]; m.instanceMatrix.needsUpdate = true; });
+  crownMesh.count = crownN; crownMesh.instanceMatrix.needsUpdate = true; starTopMesh.count = starN; starTopMesh.instanceMatrix.needsUpdate = true;
+  for(let k = luxN; k < LUX_GLOW; k++) luxGlow[k].visible = false;
+  const pulse = 1 + Math.sin(T * 2.2) * .22; eggMeshes[13].material.emissiveIntensity = pulse; eggMeshes[14].material.emissiveIntensity = pulse;
   footMesh.count = feet; footMesh.instanceMatrix.needsUpdate = true;
   for(let k = pi; k < priceSpr.length; k++) priceSpr[k].visible = false;
 }
@@ -1176,11 +1485,11 @@ const homeArrow = (() => { const s = new THREE.Shape(); s.moveTo(0, .9); s.lineT
   const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); g.rotateY(Math.PI); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color:0xfff7e8, transparent:true, opacity:.9, depthWrite:false })); m.renderOrder = 4; m.visible = false; scene.add(m); return m; })();
 function animArrow(){
   const c = ME >= 0 && GS && GS.bases[ME].carry && state === 'play';
-  homeArrow.visible = !!c && !inYard(ME, P.x, P.z);
+  homeArrow.visible = !!c && !inYard(ME, P.x, P.z) && !P.ride;
   if(!homeArrow.visible) return;
-  const B = BASES[ME], [tx, tz] = yardOf(P.x, P.z) >= 0 || Math.hypot(P.x - B.cx, P.z - B.cz) < H + 3.5 ? gatePt(ME, GATE_IN) : gatePt(ME, GATE_OUT);
+  const B = BASES[ME], [tx, tz] = P.fl > 0 ? gatePt(P.yd, LIFT_DN) : yardOf(P.x, P.z) >= 0 || Math.hypot(P.x - B.cx, P.z - B.cz) < H + 3.5 ? gatePt(ME, GATE_IN) : gatePt(ME, GATE_OUT);
   const ang = Math.atan2(tx - P.x, tz - P.z);
-  homeArrow.position.set(P.x + Math.sin(ang) * 1.5, groundY(P.x, P.z) + .06, P.z + Math.cos(ang) * 1.5); homeArrow.rotation.y = ang + Math.PI;
+  homeArrow.position.set(P.x + Math.sin(ang) * 1.5, actorY(P, P.x, P.z) + .06, P.z + Math.cos(ang) * 1.5); homeArrow.rotation.y = ang + Math.PI;
   homeArrow.material.color.set(BCOL[ME]);
 }
 
@@ -1188,7 +1497,7 @@ function animArrow(){
    Screens: menu, hero picker, play, pause, end podium
    ====================================================================== */
 const overlay = $('#overlay'), card = $('#card');
-function setPlayUI(on){ card.className = 'card'; overlay.className = 'overlay'; hudEl.hidden = !on; joyEl.hidden = !on; overlay.hidden = on; $('#btnUp').hidden = !on; if(!on){ actBtn.hidden = true; actKey = ''; toggleUpg(false); } }
+function setPlayUI(on){ card.className = 'card'; overlay.className = 'overlay'; hudEl.hidden = !on; joyEl.hidden = !on; overlay.hidden = on; $('#btnUp').hidden = !on; $('#btnShop').hidden = !on; if(!on){ actBtn.hidden = true; actKey = ''; toggleUpg(false); } }
 let heroId = HERO_IDS.includes(rawGet('heist_hero')) ? rawGet('heist_hero') : HERO_IDS.includes(rawGet('worlds_hero')) ? rawGet('worlds_hero') : 'sara';
 const BOT_POOL = ['zaqzouq', 'mushakis', 'qamar', 'samir', 'sidra', 'sara'];
 function botHeroes(used){ return BOT_POOL.filter(h => !used.includes(h)); }
@@ -1197,6 +1506,8 @@ function startDemo(){
   for(let k = 0; k < 6; k++){ GS.belt.push({ id:GS.nid++, t:rollTier(), s:k / 6 * .9 }); }
   const hs = botHeroes([]);
   for(let i = 0; i < 4; i++){ setActor(i, 'bot', hs[i], null, HERO_NAME[hs[i]]); placeAtHome(i); GS.bases[i].nests = fitNests([]).map((t, s) => s < 2 + i % 2 ? (i + s) % 3 : -1); GS.bases[i].coins = 80; }
+  // the menu shows off a couple of glass floors with luxury eggs
+  [[0, 2], [2, 1]].forEach(([i, f]) => { const b = GS.bases[i]; b.floors = f; for(let s = NMAX, k = 0; SLOT_FL[s] <= f; s += 3, k++) b.nests[s] = SHOP0 + (i + k) % (NT - SHOP0); });
 }
 function showMenu(){
   if(MP.t){ MP.tok++; mpClose(); MP.screen = 'off'; }
@@ -1239,8 +1550,9 @@ function showSelect(from){
 function saveSP(){
   if(mode !== 'sp' || !GS || ME !== 0) return;
   const b = GS.bases[0], nests = b.nests.slice();
-  if(b.carry && !b.carry.st){ const s = nests.indexOf(-1); if(s >= 0 && s < b.slots) nests[s] = b.carry.t; }   // a bought egg in hands is kept
-  Object.assign(SAVE, { coins:Math.floor(b.coins + b.pend), nests, slots:b.slots, lockLv:b.lockLv });
+  let back = 0;   // a bought egg in hands is kept (or its price, when every nest is taken)
+  if(b.carry && !b.carry.st){ const s = freeSlot(b); if(s >= 0) nests[s] = b.carry.t; else back = TIERS[b.carry.t].price; }
+  Object.assign(SAVE, { coins:Math.floor(b.coins + b.pend + back), nests, slots:b.slots, lockLv:b.lockLv, floors:b.floors | 0 });
   persist();
 }
 function startSP(dur){
@@ -1263,7 +1575,7 @@ function startSP(dur){
 }
 function beginPlay(){
   if(ROT) rawSet('heist_rothint', '1');
-  T = 0; placeAtHome(ME); const a = actors[ME]; P.x = a.x; P.z = a.z; P.vx = P.vz = 0; P.face = BASES[ME].ry; P.move = 0;
+  T = 0; placeAtHome(ME); const a = actors[ME]; P.x = a.x; P.z = a.z; P.vx = P.vz = 0; P.face = BASES[ME].ry; P.move = 0; P.fl = 0; P.yd = -1; P.ride = null; P.armed = true;
   cam.yaw = Math.atan2(BASES[ME].cx, BASES[ME].cz); cam.pitch = .62; snapCam = true;
   state = 'play'; setPlayUI(true); clearInput(); placeJoyHome(); hush();
   for(const k in hudCache) delete hudCache[k];
@@ -1493,10 +1805,11 @@ function mpMsg(ev, p){
   if(ev === 'pos'){
     if(!who || p.id === MP.id) return; const a = actors[who.c]; if(a.kind !== 'remote') return;
     a.x = clamp(+p.x || 0, -ISL_R - 3, ISL_R + 3); a.z = clamp(+p.z || 0, -ISL_R - 3, ISL_R + 3); a.f = +p.f || 0; a.m = clamp(+p.m || 0, 0, 1);
+    a.yd = clamp(p.j == null ? -1 : p.j | 0, -1, 3); a.fl = a.yd >= 0 ? clamp(p.l | 0, 0, NFLOOR) : 0;     // older versions send no floor: ground
   } else if(ev === 'in'){
     if(!MP.isHost || !who || actors[who.c].kind !== 'remote') return;
-    const d = { e:p.e | 0, b:p.b | 0, s:p.s | 0, w:p.w === 'slots' || p.w === 'lock' ? p.w : '' };
-    if(['buy', 'grab', 'lock', 'up', 'deliver'].includes(p.k)) hostIntent(who.c, p.k, d);
+    const d = { e:p.e | 0, b:p.b | 0, s:p.s | 0, t:p.t | 0, w:['slots', 'lock', 'floor'].includes(p.w) ? p.w : '' };
+    if(['buy', 'grab', 'lock', 'up', 'deliver', 'shop'].includes(p.k)) hostIntent(who.c, p.k, d);
   } else if(ev === 'st'){
     if(MP.isHost || p.id !== M.host) return; mpApply(p);
   } else if(ev === 'fx'){
@@ -1513,8 +1826,10 @@ function mpPack(){
   const r1 = v => Math.round(v * 10) / 10;
   return { mid:MP.match.mid, t:r1(GS.t), dur:GS.dur,
     belt:GS.belt.map(e => [e.id, e.t, Math.round(e.s * 1000) / 1000]),
-    b:GS.bases.map(b => [Math.floor(b.coins), r1(b.pend), b.slots, b.lockLv, r1(b.lockEnd), r1(b.cdEnd), b.nests.slice(), b.carry ? [b.carry.t, b.carry.f, b.carry.s, b.carry.st] : 0]),
-    a:actors.map(a => a.kind === 'bot' ? [r1(a.x), r1(a.z), Math.round(a.f * 100) / 100, Math.round(a.m * 10) / 10] : 0) };
+    // ground nests stay at [6] (30, what older versions read); the floors' nests ride at [8] (cut after the last egg), the floor count at [9]
+    b:GS.bases.map(b => { let n = NALL; while(n > NMAX && b.nests[n - 1] < 0) n--;
+      return [Math.floor(b.coins), r1(b.pend), b.slots, b.lockLv, r1(b.lockEnd), r1(b.cdEnd), b.nests.slice(0, NMAX), b.carry ? [b.carry.t, b.carry.f, b.carry.s, b.carry.st] : 0, b.nests.slice(NMAX, n), b.floors | 0]; }),
+    a:actors.map(a => a.kind === 'bot' ? [r1(a.x), r1(a.z), Math.round(a.f * 100) / 100, Math.round(a.m * 10) / 10, a.ride ? a.ride.to : a.fl | 0, a.fl > 0 ? a.yd : a.ride ? a.ride.j : -1] : 0) };
 }
 function mpApply(p){
   if(!GS || !Array.isArray(p.belt) || !Array.isArray(p.b) || p.b.length !== 4) return;
@@ -1523,11 +1838,12 @@ function mpApply(p){
   // an older host sends 10 nests and up to 10 slots: pad to 30, clamp everything to what this version has
   p.b.forEach((q, i) => { if(!Array.isArray(q)) return; const b = GS.bases[i];
     b.coins = +q[0] || 0; b.pend = +q[1] || 0; b.slots = snapSlots(q[2]); b.lockLv = clamp(q[3] | 0, 0, 2); b.lockEnd = +q[4] || 0; b.cdEnd = +q[5] || 0;
-    if(Array.isArray(q[6]) && q[6].length >= 1 && q[6].length <= NMAX) b.nests = fitNests(q[6]);
-    b.carry = Array.isArray(q[7]) ? { t:clamp(q[7][0] | 0, 0, NT - 1), f:clamp(q[7][1] | 0, -1, 3), s:clamp(q[7][2] | 0, -1, NMAX - 1), st:q[7][3] ? 1 : 0, gt:GS.t } : null; });
+    b.floors = clamp(q[9] | 0, 0, NFLOOR);
+    if(Array.isArray(q[6]) && q[6].length >= 1 && q[6].length <= NMAX){ const up = Array.isArray(q[8]) ? q[8].slice(0, NALL - NMAX) : [], g = q[6].slice(); while(g.length < NMAX) g.push(-1); b.nests = fitNests(g.concat(up)); }
+    b.carry = Array.isArray(q[7]) ? { t:clamp(q[7][0] | 0, 0, NT - 1), f:clamp(q[7][1] | 0, -1, 3), s:clamp(q[7][2] | 0, -1, NALL - 1), st:q[7][3] ? 1 : 0, gt:GS.t } : null; });
   if(Array.isArray(p.a)) p.a.forEach((q, i) => {
     const a = actors[i];
-    if(Array.isArray(q)){ if(a.kind !== 'bot' && i !== ME){ setActor(i, 'bot', a.hero, null, HERO_NAME[a.hero]); a.rx = +q[0]; a.rz = +q[1]; } if(a.kind === 'bot'){ a.x = +q[0] || 0; a.z = +q[1] || 0; a.f = +q[2] || 0; a.m = +q[3] || 0; } }
+    if(Array.isArray(q)){ if(a.kind !== 'bot' && i !== ME){ setActor(i, 'bot', a.hero, null, HERO_NAME[a.hero]); a.rx = +q[0]; a.rz = +q[1]; } if(a.kind === 'bot'){ a.x = +q[0] || 0; a.z = +q[1] || 0; a.f = +q[2] || 0; a.m = +q[3] || 0; a.yd = clamp(q[5] == null ? -1 : q[5] | 0, -1, 3); a.fl = a.yd >= 0 ? clamp(q[4] | 0, 0, NFLOOR) : 0; } }
   });
 }
 function mpStart(){
@@ -1561,7 +1877,7 @@ function mpBegin(p){
 function mpNet(){
   const M = MP.match; if(!M || M.over || !MP.t) return;
   const now = performance.now(), r2 = v => Math.round(v * 100) / 100;
-  mpSend('pos', { mid:M.mid, x:r2(P.x), z:r2(P.z), f:r2(P.face), m:r2(P.move) });
+  mpSend('pos', { mid:M.mid, x:r2(P.x), z:r2(P.z), f:r2(P.face), m:r2(P.move), l:P.ride ? P.ride.to : P.fl, j:P.ride ? P.ride.j : P.fl > 0 ? P.yd : -1 });
   if(MP.isHost && (dirty || now - M.lastSt > 180)){ dirty = false; M.lastSt = now; mpSend('st', mpPack()); }
   if(!MP.isHost && GS.bases[ME].carry && inYard(ME, P.x, P.z)) mpSend('in', { mid:M.mid, k:'deliver' });
 }
@@ -1758,10 +2074,10 @@ function frame(now){
     if(camOverride){ camera.position.set(camOverride[0], camOverride[1], camOverride[2]); camera.lookAt(camOverride[3], camOverride[4], camOverride[5]); }
     beltMesh.rotation.y = -(BELT_V / BELT_R) * (GS ? GS.t : T);
     if(waterTex) waterTex.offset.set(T * .01, T * .006);
-    animActors(dt); renderEggs(); animArrow();
+    floorsFrame(); animActors(dt); renderEggs(dt); animArrow();
   }
   mpFrame();
-  updateParts(dt);
+  updateParts(dt); updateSpk(dt);
   sky.position.copy(camera.position);
   renderer.render(scene, camera);
 }
@@ -1770,10 +2086,13 @@ function frame(now){
 window.__heist = {
   get state(){ return state; }, get me(){ return ME; }, get mode(){ return mode; }, get G(){ return GS; }, P, get hero(){ return heroId; }, get rot(){ return ROT; }, get fps(){ return fps; }, get dpr(){ return dpr; },
   get ctx(){ return ctxNow ? ctxNow.k : null; }, ctxFull:() => context(), act:() => doAction(), save:() => JSON.parse(JSON.stringify(SAVE)), saveNow:() => saveSP(),
-  TIERS, BASES, NEST_L, PAD_COIN, PAD_LOCK, H, D, ISL_R, NMAX, SLOT_STEPS, SLOT_UP,
+  TIERS, BASES, NEST_L, PAD_COIN, PAD_LOCK, H, D, ISL_R, NMAX, SLOT_STEPS, SLOT_UP, NALL, NFLOOR, FLOOR_N, FLOOR_UP, SLOT_FL, SHOP0, LIFT_UP, LIFT_DN, FH,
+  get fl(){ return P.fl; }, get yd(){ return P.yd; }, get riding(){ return !!P.ride; }, ghost:() => ghostLv.slice(), shopOpen:() => toggleUpg(true, 'shop'),
   base:i => JSON.parse(JSON.stringify(GS.bases[i])), value:i => eggValue(GS.bases[i]), count:i => eggCount(GS.bases[i]),
-  actor:i => { const a = actors[i]; return { kind:a.kind, hero:a.hero, x:a.x, z:a.z, rx:a.rx, rz:a.rz, on:a.on, st:a.bot && a.bot.st, visible:!!(a.h && a.h.grp.visible) }; },
-  tp(x, z){ P.x = x; P.z = z; P.vx = P.vz = 0; collide(P, ME); const a = actors[ME]; a.x = a.rx = P.x; a.z = a.rz = P.z; snapCam = true; },
+  actor:i => { const a = actors[i]; return { kind:a.kind, hero:a.hero, x:a.x, z:a.z, rx:a.rx, rz:a.rz, on:a.on, fl:a.fl, yd:a.yd, ry:a.ry, st:a.bot && a.bot.st, visible:!!(a.h && a.h.grp.visible) }; },
+  tp(x, z){ P.fl = 0; P.yd = -1; P.ride = null; P.x = x; P.z = z; P.vx = P.vz = 0; collide(P, ME); syncMe(); snapCam = true; },
+  tpFloor(j, fl, lx, lz){ const B = BASES[j]; P.ride = null; P.fl = fl; P.yd = fl > 0 ? j : -1; P.x = wx(B, lx, lz); P.z = wz(B, lx, lz); P.vx = P.vz = 0; P.armed = false; collide(P, ME); syncMe(); snapCam = true; },
+  botFloor(i, j, fl, lx, lz){ const a = actors[i], B = BASES[j]; a.fl = fl; a.yd = fl > 0 ? j : -1; a.ride = null; a.x = a.rx = wx(B, lx, lz); a.z = a.rz = wz(B, lx, lz); },
   tpLocal(i, lx, lz){ const B = BASES[i]; this.tp(wx(B, lx, lz), wz(B, lx, lz)); },
   tpEgg(){ const e = GS.belt.filter(e => e.s > .05 && e.s < .7).sort((a, b) => a.t - b.t)[0]; if(!e) return null; const [x, z] = beltEggPos(e); this.tp(x, z); return { id:e.id, t:e.t }; },
   inYard:(i, x, z) => inYard(i, x, z), yardOfMe:() => yardOf(P.x, P.z),
@@ -1796,6 +2115,7 @@ window.__heist = {
 
 /* ---------- boot ---------- */
 buildIsland();
+buildFloors();
 resize();
 showMenu();
 requestAnimationFrame(frame);

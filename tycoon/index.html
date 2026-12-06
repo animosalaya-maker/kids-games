@@ -8,7 +8,7 @@
 <script src="../rt.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title data-en="Bobo Star" data-tr="Ünlü Bobo">بوبو المشهور</title>
-<meta name="description" content="بوبو المشهور: اكبس ليصوّر بوبو فيديوهات حلوة ولطيفة، طبخ ورسم وزراعة ومساعدة الحيوانات. اجمع عملات ومتابعين، كبّر الاستوديو والبيت، جيب حيوانات وأصحاب، وافتح كؤوس جديدة." data-en="Bobo Star: tap so Bobo films fun, kind videos about cooking, drawing, planting and helping animals. Collect coins and followers, grow the studio and the house, get pets and helper friends, and unlock new trophies." data-tr="Ünlü Bobo: dokun, Bobo yemek, resim, bitki dikme ve hayvanlara yardım üzerine eğlenceli ve tatlı videolar çeksin. Jeton ve takipçi topla, stüdyoyu ve evi büyüt, hayvanlar ve yardımcı arkadaşlar edin, yeni kupalar aç.">
+<meta name="description" content="بوبو المشهور: اكبس ليصوّر بوبو فيديوهات حلوة ولطيفة. اجمع عملات ومتابعين، وكبّر مكان بوبو بالثلاثي الأبعاد: من زاوية بالغرفة لمدينة تصوير وبرج، مع جنينة وحيوانات ومشاوير. الهدف الكبير: 10 مليار عملة!" data-en="Bobo Star: tap so Bobo films fun, kind videos. Collect coins and followers and grow Bobo's 3D place from a corner of a room to a film town and a tower, with a yard, pets and rides. The big goal: 10 billion coins!" data-tr="Ünlü Bobo: dokun, Bobo eğlenceli ve tatlı videolar çeksin. Jeton ve takipçi topla, Bobo'nun 3D yerini bir oda köşesinden film kasabasına ve kuleye büyüt; bahçe, hayvanlar ve araçlarla. Büyük hedef: 10 milyar jeton!">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
-/* «بوبو المشهور»: an idle «tap to film» game (2D canvas scene + DOM panels). Works upright or sideways. */
+/* «بوبو المشهور»: an idle «tap to film» game (a growing 3D place + DOM panels on top). Works upright or sideways. */
 :root{
   --cream:#fbfdff; --cream-2:#e9f5ff; --cream-3:#cfe6f7; --ink:#1f3550; --muted:#5a7390;
   --gold:#ffc23d; --gold-d:#c98f12; --mint:#45d49a; --mint-d:#23946a; --pink:#ff8fb1; --pink-d:#c95a83; --sky:#6cc4ff; --sky-d:#3a8fd0;
@@ -37,7 +37,15 @@ body{height:100%;margin:0;background:#7cc8ff;color:var(--ink);font-family:var(--
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #stage{position:fixed;inset:0;overflow:hidden;--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;background:linear-gradient(#7cc8ff,#cdeeff 60%,#9fdc86 60%)}
+#fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+
+/* the big «film» button (tap or hold, like the 3D view) */
+#film{position:absolute;z-index:3;left:50%;top:60%;width:84px;height:84px;border-radius:50%;border:5px solid #fff;padding:0;background:radial-gradient(circle at 35% 30%,#ffe9a8,var(--gold) 55%,#f0a800);
+  box-shadow:0 6px 0 var(--gold-d),0 10px 20px rgba(0,0,0,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;touch-action:none;-webkit-touch-callout:none}
+#film i{font-style:normal;font-size:32px;line-height:1}
+#film span{font-family:var(--display);font-weight:800;font-size:14px;line-height:1.1;color:#4a2c00}
+#film.down{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 var(--gold-d),0 6px 12px rgba(0,0,0,.2)}
 
 /* ---------- HUD ---------- */
 .hud{position:absolute;left:0;right:0;top:0;z-index:5;display:flex;align-items:flex-start;gap:8px;pointer-events:none;
@@ -47,6 +55,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pill{font-family:var(--display);font-weight:800;color:var(--ink);background:rgba(255,255,255,.92);border-radius:18px;padding:3px 12px 2px;line-height:1.2;white-space:nowrap;
   box-shadow:0 3px 0 rgba(31,53,80,.22);display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .pill b{font-size:22px;display:flex;align-items:center;gap:4px}
+.pill b span,.pill small,.buy,.tag,.tro small,.goal small{unicode-bidi:plaintext}
 .pill small{font-size:13px;color:var(--muted);font-weight:800}
 .pill .bar{width:100%;min-width:70px;height:6px;border-radius:3px;background:var(--cream-3);overflow:hidden;margin:2px 0 3px}
 .pill .bar i{display:block;height:100%;width:0;background:var(--pink);border-radius:3px;transition:width .3s}
@@ -96,6 +105,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tro b{font-size:15px;line-height:1.2}
 .tro small{font-size:13px;color:var(--muted);direction:ltr}
 .tro.lock canvas{opacity:.35;filter:grayscale(1)}
+.tro.final{grid-column:span 2;box-shadow:0 0 0 3px var(--gold),0 4px 0 rgba(31,53,80,.12);background:#fff8e1}
+.goal{background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 0 0 2px var(--gold),0 4px 0 rgba(31,53,80,.12);display:flex;flex-direction:column;gap:4px;font-family:var(--display);font-weight:800}
+.goal b{font-size:17px;line-height:1.2}
+.goal small{font-size:14px;color:var(--muted);direction:ltr;text-align:center}
+.gbar{height:12px;border-radius:6px;background:var(--cream-3);overflow:hidden}
+.gbar i{display:block;height:100%;width:0;background:var(--gold);border-radius:6px;transition:width .3s}
+.goal.done{background:#fff8e1}
 .stats{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 12px;font-family:var(--display);font-weight:800;font-size:16px;background:var(--rc,#ddd);color:#1f3550;line-height:1.5;direction:ltr}
 .giftbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 0 10px;text-align:center}
@@ -116,6 +132,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .card p{margin:0;color:var(--muted);line-height:1.45;font-size:17px;font-weight:700;text-wrap:balance}
 .card .big{font-size:64px;line-height:1;animation:spin .7s ease-out}
 .card canvas.tr{width:120px;height:135px;animation:spin .7s ease-out}
+.card.final{box-shadow:0 0 0 4px #fff,0 0 0 9px var(--gold),0 10px 0 9px rgba(0,0,0,.25),0 24px 60px rgba(0,0,0,.45)}
+.card.final canvas.tr{width:150px;height:169px}
 @keyframes spin{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
 .big-btn{border:0;border-radius:20px;background:var(--gold);color:#4a2c00;font-family:var(--display);font-weight:800;font-size:24px;padding:11px 26px;min-width:180px;box-shadow:0 6px 0 var(--gold-d)}
 .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gold-d)}
@@ -131,7 +149,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   box-shadow:inset 0 0 0 3px #f5b700,0 2px 0 rgba(120,80,0,.4);will-change:transform;display:none}
 .fc::after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid rgba(160,100,0,.45)}
 #toast{position:absolute;z-index:9;left:50%;top:calc(76px + var(--sa-t));transform:translateX(-50%);background:var(--cream);border-radius:18px;padding:8px 16px;font-family:var(--display);font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(0,0,0,.25);max-width:86%;text-align:center;pointer-events:none;animation:cardIn .2s ease-out}
-.hint{position:absolute;z-index:3;left:50%;transform:translateX(-50%);pointer-events:none;font-family:var(--display);font-weight:800;font-size:22px;color:#fff;background:rgba(31,53,80,.7);border-radius:20px;padding:4px 16px;white-space:nowrap;animation:hintB 1.2s ease-in-out infinite}
+.hint{position:absolute;z-index:3;left:50%;top:40%;transform:translateX(-50%);pointer-events:none;font-family:var(--display);font-weight:800;font-size:22px;color:#fff;background:rgba(31,53,80,.7);border-radius:20px;padding:4px 16px;white-space:nowrap;animation:hintB 1.2s ease-in-out infinite}
 @keyframes hintB{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-8px)}}
 
 /* sideways: the panel sits on the right, the scene on the left */
@@ -142,7 +160,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .nav{left:auto;width:min(560px,100%);right:0;border-radius:20px 0 0 0}
   .nav button i{font-size:21px} .nav button span{font-size:11px}
 }
-@media (max-height:480px){ .pill b{font-size:18px} .pill small{font-size:12px} .card{gap:8px;padding:12px 16px} .card h2{font-size:24px} .card canvas.tr{width:84px;height:95px} .card .big{font-size:46px} .big-btn{font-size:20px;padding:8px 18px} }
+@media (max-height:480px){ #film{width:70px;height:70px} #film i{font-size:26px} #film span{font-size:12px} .pill b{font-size:18px} .pill small{font-size:12px} .card{gap:8px;padding:12px 16px} .card h2{font-size:24px} .card canvas.tr{width:84px;height:95px} .card .big{font-size:46px} .big-btn{font-size:20px;padding:8px 18px} }
 @media (max-width:380px){ .pill b{font-size:18px} .pill{padding:2px 9px} .nav button span{font-size:10px} .it .tx b{font-size:16px} .buy{min-width:80px;font-size:15px} }
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
@@ -150,6 +168,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <body>
 <div id="stage">
 <canvas id="cv" aria-label="بوبو المشهور" data-en-aria="Bobo Star" data-tr-aria="Ünlü Bobo"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<button id="film" type="button" aria-label="صوّر" data-en-aria="Film" data-tr-aria="Çek"><i>🎬</i><span data-en="Film" data-tr="Çek">صوّر</span></button>
 <header class="hud" id="hud">
   <div class="pills">
     <div class="pill" id="pCoins"><b>🪙 <span id="hCoins">0</span></b><small id="hCps"></small></div>
