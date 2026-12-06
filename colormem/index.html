@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vgpwtrzplggvlsuvqsas.supabase.co wss://vgpwtrzplggvlsuvqsas.supabase.co; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="../i18n.js"></script>
+<script src="../rt.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title data-en="Color Memory" data-tr="Hafızadan Boya">لوّن من الذاكرة</title>
+<meta name="description" content="لوّن من الذاكرة: شوف الصورة شوي واحفظ ألوانها، بعدين لوّنها متل ما كانت. 40 مرحلة فيها فواكه وحيوانات وسيارات وأشياء حلوة." data-en="Color Memory: look at the picture for a moment and remember its colours, then paint it just like it was. 40 levels with fruit, animals, vehicles and fun things." data-tr="Hafızadan Boya: resme biraz bak, renklerini aklında tut, sonra aynı şekilde boya. Meyveler, hayvanlar, taşıtlar ve eğlenceli şeylerle 40 bölüm.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bobo Land">
+<meta name="theme-color" content="#dff1ff">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Tajawal:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+/* «لوّن من الذاكرة»: look, remember, paint. SVG pictures, DOM map and cards. Portrait and landscape.
+   Background: ONE soft gradient (sky to cream). Celebration sparkles: gold only. No multi-colour stripes anywhere. */
+:root{
+  --bg1:#dff1ff; --bg2:#fff6e6;
+  --cream:#fffaf3; --cream-2:#f3ecff; --cream-3:#ddd0f0; --ink:#3b2a40; --muted:#7a6480;
+  --gold:#ffc23d; --gold-d:#c98f12; --mint:#45d49a; --mint-d:#23946a; --blue:#4c8ff0; --blue-d:#2c63b8;
+  --display:"Baloo Bhaijaan 2","Tajawal",system-ui,sans-serif;
+  --body:"Tajawal",system-ui,sans-serif;
+  color-scheme:light;
+}
+html{box-sizing:border-box;height:100%;background:var(--bg1)}
+*,*::before,*::after{box-sizing:inherit}
+body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);font-family:var(--body);font-size:16px;overflow:hidden;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#stage{position:fixed;inset:0;overflow:hidden;--sa-t:env(safe-area-inset-top,0px);--sa-r:env(safe-area-inset-right,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px)}
+
+/* ---------- map ---------- */
+#map{position:absolute;inset:0;display:flex;flex-direction:column}
+.mtop{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sa-t)) max(12px,var(--sa-r)) 6px calc(72px + var(--sa-l));direction:ltr}
+.mtop .sp{flex:1}
+.mtitle{flex:none;margin:0 0 4px;font-family:var(--display);font-weight:800;font-size:30px;line-height:1.1;text-align:center;text-shadow:0 3px 0 #fff;padding:0 12px}
+.msub{flex:none;margin:0 0 4px;text-align:center;font-weight:700;color:var(--muted);font-size:15px;padding:0 12px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:rgba(255,255,255,.8);padding:3px 11px;font-family:var(--display);font-weight:800;font-size:17px;line-height:1.4;white-space:nowrap;box-shadow:0 3px 0 rgba(59,42,64,.15);direction:ltr}
+.icon-btn{width:48px;height:48px;flex:none;border:3px solid #fff;border-radius:18px;background:var(--cream);font-size:23px;display:grid;place-items:center;box-shadow:0 4px 0 rgba(59,42,64,.25);padding:0;position:relative}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(59,42,64,.25)}
+.icon-btn[disabled]{opacity:.4}
+.free{display:inline-flex;align-items:center;gap:6px;height:48px;border:3px solid #fff;border-radius:18px;background:var(--cream);padding:0 10px;font-family:var(--display);font-weight:800;font-size:15px;line-height:1.1;box-shadow:0 4px 0 rgba(59,42,64,.25)}
+.free i{font-style:normal;position:relative;width:34px;height:20px;border-radius:10px;background:#d9cfe0;flex:none;transition:background .2s}
+.free i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.free.on i{background:var(--mint)}
+.free.on i::after{left:16px}
+#mapScroll{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;position:relative}
+#mapIn{position:relative;margin:0 auto;max-width:520px}
+#mapIn>svg{position:absolute;left:0;top:0;pointer-events:none}
+.node{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:4px solid #fff;background:#fff;padding:6px;
+  box-shadow:0 5px 0 #b9cfe6,0 8px 16px rgba(59,42,64,.18);display:grid;place-items:center;direction:ltr}
+.node svg{width:100%;height:100%;display:block}
+.node:active{transform:translateY(3px)}
+.node .num{position:absolute;top:-8px;left:-8px;min-width:28px;height:28px;border-radius:14px;background:var(--blue);color:#fff;border:3px solid #fff;font-family:var(--display);font-weight:800;font-size:15px;line-height:22px;padding:0 4px;text-align:center}
+.node.lock{background:#eef1f6;font-size:28px;box-shadow:0 5px 0 #c9d3e0}
+.node.lock .num{background:#aab5c4}
+.node.cur{width:88px;height:88px;margin:-44px 0 0 -44px;box-shadow:0 0 0 6px rgba(255,194,61,.7),0 6px 0 var(--gold-d),0 10px 22px rgba(59,42,64,.25);animation:bob 1.4s ease-in-out infinite}
+.node.cur .num{background:var(--gold);color:#4a2c00}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.node .st{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:14px;letter-spacing:-1px;white-space:nowrap;line-height:1}
+.node .st i{font-style:normal;opacity:.25;filter:grayscale(1)}
+.node .st i.on{opacity:1;filter:none}
+
+/* ---------- play ---------- */
+#play{position:absolute;inset:0;display:flex;flex-direction:column}
+.phud{flex:none;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--sa-t)) max(10px,var(--sa-r)) 4px calc(72px + var(--sa-l));direction:ltr;min-height:66px}
+.phud .sp{flex:1}
+.lvchip{font-size:16px;max-width:46vw;overflow:hidden;text-overflow:ellipsis}
+.lvchip span{direction:rtl;unicode-bidi:isolate}
+.sleft{font-size:20px;letter-spacing:-2px;line-height:1;direction:ltr}
+.sleft i{font-style:normal;display:inline-block}
+.sleft i.off{opacity:.25;filter:grayscale(1)}
+.main{flex:1;min-height:0;display:flex;flex-direction:column}
+.board{flex:1;min-height:0;position:relative;margin:4px max(12px,var(--sa-r)) 4px max(12px,var(--sa-l))}
+.board .frame{position:absolute;inset:0;margin:auto;aspect-ratio:1;max-width:100%;max-height:100%;background:#fff;border-radius:28px;box-shadow:0 0 0 4px #fff,0 8px 0 4px rgba(59,42,64,.12)}
+.board svg{position:absolute;inset:4%;width:92%;height:92%;display:block}
+.board .rg{cursor:pointer;transition:fill .15s}
+.board .rg.pop{animation:pop .3s ease-out;transform-box:fill-box;transform-origin:center}
+@keyframes pop{40%{transform:scale(1.06)}}
+.board .rg.shake{animation:shake .55s ease-in-out;transform-box:fill-box;transform-origin:center}
+@keyframes shake{15%,55%{transform:translateX(-7px) rotate(-3deg)}35%,75%{transform:translateX(7px) rotate(3deg)}}
+.board .rg.need{animation:blink .9s ease-in-out 2}
+@keyframes blink{50%{opacity:.35}}
+.board .peek{position:absolute;inset:0;border-radius:28px;background:#fff;pointer-events:none;animation:fadeIn .2s ease-out}
+.board .frame.show{animation:flip .45s ease-out}
+@keyframes flip{0%{transform:scale(.92)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.tools{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px max(12px,var(--sa-r)) calc(12px + var(--sa-b)) max(12px,var(--sa-l))}
+.prow{display:flex;align-items:center;gap:10px;justify-content:center;width:100%;max-width:520px}
+.pal{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;flex:1;min-width:0}
+.dot{width:52px;height:52px;border-radius:50%;border:4px solid #fff;padding:0;box-shadow:0 4px 0 rgba(59,42,64,.25),inset 0 -5px 0 rgba(0,0,0,.12);position:relative;transition:transform .12s}
+.dot.sel{transform:translateY(-6px) scale(1.08);box-shadow:0 0 0 4px var(--ink),0 8px 0 rgba(59,42,64,.25),inset 0 -5px 0 rgba(0,0,0,.12)}
+.dot.sel::after{content:"";position:absolute;left:50%;bottom:-17px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+.dot.w{border-color:#e6dcea}
+.okbtn{flex:none;width:66px;height:66px;border:4px solid #fff;border-radius:50%;background:var(--mint);color:#fff;font-size:34px;font-weight:900;line-height:1;box-shadow:0 6px 0 var(--mint-d);padding:0;font-family:var(--display)}
+.okbtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--mint-d)}
+.banner{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:420px}
+.banner b{font-family:var(--display);font-weight:800;font-size:24px;line-height:1.1;text-align:center}
+.tbar{width:100%;height:16px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:inset 0 2px 0 rgba(59,42,64,.12);overflow:hidden;direction:ltr}
+.tbar i{display:block;height:100%;width:100%;background:var(--gold);border-radius:999px}
+.ghost-btn{border:0;background:var(--cream-2);border-radius:16px;padding:10px 18px;font-weight:800;font-size:18px;box-shadow:0 4px 0 var(--cream-3);font-family:var(--display)}
+.ghost-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--cream-3)}
+@media (orientation:landscape) and (max-height:600px){
+  .phud{min-height:58px;padding-top:calc(6px + var(--sa-t))}
+  .main{flex-direction:row}
+  .board{margin:0 8px calc(8px + var(--sa-b)) max(12px,var(--sa-l))}
+  .tools{width:290px;justify-content:center;padding:0 max(18px,var(--sa-r)) calc(8px + var(--sa-b)) max(18px,var(--sa-l))}
+  .prow{flex-direction:column}
+  .pal{flex:none;max-width:290px}
+  .dot{width:48px;height:48px}
+  .banner b{font-size:21px}
+  .mtitle{font-size:24px}
+}
+[dir=rtl] .main{direction:rtl}
+
+/* ---------- cards ---------- */
+#toast{position:absolute;z-index:30;left:50%;top:calc(24% + var(--sa-t));transform:translateX(-50%);background:var(--cream);border-radius:18px;padding:8px 16px;font-family:var(--display);font-weight:800;font-size:18px;box-shadow:0 4px 0 rgba(59,42,64,.25);max-width:86%;text-align:center;pointer-events:none;animation:cardIn .2s ease-out}
+.overlay{position:absolute;inset:0;z-index:20;display:flex;background:rgba(59,42,64,.45);overflow-y:auto;
+  padding-left:max(16px,var(--sa-l));padding-right:max(16px,var(--sa-r));padding-block:calc(66px + var(--sa-t)) calc(14px + var(--sa-b))}
+.card{width:100%;max-width:400px;margin:auto;background:var(--cream);border-radius:30px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  box-shadow:0 0 0 4px #fff,0 10px 0 4px rgba(59,42,64,.25),0 24px 60px rgba(59,42,64,.4);animation:cardIn .3s ease-out;position:relative}
+@keyframes cardIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.card h2{font-family:var(--display);font-weight:800;font-size:30px;line-height:1.15;margin:0}
+.card p{margin:0;color:var(--muted);line-height:1.45;font-size:17px;font-weight:700;text-wrap:balance}
+.card .pics{display:flex;gap:10px;justify-content:center}
+.card .pics div{width:120px;height:120px;background:#fff;border-radius:20px;padding:6px;box-shadow:0 3px 0 var(--cream-3);position:relative}
+.card .pics small{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:0 8px;font-size:12px;font-weight:800;white-space:nowrap}
+.card .pics svg{width:100%;height:100%;display:block}
+.big-btn{border:0;border-radius:20px;background:var(--gold);color:#4a2c00;font-family:var(--display);font-weight:800;font-size:24px;padding:10px 26px;min-width:180px;box-shadow:0 6px 0 var(--gold-d)}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--gold-d)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.stars{font-size:50px;letter-spacing:6px;line-height:1;direction:ltr}
+.stars i{font-style:normal;opacity:.22;filter:grayscale(1);display:inline-block}
+.stars i.on{opacity:1;filter:none;animation:spin .6s ease-out both}
+@keyframes spin{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
+.tag{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 12px;font-family:var(--display);font-weight:800;font-size:18px;background:#ffe27a;color:var(--ink);line-height:1.4;direction:ltr}
+@media (orientation:landscape) and (max-height:600px){ .overlay{padding-block:calc(10px + var(--sa-t)) calc(10px + var(--sa-b))} .card{max-width:560px;gap:8px;padding:14px} .card h2{font-size:26px} .card .pics div{width:96px;height:96px} .stars{font-size:40px} }
+
+/* gold sparkles (one colour) */
+.spark{position:absolute;z-index:25;pointer-events:none;color:var(--gold);font-size:22px;line-height:1;text-shadow:0 0 6px rgba(255,194,61,.7);animation:spark 1.1s ease-out forwards}
+@keyframes spark{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(160deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="cmBlank" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fbf8f4"/><circle cx="5" cy="5" r="1.3" fill="#e3dbe8"/></pattern></defs></svg>
+<div id="stage">
+<section id="map" hidden>
+  <div class="mtop">
+    <span class="sp"></span>
+    <span class="chip" id="mStars">⭐ 0</span>
+    <button class="free" id="mFree" aria-pressed="false"><i></i><span data-en="Free" data-tr="Serbest">حرّ</span></button>
+    <button class="icon-btn" id="mSnd" aria-label="الصوت" data-en-aria="Sound" data-tr-aria="Ses">🔊</button>
+  </div>
+  <h1 class="mtitle" id="mTitle">لوّن من الذاكرة 🖍️</h1>
+  <p class="msub" id="mSub"></p>
+  <div id="mapScroll"><div id="mapIn"></div></div>
+</section>
+<section id="play" hidden>
+  <header class="phud">
+    <span class="chip lvchip" id="pLv"></span>
+    <span class="sp"></span>
+    <span class="sleft" id="pStars"></span>
+    <button class="icon-btn" id="pHint" aria-label="تلميح" data-en-aria="Hint" data-tr-aria="İpucu">💡</button>
+  </header>
+  <div class="main">
+    <div class="board" id="board"><div class="frame" id="frame"><div id="pic"></div></div></div>
+    <div class="tools">
+      <div class="banner" id="pBanner">
+        <b id="pSee">احفظ الألوان! 👀</b>
+        <div class="tbar"><i id="pBar"></i></div>
+        <button class="ghost-btn" id="pReady">✓ <span data-en="I remember!" data-tr="Hatırladım!">حفظتها!</span></button>
+      </div>
+      <div class="prow" id="pTools" hidden>
+        <div class="pal" id="pal"></div>
+        <button class="okbtn" id="pOk" aria-label="تحقّق" data-en-aria="Check" data-tr-aria="Kontrol et">✓</button>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="toast" hidden></div>
+<div class="overlay" id="overlay" hidden><div class="card" id="card"></div></div>
+</div>
+
+<script src="../world.js"></script>
+<script type="module" src="./game.js"></script>
+<script src="../back.js"></script>
+<script>BoboBack.init({
+  visible: () => true,
+  compact: () => { const h = window.__colormem; return !!h && h.screen === 'play'; },
+  onBack: () => { const h = window.__colormem; if(!h) location.href = '../'; else h.back(); },
+  mount: document.getElementById('stage')
+});</script>
+<script src="../friends.js"></script>
+<script src="../invitepop.js"></script>
+</body>
+</html>
