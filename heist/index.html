@@ -281,14 +281,14 @@ const TIERS = [
   { id:'moon',    price:6000, inc:130, w:1, col:'#dfe3f5', name:L('بيضة القمر', 'Moon egg', 'Ay yumurtası') },
   { id:'ruby',    price:20000, inc:330, w:.5, col:'#ff3b5c', name:L('بيضة الياقوت', 'Ruby egg', 'Yakut yumurta') },
   /* luxury eggs (💎 shop only, never on the belt): one main colour each, gold / white accents, richer look every step */
-  { id:'royal',    price:75000,    inc:1000,   w:0, lux:1, col:'#ffb81c', name:L('بيضة الذهب الملكي', 'Royal gold egg', 'Kraliyet altın yumurta') },
-  { id:'pearl',    price:200000,   inc:2400,   w:0, lux:1, col:'#f3ebde', name:L('بيضة اللؤلؤ', 'Pearl egg', 'İnci yumurta') },
-  { id:'emerald',  price:600000,   inc:6500,   w:0, lux:1, col:'#19c37d', name:L('بيضة الزمرد', 'Emerald egg', 'Zümrüt yumurta') },
-  { id:'diamond',  price:1500000,  inc:15000,  w:0, lux:1, col:'#dff6ff', name:L('بيضة الألماس', 'Diamond egg', 'Elmas yumurta') },
-  { id:'platinum', price:4000000,  inc:36000,  w:0, lux:1, col:'#c3ccd8', name:L('بيضة البلاتين', 'Platinum egg', 'Platin yumurta') },
-  { id:'crown',    price:10000000, inc:80000,  w:0, lux:1, col:'#3a5bd9', name:L('بيضة التاج', 'Crown egg', 'Taç yumurta') },
-  { id:'sun',      price:25000000, inc:180000, w:0, lux:1, col:'#ff8a1f', name:L('بيضة الشمس', 'Sun egg', 'Güneş yumurtası') },
-  { id:'star',     price:50000000, inc:330000, w:0, lux:1, col:'#ffe46b', name:L('بيضة النجمة المضيئة', 'Shining star egg', 'Parlayan yıldız yumurtası') }
+  { id:'royal',    price:1000000,    inc:2000,   w:0, lux:1, col:'#ffb81c', name:L('بيضة الذهب الملكي', 'Royal gold egg', 'Kraliyet altın yumurta') },
+  { id:'pearl',    price:5000000,   inc:6000,   w:0, lux:1, col:'#f3ebde', name:L('بيضة اللؤلؤ', 'Pearl egg', 'İnci yumurta') },
+  { id:'emerald',  price:20000000,   inc:15000,   w:0, lux:1, col:'#19c37d', name:L('بيضة الزمرد', 'Emerald egg', 'Zümrüt yumurta') },
+  { id:'diamond',  price:75000000,  inc:40000,  w:0, lux:1, col:'#dff6ff', name:L('بيضة الألماس', 'Diamond egg', 'Elmas yumurta') },
+  { id:'platinum', price:250000000,  inc:100000,  w:0, lux:1, col:'#c3ccd8', name:L('بيضة البلاتين', 'Platinum egg', 'Platin yumurta') },
+  { id:'crown',    price:1000000000, inc:250000,  w:0, lux:1, col:'#3a5bd9', name:L('بيضة التاج', 'Crown egg', 'Taç yumurta') },
+  { id:'sun',      price:5000000000, inc:600000, w:0, lux:1, col:'#ff8a1f', name:L('بيضة الشمس', 'Sun egg', 'Güneş yumurtası') },
+  { id:'star',     price:20000000000, inc:1500000, w:0, lux:1, col:'#ffe46b', name:L('بيضة النجمة المضيئة', 'Shining star egg', 'Parlayan yıldız yumurtası') }
 ];
 const NT = TIERS.length, OLD_NT = 5;    // OLD_NT: tiers an older game version knows (online messages stay readable for it)
 const SHOP0 = TIERS.findIndex(T => T.lux);   // first egg of the 💎 shop
@@ -297,8 +297,8 @@ const NMAX = 30;
 const SLOT_STEPS = [6, 8, 10, 14, 18, 22, 26, 30];
 const SLOT_UP = [120, 400, 3000, 15000, 60000, 250000, 1000000];   // price of each step above
 /* floors: 5 glass storeys stacked on the yard, bought one by one; each one holds more nests. Lift pads go up and down. */
-const NFLOOR = 5, FLOOR_N = [12, 18, 24, 30, 36], FLOOR_UP = [1500000, 5000000, 15000000, 50000000, 150000000], FH = 4.2;
-const NALL = NMAX + FLOOR_N.reduce((a, n) => a + n, 0);   // every nest a yard can have (150)
+const NFLOOR = 8, FLOOR_N = [12, 18, 24, 30, 36, 36, 36, 36], FLOOR_UP = [10000000, 50000000, 250000000, 1000000000, 5000000000, 20000000000, 75000000000, 250000000000], FH = 4.2;
+const NALL = NMAX + FLOOR_N.reduce((a, n) => a + n, 0);   // every nest a yard can have (240)
 const SLOT_FL = []; for(let s = 0; s < NMAX; s++) SLOT_FL.push(0); FLOOR_N.forEach((n, k) => { for(let j = 0; j < n; j++) SLOT_FL.push(k + 1); });
 const slotOk = (b, s) => s < NMAX ? s < b.slots : SLOT_FL[s] <= (b.floors | 0);
 const floorCost = b => (b.floors | 0) < NFLOOR ? FLOOR_UP[b.floors | 0] : null;
