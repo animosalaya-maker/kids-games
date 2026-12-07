@@ -132,6 +132,26 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .nav button[aria-selected="true"]{background:var(--gold);color:#3a2a00;box-shadow:0 3px 0 var(--gold-d)}
 @media (max-height:440px) and (orientation:landscape){.nav button{flex-direction:row;justify-content:center;gap:6px;padding:7px 0}.nav button b{font-size:20px}}
 
+/* «حسابي» */
+.acc-btn{flex:none;border:0;height:40px;border-radius:14px;background:var(--night-3);padding:0 11px;display:flex;align-items:center;gap:4px;font:800 15px/1 var(--display);white-space:nowrap;box-shadow:0 4px 0 var(--face)}
+.acc-btn:active,.lang-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--face)}
+@media (max-width:400px){.acc-btn{width:40px;padding:0;justify-content:center;font-size:20px}.acc-btn span{display:none}}
+#accCv{width:120px;height:120px;border-radius:30px;background:var(--night-3)}
+.acc-name{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.acc-name b{font:800 24px/1.2 var(--display);overflow-wrap:anywhere}
+.acc-edit{display:flex;gap:8px;width:100%;justify-content:center}
+.acc-edit input{flex:1;min-width:0;max-width:240px;height:44px;border-radius:14px;border:2px solid var(--night-3);background:var(--night);color:var(--ink);font:700 18px/1 var(--body);padding:0 12px;-webkit-user-select:text;user-select:text}
+.acc-edit input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.acc-msg{min-height:1.4em;font-weight:700;color:var(--ink)!important}
+.acc-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.acc-stats div{background:var(--night);border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.acc-stats .lvbox{grid-column:1 / -1}
+.acc-stats b{font:800 22px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.acc-stats small{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center}
+.acc-stats .lv-bar{display:block;height:14px}
+.acc-sec{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:12px;border-top:2px solid var(--night-3);scroll-margin-top:16px}
+.acc-sec h3{margin:0;font:800 21px/1.2 var(--display)}
+.acc-sec textarea{min-height:72px;max-height:150px;font-size:12px;word-break:break-all}
 .save-btn{border:0;border-radius:18px;background:var(--night-3);padding:14px;font-weight:700;font-size:16px;box-shadow:0 5px 0 var(--face);margin-top:6px}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 0}
 .stickers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%}
@@ -209,6 +229,7 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
       <button class="lvl" id="lvlBtn" aria-label="المستوى" data-en-aria="Level" data-tr-aria="Seviye"><span class="st">⭐ <span id="lvNum">1</span></span><span class="bar"><i id="lvFill"></i></span><small id="lvTxt"></small></button>
     </div>
     <div class="coins" aria-label="العملات" data-en-aria="Coins" data-tr-aria="Jetonlar">🪙 <span id="coinCount">0</span></div>
+    <button class="acc-btn" id="accBtn" type="button" aria-label="حسابي" data-en-aria="My account" data-tr-aria="Hesabım">👤<span data-en="My account" data-tr="Hesabım">حسابي</span></button>
     <button class="lang-btn" id="langBtn" aria-label="اللغة" data-en-aria="Language" data-tr-aria="Dil">🌐</button>
   </header>
 
@@ -223,7 +244,7 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
   <div class="hello" id="hello"></div>
   <main id="list"></main>
 
-  <button class="save-btn" id="saveBtn" data-en="💾 Save progress / move to another phone" data-tr="💾 İlerlemeyi kaydet / başka telefona taşı">💾 حفظ اللعب ونقله لجوال تاني</button>
+  <button class="save-btn" id="saveBtn" data-en="🔐 Save my game / bring it back" data-tr="🔐 Oyunumu kaydet / geri getir">🔐 احفظ لعبتي أو رجّعها</button>
   <p class="foot"><span id="gameCount"></span> · <span data-en="No ads · Works offline · " data-tr="Reklam yok · İnternetsiz çalışır · ">بدون إعلانات · بيشتغل بدون إنترنت · </span><a href="privacy.html" data-en="Privacy" data-tr="Gizlilik">الخصوصية</a></p>
 </div>
 <nav class="nav" id="nav" role="tablist" aria-label="أنواع الألعاب" data-en-aria="Game types" data-tr-aria="Oyun türleri"></nav>
@@ -278,16 +299,41 @@ textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--ni
   <div class="stickers" id="stickers"></div>
 </div></div>
 
-<div class="sheet" id="saveSheet" hidden><div class="card">
+<div class="sheet" id="accSheet" hidden><div class="card acc">
   <button class="x" data-close aria-label="سكّر" data-en-aria="Close" data-tr-aria="Kapat">✕</button>
-  <h2 data-en="Save progress 💾" data-tr="İlerlemeyi kaydet 💾">حفظ اللعب 💾</h2>
-  <p>اللعب بينحفظ لحاله على هالجوال. لتنقله لجوال تاني أو تحفظه عندك، انسخ هالرمز وخبّيه (مثلاً ابعته لحالك عالواتساب).</p>
-  <textarea id="codeOut" readonly aria-label="رمز الحفظ" data-en-aria="Save code" data-tr-aria="Kayıt kodu"></textarea>
-  <div class="row-btns"><button class="small-btn gold" id="copyBtn" data-en="Copy code" data-tr="Kodu kopyala">انسخ الرمز</button></div>
-  <p style="margin-top:6px" data-en="Have a code from another phone? Paste it here:" data-tr="Başka telefondan kodun mu var? Buraya yapıştır:">عندك رمز من جوال تاني؟ حطّه هون:</p>
-  <textarea id="codeIn" aria-label="حط الرمز هون" data-en-aria="Paste the code here" data-tr-aria="Kodu buraya yapıştır" placeholder="BOBO-..."></textarea>
-  <div class="row-btns"><button class="small-btn" id="restoreBtn" data-en="Restore" data-tr="Geri yükle">رجّع اللعب</button></div>
-  <p id="saveMsg" style="min-height:1.5em;font-weight:700"></p>
+  <h2 data-en="👤 My account" data-tr="👤 Hesabım">👤 حسابي</h2>
+  <canvas id="accCv" width="240" height="240" aria-label="بوبو" data-en-aria="Bobo" data-tr-aria="Bobo"></canvas>
+  <div class="acc-name"><b id="accName"></b><button class="small-btn" id="nameBtn" type="button" data-en="✏️ Change name" data-tr="✏️ İsmi değiştir">✏️ تغيير الاسم</button></div>
+  <div class="acc-edit" id="nameEdit" hidden>
+    <input id="nameIn" maxlength="14" autocomplete="off" autocapitalize="words" spellcheck="false" dir="auto" aria-label="اسمك" data-en-aria="Your name" data-tr-aria="Adın" placeholder="اسمك" data-en-ph="Your name" data-tr-ph="Adın">
+    <button class="small-btn gold" id="nameSave" type="button" data-en="Save ✓" data-tr="Kaydet ✓">احفظ ✓</button>
+  </div>
+  <p class="acc-msg" id="nameMsg" role="status"></p>
+  <div class="acc-stats">
+    <div class="lvbox"><small data-en="My level" data-tr="Seviyem">مستواي</small><b>⭐ <span id="accLv">1</span></b><span class="lv-bar"><i id="accLvFill"></i></span><small id="accLvTxt"></small></div>
+    <div><b>🪙 <span id="accCoins">0</span></b><small data-en="Coins now" data-tr="Şu anki jeton">العملات هلّق</small></div>
+    <div><b>💰 <span id="accTotal">0</span></b><small data-en="Coins collected" data-tr="Toplanan jeton">كل اللي جمعته</small></div>
+    <div><b>🎮 <span id="accPlays">0</span></b><small data-en="Games played" data-tr="Oynanan oyun">مرّات اللعب</small></div>
+    <div><b>🧭 <span id="accKinds">0</span></b><small data-en="Different games" data-tr="Farklı oyun">ألعاب جرّبتها</small></div>
+  </div>
+  <div class="row-btns"><button class="small-btn" id="accCloset" type="button" data-en="👕 Wardrobe" data-tr="👕 Dolap">👕 الخزانة</button><button class="small-btn" id="accFriends" type="button" data-en="👫 My friends" data-tr="👫 Arkadaşlarım">👫 أصحابي</button></div>
+
+  <section class="acc-sec" id="accSave">
+    <h3 data-en="🔐 Save my game" data-tr="🔐 Oyunumu kaydet">🔐 احفظ لعبتي</h3>
+    <p data-en="Keep this code somewhere safe. If you change phones or delete the game, put it here and your game comes back." data-tr="Bu kodu sakla. Telefonu değiştirirsen ya da oyunu silersen, buraya koy ve oyunun geri gelsin.">احفظ الكود عندك. إذا غيّرت الجوال أو مسحت اللعبة، حطّه هون وبترجع لعبتك.</p>
+    <textarea id="codeOut" readonly aria-label="كود الحفظ" data-en-aria="Save code" data-tr-aria="Kayıt kodu"></textarea>
+    <div class="row-btns"><button class="small-btn gold" id="copyBtn" type="button" data-en="📋 Copy the code" data-tr="📋 Kodu kopyala">📋 انسخ الكود</button></div>
+    <p class="acc-msg" id="copyMsg" role="status"></p>
+  </section>
+
+  <section class="acc-sec" id="accRestore">
+    <h3 data-en="📥 Bring my game back" data-tr="📥 Oyunumu geri getir">📥 رجّع لعبتي</h3>
+    <p data-en="Have a code from before? Paste it here:" data-tr="Önceden bir kodun mu var? Buraya yapıştır:">عندك كود من قبل؟ حطّه هون:</p>
+    <textarea id="codeIn" aria-label="حط الكود هون" data-en-aria="Paste the code here" data-tr-aria="Kodu buraya yapıştır" placeholder="BOBO1-..."></textarea>
+    <div class="row-btns" id="restoreAsk"><button class="small-btn gold" id="restoreBtn" type="button" data-en="📥 Bring my game back" data-tr="📥 Oyunumu geri getir">📥 رجّع لعبتي</button></div>
+    <div class="row-btns" id="restoreSure" hidden><button class="small-btn gold" id="restoreYes" type="button" data-en="Yes, sure ✓" data-tr="Evet, eminim ✓">إيه، متأكد ✓</button><button class="small-btn" id="restoreNo" type="button" data-en="No" data-tr="Hayır">لا</button></div>
+    <p class="acc-msg" id="restoreMsg" role="status"></p>
+  </section>
 </div></div>
 
 <div class="sheet" id="friendSheet" hidden><div class="card">
@@ -620,7 +666,8 @@ addEventListener('bobo-level', renderLevel);
 $id('lvlBtn').onclick = () => { renderLevel(); open('levelSheet'); };
 
 /* ---------- the kid's name (the friends nickname, if the kid made a friend code) ---------- */
-function setKid(n){ $id('kidName').textContent = n || L('بوبو لاند', 'Bobo Land', 'Bobo Land'); }
+let kidNm = '';
+function setKid(n){ kidNm = n || ''; $id('kidName').textContent = n || L('بوبو لاند', 'Bobo Land', 'Bobo Land'); }
 setKid('');
 try{ setKid(localStorage.getItem('bobo_home_name')); }catch(e){}
 (function(){
@@ -630,7 +677,6 @@ try{ setKid(localStorage.getItem('bobo_home_name')); }catch(e){}
   FRX.me().then(me => { const n = FRX.nick(me); if(n){ setKid(n); try{ localStorage.setItem('bobo_home_name', n); }catch(e){} } }, () => {});
 })();
 $id('kidName').onclick = () => $id('frBtn').click();
-$id('avatar').onclick = () => $id('closetBtn').click();
 
 addEventListener('bobo-coins', () => refresh());
 function refresh(){
@@ -842,21 +888,129 @@ renderAlbum();
 if(newSticker) document.getElementById('albumS').textContent = L('ملصق جديد! ✨','New sticker! ✨','Yeni çıkartma! ✨');
 document.getElementById('albumBtn').onclick = () => { renderAlbum(); open('albumSheet'); };
 
-/* save code */
-document.getElementById('saveBtn').onclick = () => { document.getElementById('codeOut').value = W.exportCode(); document.getElementById('saveMsg').textContent = ''; open('saveSheet'); };
-document.getElementById('copyBtn').onclick = () => {
-  const ta = document.getElementById('codeOut'), msg = document.getElementById('saveMsg');
-  const manual = () => { ta.select(); msg.textContent = L('علّم الرمز وانسخه بإيدك','Select the code and copy it','Kodu seç ve kopyala'); };
-  try{ navigator.clipboard.writeText(ta.value).then(() => { msg.textContent = L('انسخ ✔ خبّيه بمكان أمين','Copied ✔ Keep it somewhere safe','Kopyalandı ✔ Güvenli bir yerde sakla'); }, manual); }catch(e){ manual(); }
+/* ---------- «حسابي»: Bobo + name, stats, save code / bring the game back ---------- */
+/* the name lives on the friends server (Friends.setName, the same check as the island and friends pages); home keeps a copy */
+const cleanName = s => String(s || '').replace(/[^\p{L} ]/gu, '').replace(/\s+/g, ' ').slice(0, 14);
+const BAD_NAME = /(sex|fuck|shit|bitch|dick|porn|kahpe|orospu|siktir|amk|piç|sikis|كس|زب|شرموط|عاهر|منيك|نيك|طيز|قحب|خرا)/;
+const nameOk = n => n.length >= 1 && n.length <= 14 && /^[\p{L} ]+$/u.test(n) && !BAD_NAME.test(n.toLowerCase());
+const NAME_BAD = L('هالاسم ما بيصير، جرّب اسم تاني 🙈', "That name isn't allowed, try another 🙈", 'Bu isim olmaz, başka dene 🙈');
+function renderAcc(){
+  $id('accName').textContent = kidNm || L('لسّا ما في اسم', 'No name yet', 'Henüz isim yok');
+  const st = W.stats, r = W.level ? W.level() : { lv:1, pct:0, xp:0, need:0 };
+  $id('accLv').textContent = AR(r.lv); $id('accLvFill').style.width = r.pct + '%';
+  $id('accLvTxt').textContent = r.need ? '\u2066' + AR(r.xp) + ' / ' + AR(r.need) + '\u2069 ⭐' : L('القمّة!', 'Max!', 'Zirve!');
+  $id('accCoins').textContent = AR(W.coins); $id('accTotal').textContent = AR(W.total);
+  $id('accPlays').textContent = AR(st.plays || 0); $id('accKinds').textContent = AR(Object.keys(st.games || {}).length);
+}
+function nameEdit(on){
+  $id('nameEdit').hidden = !on; $id('nameBtn').hidden = on;
+  if(on){ $id('nameIn').value = kidNm; setTimeout(() => { try{ $id('nameIn').focus(); }catch(e){} }, 50); }
+}
+$id('nameBtn').onclick = () => { tone(660, .07); $id('nameMsg').textContent = ''; nameEdit(true); };
+$id('nameIn').addEventListener('input', () => { const i = $id('nameIn'), v = cleanName(i.value); if(v !== i.value) i.value = v; $id('nameMsg').textContent = ''; });
+$id('nameIn').addEventListener('keydown', e => { if(e.key === 'Enter') saveName(); });
+$id('nameSave').onclick = () => saveName();
+let nameBusy = false;
+async function saveName(){
+  const n = cleanName($id('nameIn').value).trim(), msg = $id('nameMsg');
+  if(!n){ nope(); msg.textContent = L('اكتب اسمك 🙂', 'Type your name 🙂', 'Adını yaz 🙂'); return; }
+  if(!nameOk(n)){ nope(); msg.textContent = NAME_BAD; return; }
+  if(n === kidNm){ nameEdit(false); return; }
+  const FX = window.Friends; if(!FX || !FX.setName){ nope(); msg.textContent = L('صار شي غلط، جرّب كمان شوي 🙈', 'Something went wrong, try again soon 🙈', 'Bir şeyler ters gitti, birazdan tekrar dene 🙈'); return; }
+  if(nameBusy) return; nameBusy = true; $id('nameSave').disabled = true; msg.textContent = '⏳';
+  try{
+    const c = await FX.setName(n);
+    if(!c || !c.name) throw Object.assign(new Error('bad_name'), { code:'22023' });
+    setKid(c.name); try{ localStorage.setItem('bobo_home_name', c.name); }catch(e){}
+    ding(); msg.textContent = L('انحفظ اسمك ✓', 'Name saved ✓', 'İsmin kaydedildi ✓'); nameEdit(false); renderAcc();
+  }catch(e){ nope(); msg.textContent = e && e.code === '22023' ? NAME_BAD : FX.errText(e); }
+  nameBusy = false; $id('nameSave').disabled = false;
+}
+
+/* save code: only the game saves this site writes (allow-list), never the friends secret, server tokens or anything else.
+   BOBO1-<checksum><z|j><base64url>: z = deflate-raw (CompressionStream), j = plain JSON; checksum = FNV-1a of the JSON. */
+const SAVE_EXACT = ['bobo_world', 'bobo_heist', 'bobo_piano', 'bobo_worlds', 'bobo_seen_stickers', 'bobo_home_favs', 'bobo_home_tab', 'bobo_closet_mode', 'bobo_home_name',
+  'bobo_best', 'bobo_unlocked', 'bobo_muted', 'blocks_profile', 'granny_best', 'worlds_hero'].concat(
+  ['bees', 'booths', 'city', 'colormem', 'desert', 'fashion', 'garden', 'hara', 'hide', 'island', 'kart', 'match', 'obby', 'park', 'pets', 'restaurant', 'snake', 'surprise', 'survive', 'tiny', 'town', 'tycoon'].map(g => g + '_save'));
+const SAVE_PREFIX = /^(adv|adv3d|balls|duel|party|police|prank|solo|space|bobo_faq)_[A-Za-z0-9_]{1,40}$/;
+const saveKey = k => typeof k === 'string' && (SAVE_EXACT.includes(k) || (SAVE_PREFIX.test(k) && !/rothint$/.test(k)));
+const MAX_CODE = 3000000, MAX_JSON = 6000000, MAX_VAL = 2000000, MAX_KEYS = 500;
+const saneVal = v => { if(typeof v !== 'string' || v.length > MAX_VAL) return false; if(/^[\w .:-]{0,64}$/.test(v)) return true; try{ JSON.parse(v); return true; }catch(e){ return false; } };
+function fnv(bytes){ let h = 0x811c9dc5; for(let i = 0; i < bytes.length; i++){ h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
+function b64u(bytes){ let s = ''; for(let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s){ const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')), out = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+async function pipe(bytes, Stream, kind){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream(kind))).arrayBuffer()); }
+async function makeCode(){
+  const d = {};
+  try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(saveKey(k)){ const v = localStorage.getItem(k); if(saneVal(v)) d[k] = v; } } }catch(e){}
+  const json = new TextEncoder().encode(JSON.stringify({ v:1, d })), sum = fnv(json);
+  if(window.CompressionStream && window.DecompressionStream){ try{ return 'BOBO1-' + sum + 'z' + b64u(await pipe(json, CompressionStream, 'deflate-raw')); }catch(e){} }
+  return 'BOBO1-' + sum + 'j' + b64u(json);
+}
+async function readCode(code){
+  const m = /^BOBO1-([0-9a-f]{8})([zj])([A-Za-z0-9_-]+)$/.exec(String(code || '').replace(/\s+/g, ''));
+  if(!m || m[3].length > MAX_CODE) return null;
+  let bytes = unb64u(m[3]);
+  if(m[2] === 'z'){ if(!window.DecompressionStream) return { old:true }; bytes = await pipe(bytes, DecompressionStream, 'deflate-raw'); }
+  if(bytes.length > MAX_JSON || fnv(bytes) !== m[1]) return null;
+  const o = JSON.parse(new TextDecoder().decode(bytes));
+  if(!o || o.v !== 1 || !o.d || typeof o.d !== 'object' || Array.isArray(o.d)) return null;
+  const keys = Object.keys(o.d); if(keys.length > MAX_KEYS || !keys.every(k => saveKey(k) && saneVal(o.d[k]))) return null;
+  if(o.d.bobo_world != null){ const w = JSON.parse(o.d.bobo_world); if(!w || typeof w !== 'object' || typeof w.coins !== 'number' || !Array.isArray(w.owned)) return null; }
+  return o.d;
+}
+async function fillCode(){
+  const ta = $id('codeOut'); ta.value = '⏳'; $id('copyMsg').textContent = '';
+  try{ ta.value = await makeCode(); }catch(e){ ta.value = ''; $id('copyMsg').textContent = L('صار شي غلط، جرّب كمان شوي 🙈', 'Something went wrong, try again soon 🙈', 'Bir şeyler ters gitti, birazdan tekrar dene 🙈'); }
+}
+$id('copyBtn').onclick = () => {
+  const ta = $id('codeOut'), msg = $id('copyMsg');
+  const done = () => { ding(); msg.textContent = L('انسخ الكود ✔ خبّيه بمكان أمين', 'Code copied ✔ Keep it somewhere safe', 'Kod kopyalandı ✔ Güvenli bir yerde sakla'); };
+  const manual = () => { ta.focus(); ta.select(); try{ if(document.execCommand('copy')){ done(); return; } }catch(e){} msg.textContent = L('علّم الكود وانسخه بإيدك', 'Select the code and copy it', 'Kodu seç ve kopyala'); };
+  try{ navigator.clipboard.writeText(ta.value).then(done, manual); }catch(e){ manual(); }
 };
-let confirmRestore = false;
-document.getElementById('restoreBtn').onclick = () => {
-  const code = document.getElementById('codeIn').value, msg = document.getElementById('saveMsg'), btn = document.getElementById('restoreBtn');
-  if(!code.trim()){ msg.textContent = L('حط الرمز أول','Paste the code first','Önce kodu yapıştır'); return; }
-  if(!confirmRestore){ confirmRestore = true; btn.textContent = L('متأكد؟ اكبس كمان مرة','Sure? Tap again','Emin misin? Tekrar dokun'); msg.textContent = L('التقدم اللي على هالجوال رح يتبدّل','Progress on this phone will be replaced','Bu telefondaki ilerleme değişecek'); return; }
-  confirmRestore = false; btn.textContent = L('رجّع اللعب','Restore','Geri yükle');
-  if(W.importCode(code)){ msg.textContent = L('رجع كل شي! ✨','Everything is back! ✨','Her şey geri geldi! ✨'); ding(); refresh(); renderAlbum(); } else { msg.textContent = L('الرمز مش صحيح. تأكد إنك نسخته كامل','That code is not right. Copy all of it','Kod hatalı. Tamamını kopyala'); nope(); }
+let pending = null;
+function restoreAsk(on){ $id('restoreAsk').hidden = on; $id('restoreSure').hidden = !on; if(!on) pending = null; }
+const BAD_CODE = L('هالكود مش صحيح 🙈 تأكّد إنك نسخته كامل', "That code isn't right 🙈 Make sure you copied all of it", 'Bu kod doğru değil 🙈 Tamamını kopyaladığından emin ol');
+$id('restoreBtn').onclick = async () => {
+  const raw = $id('codeIn').value.trim(), msg = $id('restoreMsg');
+  if(!raw){ nope(); msg.textContent = L('حط الكود أول', 'Paste the code first', 'Önce kodu yapıştır'); return; }
+  let d = null;
+  if(/^BOBO-/.test(raw)) d = { legacy:raw };   /* the older save codes (💾) still work */
+  else { try{ d = await readCode(raw); }catch(e){ d = null; } }
+  if(d && d.old){ nope(); msg.textContent = L('هالجوال ما بيقدر يقرأ هالكود. جرّب متصفح أحدث', "This phone can't read that code. Try a newer browser", 'Bu telefon kodu okuyamıyor. Daha yeni bir tarayıcı dene'); return; }
+  if(!d){ nope(); msg.textContent = BAD_CODE; return; }
+  pending = d; tone(520, .08);
+  msg.textContent = L('رح تتبدّل لعبتك الحالية بالمحفوظة. متأكد؟', 'Your current game will be replaced by the saved one. Are you sure?', 'Şu anki oyunun kayıtlı olanla değişecek. Emin misin?');
+  restoreAsk(true);
 };
+$id('restoreNo').onclick = () => { restoreAsk(false); $id('restoreMsg').textContent = ''; };
+$id('restoreYes').onclick = () => {
+  const d = pending, msg = $id('restoreMsg'); if(!d) return;
+  restoreAsk(false);
+  if(d.legacy){ if(!W.importCode(d.legacy)){ nope(); msg.textContent = BAD_CODE; return; } }
+  else {
+    try{
+      const old = []; for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(saveKey(k) && !(k in d)) old.push(k); }
+      old.forEach(k => localStorage.removeItem(k));
+      Object.keys(d).forEach(k => localStorage.setItem(k, d[k]));
+    }catch(e){ nope(); msg.textContent = L('ما قدرنا نرجّعها، في مكان قليل عالجوال 🙈', "Couldn't bring it back, the phone is short on space 🙈", 'Geri getirilemedi, telefonda yer az 🙈'); return; }
+  }
+  ding(); msg.textContent = L('رجعت لعبتك! ✨', 'Your game is back! ✨', 'Oyunun geri geldi! ✨');
+  if(W.reload) W.reload();
+  setTimeout(() => location.reload(), 700);
+};
+function openAcc(where){
+  renderAcc(); nameEdit(false); restoreAsk(false); $id('nameMsg').textContent = ''; $id('restoreMsg').textContent = '';
+  open('accSheet'); fillCode();
+  if(where) setTimeout(() => { try{ $id(where).scrollIntoView({ block:'start' }); }catch(e){} }, 30);
+}
+$id('accBtn').onclick = () => { tone(660, .07); openAcc(); };
+$id('avatar').onclick = () => { tone(660, .07); openAcc(); };
+$id('saveBtn').onclick = () => openAcc('accSave');
+$id('accCloset').onclick = () => { $id('accSheet').hidden = true; $id('closetBtn').click(); };
+$id('accFriends').onclick = () => $id('frBtn').click();
+addEventListener('bobo-level', () => { if(!$id('accSheet').hidden) renderAcc(); });
 
 /* friends: 👫 button with a badge (requests + invites), heartbeat while the app is open, ?friend=CODE links */
 const FR = window.Friends;
@@ -890,11 +1044,12 @@ function buddy(c, x, y, r, col){ c.save(); c.translate(x, y);
   c.fillStyle = col[1]; c.beginPath(); c.ellipse(0, r * .08, r * .92, r * .95, 0, 0, 7); c.fill(); c.fillStyle = col[0]; c.beginPath(); c.arc(0, 0, r * .9, 0, 7); c.fill();
   for(const s of [-1, 1]){ c.fillStyle = '#fff'; c.beginPath(); c.arc(s * r * .3, -r * .2, r * .22, 0, 7); c.fill(); c.fillStyle = '#1c1838'; c.beginPath(); c.arc(s * r * .3, -r * .2, r * .11, 0, 7); c.fill(); }
   c.fillStyle = '#1c1838'; c.beginPath(); c.arc(0, r * .18, r * .3, 0, Math.PI); c.fill(); c.restore(); }
-const ctxs = ['avatar','closetCv'].map(id => document.getElementById(id).getContext('2d'));
+const ctxs = ['avatar','closetCv','accCv'].map(id => document.getElementById(id).getContext('2d'));
 function frame(now){
   const t = now / 1000, pal = W.palette();
-  const [ca, cc] = ctxs;
+  const [ca, cc, cx] = ctxs;
   ca.clearRect(0, 0, 200, 200); drawBobo(ca, 100, 112, 66, t, { x:Math.sin(t * .8) * .7, y:.2 }, 'idle', pal); W.drawOutfit(ca, 100, 112, 66);
+  if(!$id('accSheet').hidden){ cx.clearRect(0, 0, 240, 240); drawBobo(cx, 120, 134, 80, t, { x:Math.sin(t * .8) * .7, y:.2 }, 'idle', pal); W.drawOutfit(cx, 120, 134, 80); }
   if(!document.getElementById('closetSheet').hidden){
     if(mode === 'me'){ if(draft) AV.drawFit($id('meCv'), draft, [-50, -116, 100, 122], { t }); }
     else { cc.clearRect(0, 0, 400, 380); drawBobo(cc, 200, 215, 130, t, { x:Math.sin(t) * .6, y:.1 }, 'idle', pal); W.drawOutfit(cc, 200, 215, 130); }
