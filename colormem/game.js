@@ -17,7 +17,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const QS = new URLSearchParams(location.search);
 const SPEED = clamp(+QS.get('fast') || 1, 1, 20);
-const GAME_NAME = L('لوّن من الذاكرة', 'Color Memory', 'Hafızadan Boya');
+const GAME_NAME = L('لوّن على كيفك', 'Color It', 'Dilediğin Gibi Boya');
 const nm = a => L(a[0], a[1], a[2]);
 const ALLC = Object.keys(COLORS);
 
@@ -54,14 +54,14 @@ const SFX = AU.SFX;
 
 /* ---------------- save (this phone) ---------------- */
 const SAVE_KEY = 'colormem_save', SAVE_V = 1, COIN_CAP = 40;
-const freshSave = () => ({ v:SAVE_V, stars:[], free:false, cd:{ d:'', n:0 } });
+const freshSave = () => ({ v:SAVE_V, stars:[], free:true, cd:{ d:'', n:0 } });
 function loadSave(){
   try{
     const v = JSON.parse(rawGet(SAVE_KEY));
     if(v && typeof v === 'object' && v.v === SAVE_V){
       const s = Object.assign(freshSave(), v);
       s.stars = Array.isArray(s.stars) ? s.stars.slice(0, LEVELS.length).map(x => clamp(x | 0, 0, 3)) : [];
-      s.free = !!s.free;
+      s.free = true;
       if(!s.cd || typeof s.cd !== 'object') s.cd = { d:'', n:0 };
       return s;
     }
@@ -155,7 +155,7 @@ function buildMap(){
   requestAnimationFrame(() => { sc.scrollTop = clamp(pts[focus][1] - sc.clientHeight * .45, 0, H); });
 }
 $('#mSnd').addEventListener('click', () => { AU.setMuted(!AU.muted); AU.ac(); SFX.tap(); refreshMapTop(); });
-$('#mFree').addEventListener('click', () => { AU.ac(); SFX.tap(); SAVE.free = !SAVE.free; persist(); refreshMapTop(); buildMap(); });
+$('#mFree').hidden = true; $('#mStars').hidden = true;
 
 /* ======================= play ======================= */
 function fitBoard(){
@@ -278,6 +278,7 @@ function win(){
   phase = 'done'; SFX.win();
   sparkles($('#frame'), 30);
   if(free){
+    worldCoins(2);
     setTimeout(() => {
       openCard('win', `<h2>${L('لوحة حلوة! 🖍️', 'Lovely painting! 🖍️', 'Ne güzel boyadın! 🖍️')}</h2>
         <div class="pics"><div>${svg(pic, paint, { flip:lvl.flip, blank:'#fff' })}</div></div>
